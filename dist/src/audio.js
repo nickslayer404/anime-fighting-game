@@ -11,16 +11,24 @@
     Object.freeze({id:'sails',name:'Sails of Freedom',url:'assets/audio/music/menu/d-sails-of-freedom.ogg'}),
     Object.freeze({id:'golden',name:'The Golden Voyage',url:'assets/audio/music/menu/f-the-golden-voyage.ogg'})
   ]);
+  const UI_SFX=Object.freeze({
+    navigation:'assets/audio/sfx/ui/menu-navigation.wav',
+    confirm:'assets/audio/sfx/ui/menu-confirm.wav',
+    back:'assets/audio/sfx/ui/menu-back.wav'
+  });
   const pickIndex=(rng,n)=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
   const MENU_FADE=.45, MENU_RESUME_FADE=.3, EXIT_FADE=.3;
   class GameAudio{
-    constructor({playlist=BATTLE_PLAYLIST,menuPlaylist=MENU_PLAYLIST,rng=Math.random,menuRng=Math.random,cacheLimit=2,fetcher=global.fetch?.bind(global),contextFactory=()=>new (global.AudioContext||global.webkitAudioContext)(),storage=null}={}){
+    constructor({playlist=BATTLE_PLAYLIST,menuPlaylist=MENU_PLAYLIST,uiAssets=UI_SFX,rng=Math.random,menuRng=Math.random,cacheLimit=2,fetcher=global.fetch?.bind(global),contextFactory=()=>new (global.AudioContext||global.webkitAudioContext)(),storage=null}={}){
       if(!playlist.length||new Set(playlist.map(t=>t.id)).size!==playlist.length)throw Error('Invalid battle playlist');
       this.playlist=[...playlist];this.rng=rng;this.cacheLimit=Math.max(1,Math.floor(cacheLimit));this.lastTrack=null;this.fetcher=fetcher;this.contextFactory=contextFactory;
       try{this.storage=storage||global.localStorage;}catch{}
       this.settings={...defaults};
       try{const s=JSON.parse(this.storage?.getItem(KEY)||'{}');for(const k of ['master','music','sfx'])if(typeof s[k]==='number'&&Number.isFinite(s[k]))this.settings[k]=clamp(s[k]);if(typeof s.muted==='boolean')this.settings.muted=s.muted;if(this.playlist.some(t=>t.id===s.lastTrack))this.lastTrack=s.lastTrack;}catch{}
       this.ctx=null;this.buffer=null;this.source=null;this.active=false;this.fighting=false;this.fading=false;this.loadId=0;this.status='idle';this.track=null;this.prepared=false;this.cache=new Map();this.generation=0;this.effects=new Set();
+      this.uiAssets={...uiAssets};this.uiBuffers=new Map();this.uiBytes=new Map();this.uiVoice=null;this.uiPending=null;
+      this.uiLastTime=-Infinity;this.uiLastKind=null;this.uiRequests={navigation:0,confirm:0,back:0};this.uiPlays={navigation:0,confirm:0,back:0};
+      for(const [kind,url] of Object.entries(this.uiAssets))this.uiBytes.set(kind,Promise.resolve().then(()=>this.fetcher?.(url)).then(r=>r?.ok?r.arrayBuffer():null).catch(()=>null));
       // One independent menu choice for the page lifetime, never persisted as a preference.
       this.menuTrack=menuPlaylist.length?menuPlaylist[pickIndex(menuRng,menuPlaylist.length)]:null;
       this.menuWanted=!!this.menuTrack;this.menuStatus=this.menuTrack?'loading':'disabled';this.menuBuffer=null;
@@ -52,7 +60,7 @@
         if(!this.ctx){
           this.ctx=this.contextFactory();this.masterGain=this.ctx.createGain();this.musicGain=this.ctx.createGain();this.sfxGain=this.ctx.createGain();
           this.musicGain.connect(this.masterGain);this.sfxGain.connect(this.masterGain);this.masterGain.connect(this.ctx.destination);
-          this.apply();this.decode();this.decodeMenu();
+          this.apply();this.decode();this.decodeMenu();this.decodeUI();
         }
         if(this.ctx.state!=='running')Promise.resolve(this.ctx.resume()).then(()=>this.reconcile()).catch(()=>{});
         else this.reconcile();
@@ -63,6 +71,7 @@
       else if(['master','music','sfx'].includes(k)&&Number.isFinite(Number(v)))this.settings[k]=clamp(v);
       this.save();
       this.apply();
+      if(!this.uiAudible()){this.uiPending=null;this.stopUI();}
     }
     save(){try{this.storage?.setItem(KEY,JSON.stringify({...this.settings,lastTrack:this.lastTrack}));}catch{}}
     apply(){
@@ -83,7 +92,7 @@
     }
     // Only one music source at a time; a new source starts after the previous
     // envelope reaches zero and onended confirms that playback has stopped.
-    reconcile(){if(this.menuWanted)this.startMenuIfReady();else this.startIfReady();}
+    reconcile(){if(this.menuWanted)this.startMenuIfReady();else this.startIfReady();this.flushUI();}
     async decodeMenu(){
       if(!this.menuTrack||this.menuDecoding||this.menuBuffer)return;
       this.menuDecoding=true;
@@ -164,12 +173,46 @@
       for(const effect of this.effects){effect.onended=null;try{effect.stop();}catch{}effect.disconnect();effect.effectGain.disconnect();}this.effects.clear();
     }
     stop(){
+      this.uiPending=null;this.stopUI();
       this.menuWanted=false;this.clearBattle();
       if(this.menuSource){
         const source=this.menuSource,envelope=this.menuEnvelope;this.menuOffset=this.menuPosition();this.menuSource=null;this.menuEnvelope=null;this.menuStopAt=null;
         source.onended=null;try{source.stop();}catch{}source.disconnect();envelope.disconnect();
       }
     }
+    async decodeUI(){
+      if(this.uiDecoding)return;this.uiDecoding=true;
+      await Promise.all([...this.uiBytes].map(async([kind,promise])=>{
+        try{const bytes=await promise;if(!bytes)return;const buffer=await this.ctx.decodeAudioData(bytes);this.uiBuffers.set(kind,buffer);this.flushUI();}catch{}
+      }));
+    }
+    uiAudible(){return !this.settings.muted&&this.settings.master>0&&this.settings.sfx>0;}
+    ui(kind){
+      if(!Object.hasOwn(this.uiAssets,kind))return false;
+      this.uiRequests[kind]++;
+      if(!this.uiAudible())return false;
+      // Keep at most one recent intent while the first gesture unlocks/decodes audio.
+      this.uiPending={kind,expires:Date.now()+350};
+      if(!this.ctx)this.unlock();
+      return this.flushUI();
+    }
+    flushUI(){
+      const pending=this.uiPending;if(!pending)return false;
+      if(Date.now()>pending.expires||!this.uiAudible()){this.uiPending=null;return false;}
+      if(this.ctx?.state!=='running'||!this.uiBuffers.has(pending.kind))return false;
+      this.uiPending=null;
+      const kind=pending.kind,t=this.ctx.currentTime,elapsed=t-this.uiLastTime;
+      // Navigation is low priority; confirm/back can replace it immediately.
+      // Same-kind repeated input is rate-limited; never layer multiple UI voices.
+      if(kind===this.uiLastKind&&elapsed<(kind==='navigation'?.12:.16))return false;
+      if(kind==='navigation'&&this.uiVoice&&this.uiLastKind!=='navigation'&&elapsed<.3)return false;
+      this.stopUI();
+      const source=this.ctx.createBufferSource();source.buffer=this.uiBuffers.get(kind);source.loop=false;source.connect(this.sfxGain);
+      this.uiVoice=source;this.uiLastKind=kind;this.uiLastTime=t;
+      source.onended=()=>{source.disconnect();if(this.uiVoice===source)this.uiVoice=null;};
+      source.start(0);this.uiPlays[kind]++;return true;
+    }
+    stopUI(){const source=this.uiVoice;this.uiVoice=null;if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();}}
     effect(event){
       // Original short, non-musical arcade sound effects, routed separately.
       if(!this.ctx||this.ctx.state!=='running'||this.settings.muted||!this.settings.master||!this.settings.sfx)return;
@@ -179,7 +222,7 @@
       o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
       g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(this.sfxGain);o.effectGain=g;this.effects.add(o);o.onended=()=>{this.effects.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+len);
     }
-    snapshot(){return {...this.settings,menu:{track:this.menuTrack?.name??null,trackId:this.menuTrack?.id??null,status:this.menuStatus,playing:!!this.menuSource,fading:this.menuStopAt!==null,position:this.menuPosition(),offset:this.menuOffset,duration:this.menuBuffer?.duration??null,generation:this.menuGeneration,wanted:this.menuWanted},musicScene:this.menuSource?'menu':this.source?'battle':null,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
+    snapshot(){return {...this.settings,ui:{ready:this.uiBuffers.size,active:!!this.uiVoice,last:this.uiLastKind,requests:{...this.uiRequests},plays:{...this.uiPlays}},menu:{track:this.menuTrack?.name??null,trackId:this.menuTrack?.id??null,status:this.menuStatus,playing:!!this.menuSource,fading:this.menuStopAt!==null,position:this.menuPosition(),offset:this.menuOffset,duration:this.menuBuffer?.duration??null,generation:this.menuGeneration,wanted:this.menuWanted},musicScene:this.menuSource?'menu':this.source?'battle':null,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
   }
-  global.GameAudio=GameAudio;global.BATTLE_PLAYLIST=BATTLE_PLAYLIST;global.MENU_PLAYLIST=MENU_PLAYLIST;
+  global.GameAudio=GameAudio;global.BATTLE_PLAYLIST=BATTLE_PLAYLIST;global.MENU_PLAYLIST=MENU_PLAYLIST;global.UI_SFX=UI_SFX;
 })(window);

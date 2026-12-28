@@ -71,8 +71,8 @@
     const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);a.draw(ctx,w/2-(b.x+b.w/2)*k,h-5-(b.y+b.h)*k,1,k);
   }
   class SelectionView{
-    constructor(root,registry,{onStart,onArena,onLab,onMovement,onPreferences,preferences}){
-      this.root=root;this.registry=registry;this.session=new SelectionSession(registry);this.onStart=onStart;this.onArena=onArena;this.preferences=preferences;this.$=id=>document.getElementById(id);
+    constructor(root,registry,{onStart,onArena,onLab,onMovement,onPreferences,preferences,onSound=()=>{}}){
+      this.root=root;this.registry=registry;this.session=new SelectionSession(registry);this.onStart=onStart;this.onArena=onArena;this.preferences=preferences;this.sound=onSound;this.$=id=>document.getElementById(id);
       const cv=this.$('select-preview-1');this.previewFactor=Math.min(...registry.available.map(c=>previewScale(c,cv.width,cv.height)/c.scale));
       this.previews=[null,null];this.tiles=[new Map(),new Map()];
       for(const i of [0,1]){
@@ -81,29 +81,31 @@
           const c=entry.character||entry.config,btn=document.createElement('button');btn.type='button';btn.className='select-tile';btn.dataset.pick=c.id;btn.disabled=!entry.playable;btn.setAttribute('aria-label','P'+n+' · '+c.name);
           if(entry.playable){const cv=document.createElement('canvas');cv.width=90;cv.height=85;cv.setAttribute('aria-hidden','true');thumbnail(cv,c);btn.append(cv);}
           const name=document.createElement('span');name.textContent=short(c);btn.append(name);if(!entry.playable)btn.title=entry.error||'Unavailable';
-          btn.addEventListener('click',()=>{if(this.session.choose(i,c.id))this.sync();});list.append(btn);this.tiles[i].set(c.id,btn);
+          btn.addEventListener('click',()=>{this.choose(i,c.id);});list.append(btn);this.tiles[i].set(c.id,btn);
         }
         const random=document.createElement('button');random.type='button';random.className='select-tile random-tile';random.dataset.pick=RANDOM;
         const mark=document.createElement('strong');mark.textContent='?';const label=document.createElement('span');label.textContent='Random';random.append(mark,label);
-        random.setAttribute('aria-label','P'+n+' · Random Character');random.addEventListener('click',()=>{if(this.session.choose(i,RANDOM))this.sync();});list.append(random);this.tiles[i].set(RANDOM,random);
+        random.setAttribute('aria-label','P'+n+' · Random Character');random.addEventListener('click',()=>{this.choose(i,RANDOM);});list.append(random);this.tiles[i].set(RANDOM,random);
         // Keep one clearly unavailable expansion slot; never create a fictional character.
         const future=document.createElement('div');future.className='select-tile future-tile';future.setAttribute('aria-label','Κενή θέση για μελλοντικό χαρακτήρα');const plus=document.createElement('strong');plus.textContent='+';const futureLabel=document.createElement('span');futureLabel.textContent='Soon';future.append(plus,futureLabel);list.append(future);
-        this.$('select-confirm-'+n).addEventListener('click',()=>{if(this.session.confirm(i))this.sync();});
-        this.$('select-cancel-'+n).addEventListener('click',()=>{if(this.session.cancel(i))this.sync();});
+        this.$('select-confirm-'+n).addEventListener('click',()=>{if(this.session.confirm(i)){this.sound('confirm');this.sync();}});
+        this.$('select-cancel-'+n).addEventListener('click',()=>{if(this.session.cancel(i)){this.sound('back');this.sync();}});
       }
-      for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).addEventListener('click',()=>{this.session.setMode(id);this.sync();});
-      this.$('select-difficulty').addEventListener('change',e=>{this.session.setDifficulty(e.target.value);this.sync();});
-      this.$('select-dummy').addEventListener('change',e=>{this.session.setDummy(e.target.value);this.sync();});
+      for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).addEventListener('click',()=>{if(this.session.mode!==id&&this.session.setMode(id)){this.sound('navigation');this.sync();}});
+      this.$('select-difficulty').addEventListener('change',e=>{if(this.session.difficulty!==e.target.value&&this.session.setDifficulty(e.target.value)){this.sound('confirm');this.sync();}});
+      this.$('select-dummy').addEventListener('change',e=>{if(this.session.dummy!==e.target.value&&this.session.setDummy(e.target.value)){this.sound('confirm');this.sync();}});
       this.$('select-start').addEventListener('click',()=>this.start());
-      this.$('vs-skip').addEventListener('click',()=>this.tick(0,true));
-      this.$('vs-back').addEventListener('click',()=>{if(this.session.back())this.onArena();});
-      this.$('select-lab').addEventListener('click',()=>onLab(this.session.players[0].preview));
-      this.$('select-movement').addEventListener('click',()=>onMovement());
-      for(const [id,key] of [['select-reduced-motion','reducedMotion'],['select-reduced-flash','reducedFlash']])this.$(id).addEventListener('change',e=>{onPreferences(key,e.target.checked);this.sync();});
+      this.$('vs-skip').addEventListener('click',()=>this.skip());
+      this.$('vs-back').addEventListener('click',()=>{if(this.session.back()){this.sound('back');this.onArena();}});
+      this.$('select-lab').addEventListener('click',()=>{this.sound('confirm');onLab(this.session.players[0].preview);});
+      this.$('select-movement').addEventListener('click',()=>{this.sound('confirm');onMovement();});
+      for(const [id,key] of [['select-reduced-motion','reducedMotion'],['select-reduced-flash','reducedFlash']])this.$(id).addEventListener('change',e=>{onPreferences(key,e.target.checked);this.sound('confirm');this.sync();});
       this.sync();
     }
     open(ids,mode,difficulty,dummy){this.session.open(ids,mode,difficulty,dummy);this.root.hidden=false;this.sync();}
-    start(){if(this.session.start())this.onArena();}
+    choose(i,id){const old=this.session.players[i].choice;if(this.session.choose(i,id)){if(old!==id)this.sound('navigation');this.sync();}}
+    start(notify=true){if(this.session.start()){if(notify)this.sound('confirm');this.onArena();}}
+    skip(){if(this.session.phase==='vs'){this.sound('confirm');this.tick(0,true);}}
     beginVS(id,name){if(this.session.confirmArena(id)){this.root.hidden=false;this.sync();this.$('vs-stage-name').textContent=name;this.$('vs-skip').focus({preventScroll:true});}}
     tick(dt,skip=false){
       const result=this.session.advance(dt,skip);
@@ -142,14 +144,14 @@
       if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select'))return false;
       const key=/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase(),s=this.session;
       if(s.phase==='vs'){
-        if(key==='escape'){e.preventDefault();if(!e.repeat&&s.back())this.onArena();return true;}
-        if(key==='enter'){e.preventDefault();if(!e.repeat)this.tick(0,true);return true;}
+        if(key==='escape'){e.preventDefault();if(!e.repeat&&s.back()){this.sound('back');this.onArena();}return true;}
+        if(key==='enter'){e.preventDefault();if(!e.repeat)this.skip();return true;}
         return false;
       }
       const actions={a:()=>s.move(0,-1),d:()=>s.move(0,1),f:()=>s.confirm(0),g:()=>s.cancel(0),arrowleft:()=>s.move(1,-1),arrowright:()=>s.move(1,1),j:()=>s.confirm(1),k:()=>s.cancel(1)};
       if(key==='enter'&&s.ready){e.preventDefault();if(!e.repeat)this.start();return true;}
-      if(key==='escape'){e.preventDefault();if(!e.repeat){s.cancel(0);s.cancel(1);this.sync();}return true;}
-      if(actions[key]){e.preventDefault();if(!e.repeat&&actions[key]())this.sync();return true;}return false;
+      if(key==='escape'){e.preventDefault();if(!e.repeat){const first=s.cancel(0),second=s.cancel(1);if(first||second)this.sound('back');this.sync();}return true;}
+      if(actions[key]){e.preventDefault();if(!e.repeat&&actions[key]()){this.sound(['f','j'].includes(key)?'confirm':['g','k'].includes(key)?'back':'navigation');this.sync();}return true;}return false;
     }
   }
   global.SelectionSession=SelectionSession;global.SelectionPreview=SelectionPreview;global.SelectionView=SelectionView;global.SelectionRandom=RANDOM;

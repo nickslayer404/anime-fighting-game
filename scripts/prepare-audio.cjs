@@ -24,3 +24,11 @@ const menuPlaylist={
 };
 for(const [name,expected] of Object.entries(menuPlaylist)){const bytes=fs.readFileSync(path.join(path.dirname(file),'../menu',name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Menu playlist checksum mismatch: '+name);}
 console.log('PASS two approved menu Ogg assets SHA-256 verified');
+
+const uiSfx={
+  'menu-back.wav':'b58c81463b3d340c994a801bf0fefc59131ffe8eb89789d5df79aa94fe73ec39',
+  'menu-confirm.wav':'7ff34d38723e2af0af722d5dbc9692283da76ceafcbe66d50f52ba679a3c8467',
+  'menu-navigation.wav':'c7c262a711321f5fa85fd362b1eed9c19d90002c5a37490f290495d17209c3d8'
+};
+for(const [name,expected] of Object.entries(uiSfx)){const bytes=fs.readFileSync(path.join(path.dirname(file),'../../sfx/ui',name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('UI SFX checksum mismatch: '+name);}
+console.log('PASS three approved UI WAV assets SHA-256 verified');

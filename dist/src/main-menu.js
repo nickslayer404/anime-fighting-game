@@ -2,25 +2,26 @@
   "use strict";
   const ids=['play','versus','training','settings','credits'];
   class MainMenu {
-    constructor({onMode,onLab,onAudio,preferences,onPreference}){
-      this.$=id=>document.getElementById(id);this.root=this.$('main-menu');this.active=false;this.panel=null;this.index=0;this.preferences=preferences;this.onPreference=onPreference;
+    constructor({onMode,onLab,onAudio,preferences,onPreference,onSound=()=>{}}){
+      this.$=id=>document.getElementById(id);this.root=this.$('main-menu');this.active=false;this.panel=null;this.index=0;this.preferences=preferences;this.onPreference=onPreference;this.sound=onSound;
       this.buttons=ids.map(id=>this.$('menu-'+id));
       const modes={play:'cpu',versus:'local',training:'training'};
-      this.buttons.forEach((b,i)=>{b.disabled=false;b.addEventListener('focus',()=>this.highlight(i));b.addEventListener('click',()=>{this.highlight(i);const id=ids[i];if(modes[id])onMode(modes[id]);else this.openPanel(id);});});
+      this.buttons.forEach((b,i)=>{b.disabled=false;b.addEventListener('focus',()=>this.highlight(i));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&this.active&&!this.panel&&i!==this.index){this.highlight(i,true);b.focus({preventScroll:true});}});b.addEventListener('click',()=>{this.highlight(i);this.sound('confirm');const id=ids[i];if(modes[id])onMode(modes[id]);else this.openPanel(id);});});
       this.$('menu-loading').hidden=true;
-      for(const id of ['settings','credits'])this.$('menu-'+id+'-back').addEventListener('click',()=>this.openPanel(null));
+      for(const id of ['settings','credits'])this.$('menu-'+id+'-back').addEventListener('click',()=>{this.sound('back');this.openPanel(null);});
+      for(const summary of this.$('menu-settings-panel').querySelectorAll?.('summary')||[])summary.addEventListener('click',()=>this.sound('confirm'));
       this.$('menu-audio').addEventListener('click',onAudio);
-      this.$('menu-lab').addEventListener('click',()=>onLab('testing'));
-      this.$('menu-movement').addEventListener('click',()=>onLab('movement'));
+      this.$('menu-lab').addEventListener('click',()=>{this.sound('confirm');onLab('testing');});
+      this.$('menu-movement').addEventListener('click',()=>{this.sound('confirm');onLab('movement');});
       this.fields={environment:'environment',camera:'cameraZoom',shake:'shakeStrength',cinematic:'cinematic',motion:'reducedMotion',flash:'reducedFlash'};
-      for(const [id,name] of Object.entries(this.fields)){const range=id==='camera'||id==='shake';this.$('menu-'+id).addEventListener(range?'input':'change',e=>{this.onPreference(name,range?Number(e.target.value):e.target.checked);this.sync();});}
+      for(const [id,name] of Object.entries(this.fields)){const range=id==='camera'||id==='shake';this.$('menu-'+id).addEventListener(range?'input':'change',e=>{this.onPreference(name,range?Number(e.target.value):e.target.checked);this.sync();if(!range)this.sound('confirm');});if(range)this.$('menu-'+id).addEventListener('change',()=>this.sound('confirm'));}
     }
-    highlight(i){this.index=i;this.buttons.forEach((button,j)=>button.classList.toggle('menu-selected',j===i));}
+    highlight(i,notify=false){if(notify&&i!==this.index)this.sound('navigation');this.index=i;this.buttons.forEach((button,j)=>button.classList.toggle('menu-selected',j===i));}
     show(){this.active=true;this.root.hidden=false;document.body?.classList.toggle('menu-landing',true);this.openPanel(null);this.sync();}
     hide(){this.active=false;this.root.hidden=true;document.body?.classList.toggle('menu-landing',false);}
     openPanel(panel){this.panel=panel;this.$('menu-options').hidden=!!panel;for(const id of ['settings','credits'])this.$('menu-'+id+'-panel').hidden=panel!==id;if(panel){this.sync();this.$(panel==='settings'?'menu-audio':'menu-credits-back').focus();}else{this.highlight(this.index);this.buttons[this.index].focus({preventScroll:true});}}
     sync(){const p=this.preferences();this.root.classList.toggle('effects-off',!p.environment);this.root.classList.toggle('motion-off',p.reducedMotion);this.root.classList.toggle('flash-off',p.reducedFlash);for(const [id,name] of Object.entries(this.fields)){const el=this.$('menu-'+id);if(id==='camera'||id==='shake'){el.value=String(p[name]);this.$('menu-'+id+'-value').textContent=Math.round(p[name]*100)+'%';}else el.checked=!!p[name];}}
-    key(e){if(!this.active||e.ctrlKey||e.altKey||e.metaKey)return false;const key=e.key.toLowerCase();if(key==='escape'&&this.panel){e.preventDefault();this.openPanel(null);return true;}if(this.panel)return false;if(key==='arrowup'||key==='arrowdown'){e.preventDefault();this.highlight((this.index+(key==='arrowup'?-1:1)+this.buttons.length)%this.buttons.length);this.buttons[this.index].focus({preventScroll:true});return true;}if(key==='enter'&&!e.target.matches('button')&&!e.repeat){e.preventDefault();this.buttons[this.index].click();return true;}return false;}
+    key(e){if(!this.active||e.ctrlKey||e.altKey||e.metaKey)return false;const key=e.key.toLowerCase();if(key==='escape'&&this.panel){e.preventDefault();if(!e.repeat){this.sound('back');this.openPanel(null);}return true;}if(this.panel)return false;if(key==='arrowup'||key==='arrowdown'){e.preventDefault();if(e.repeat)return true;this.highlight((this.index+(key==='arrowup'?-1:1)+this.buttons.length)%this.buttons.length,true);this.buttons[this.index].focus({preventScroll:true});return true;}if(key==='enter'&&!e.target.matches('button')&&!e.repeat){e.preventDefault();this.buttons[this.index].click();return true;}return false;}
   }
   global.MainMenu=MainMenu;
 })(window);

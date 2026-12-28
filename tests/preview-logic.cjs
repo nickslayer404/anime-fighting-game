@@ -29,17 +29,21 @@ function ready(){const s=()=>window.previewDiagnostics().combat;for(let i=0;i<32
 function click(id){$(id).emit('click')}
 function clickAnimation(id){$('animation-list').children.find(e=>e.dataset.animation===id).emit('click')}
 function clickCharacter(id){$('roster').children.find(e=>e.dataset.character===id).emit('click')}
-function key(type,key){for(const fn of events[type]??[])fn({key,target:canvas,preventDefault(){},repeat:false})}
+function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,target:canvas,preventDefault(){},repeat})}
 (async()=>{
   for(let i=0;i<100&&!window.previewDiagnostics;i++)await new Promise(r=>setTimeout(r,20));
   const state=()=>window.previewDiagnostics();
   assert(window.previewDiagnostics,'Preview initialized');
   assert.equal(state().mode,'menu');assert.equal($('character-select').hidden,true);
-  click('menu-play');assert.equal(state().selection.mode,'cpu');key('keydown','Escape');assert.equal(state().mode,'menu');
+  const request=kind=>state().audio.ui.requests[kind];
+  const cue=(kind,fn)=>{const before=request(kind);fn();assert.equal(request(kind),before+1,kind+' semantic cue');};
+  assert.deepEqual(Object.values(state().audio.ui.requests),[0,0,0]);
+  cue('navigation',()=>key('keydown','ArrowDown'));const held=request('navigation');key('keydown','ArrowDown',true);assert.equal(request('navigation'),held);
+  cue('confirm',()=>click('menu-play'));assert.equal(state().selection.mode,'cpu');cue('back',()=>key('keydown','Escape'));assert.equal(state().mode,'menu');
   click('menu-training');assert.equal(state().selection.mode,'training');click('main-menu-home');
-  click('menu-settings');assert.equal(state().menuPanel,'settings');$('menu-motion').emit('change',{target:{checked:true}});assert(state().reducedMotion);$('menu-motion').emit('change',{target:{checked:false}});
+  cue('confirm',()=>click('menu-settings'));assert.equal(state().menuPanel,'settings');$('menu-motion').emit('change',{target:{checked:true}});assert(state().reducedMotion);$('menu-motion').emit('change',{target:{checked:false}});
   click('menu-lab');assert.equal(state().mode,'testing');key('keydown','Escape');assert.equal(state().mode,'menu');
-  click('menu-credits');assert.equal(state().menuPanel,'credits');key('keydown','Escape');assert.equal(state().menuPanel,null);
+  cue('confirm',()=>click('menu-credits'));assert.equal(state().menuPanel,'credits');cue('back',()=>key('keydown','Escape'));assert.equal(state().menuPanel,null);
   click('menu-versus');assert.equal(state().selection.mode,'local');assert.equal(state().mode,'selection');assert.equal($('character-select').hidden,false);assert.equal($('game-workspace').hidden,true);
   click('select-lab');assert.equal(state().mode,'testing');click('mode-combat');assert.equal(state().mode,'selection');
   click('select-movement');assert.equal(state().mode,'movement');click('mode-combat');assert.equal(state().mode,'selection');
@@ -52,8 +56,8 @@ function key(type,key){for(const fn of events[type]??[])fn({key,target:canvas,pr
   advance(160);assert(state().selectionPreviewFrames.some(n=>n>0));assert(Math.abs(state().selectionPreviewScales[0]/state().selectionPreviewScales[1]-1.15)<1e-8);savePreview('v08-normal-selection-canvases.png');
   press('w');press('ArrowUp');assert(state().selection.players.every(p=>p.form===null));
   press('f');press('d');assert.equal(state().selection.players[0].choice,'luffy');press('g');assert(!state().selection.players[0].confirmed);
-  pick(1,'@random');press('f');assert(['luffy','enel'].includes(state().selection.players[0].resolved));press('j');assert(state().selection.ready);
-  press('Enter');assert.equal(state().mode,'arena');press('ArrowRight');assert.equal(state().arenaSelection.choice,'wano');await chooseArena('@random');assert(['skypiea','wano','thousand-sunny','marineford','alabasta','enies-lobby'].includes(state().selection.result.arena));press('Escape');assert.equal(state().mode,'arena');press('Escape');assert.equal(state().mode,'selection');press('g');press('k');assert(state().selection.players.every(p=>!p.confirmed));
+  cue('navigation',()=>pick(1,'@random'));const samePick=request('navigation');pick(1,'@random');assert.equal(request('navigation'),samePick);cue('confirm',()=>press('f'));assert(['luffy','enel'].includes(state().selection.players[0].resolved));press('j');assert(state().selection.ready);
+  cue('confirm',()=>press('Enter'));assert.equal(state().mode,'arena');cue('navigation',()=>press('ArrowRight'));assert.equal(state().arenaSelection.choice,'wano');await chooseArena('@random');assert(['skypiea','wano','thousand-sunny','marineford','alabasta','enies-lobby'].includes(state().selection.result.arena));cue('back',()=>press('Escape'));assert.equal(state().mode,'arena');cue('back',()=>press('Escape'));assert.equal(state().mode,'selection');cue('back',()=>press('g'));cue('back',()=>press('k'));assert(state().selection.players.every(p=>!p.confirmed));
   $('select-reduced-motion').checked=true;$('select-reduced-motion').emit('change');$('select-reduced-flash').checked=true;$('select-reduced-flash').emit('change');
   const frozen=Array.from(state().selectionPreviewFrames);advance(240);assert.deepEqual(Array.from(state().selectionPreviewFrames),frozen);
   await match('luffy','luffy',true);
@@ -132,7 +136,8 @@ function key(type,key){for(const fn of events[type]??[])fn({key,target:canvas,pr
   for(let i=0;i<100&&state().combat.matchState==='FIGHTING';i++){approach();key('keydown','g');key('keyup','g');advance(1100);}
   assert.equal(state().combat.matchState,'KO');assert(!state().audio.active);assert.equal(state().combat.winner,0);assert.equal($('ko-overlay').hidden,true);assert.match($('match-announcement').textContent,/K.O./);const koTime=state().combat.koTime;advance(Math.max(0,Math.floor((2-koTime)*1000)-32),16);assert.equal($('ko-overlay').hidden,true);advance(64);assert.equal(state().combat.matchState,'RESULTS');assert.equal($('ko-overlay').hidden,false);assert.match($('ko-detail').textContent,/P1.*Luffy/);
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'combat-ko.png'),canvas.toBuffer('image/png'));
-  click('round-restart');assert(state().audio.active);assert.equal(state().combat.matchState,'INTRO');assert(state().combat.players.every(p=>p.hp===5000));assert.equal($('ko-overlay').hidden,true);
+  cue('confirm',()=>click('round-restart'));assert(state().audio.active);assert.equal(state().combat.matchState,'INTRO');assert(state().combat.players.every(p=>p.hp===5000));assert.equal($('ko-overlay').hidden,true);
+  console.log('PASS UI SFX routing: main, settings, credits, character and arena selection, VS cancellation, repeated/unchanged navigation, Results rematch');
   console.log('PASS combat UI: both players, hit/health HUD, combos, block, training, hitbox debug, shake, special/ultimate keys, energy HUD, simultaneous transformations, visual preferences, previews, pause, KO and restart');
   click('mode-movement');
   assert.equal(state().mode,'movement');assert.equal(state().duel.players.length,2);
