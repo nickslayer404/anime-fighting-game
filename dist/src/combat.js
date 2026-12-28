@@ -3,6 +3,8 @@
   const {STEP,overlap}=global.PhysicsGeometry,EPS=1e-8;
   const DEFAULT_MAX_HEALTH=5000, MATCH_STATES=Object.freeze({INTRO:'INTRO',COUNTDOWN:'COUNTDOWN',FIGHTING:'FIGHTING',KO:'KO',RESULTS:'RESULTS'});
   const {INTRO,COUNTDOWN,FIGHTING,KO,RESULTS}=MATCH_STATES;
+  // Public control names map to the existing authored combat/animation IDs.
+  const ACTIONS=Object.freeze({punch:'light',kick:'heavy',heavy:'special',ultimate:'ultimate',block:'block'});
   const INTRO_SECONDS=2, COUNTDOWN_SECONDS=5, KO_SECONDS=2;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const rect=(body,box,facing)=>({left:body.x+(facing===1?box.x:-box.x-box.w),right:body.x+(facing===1?box.x+box.w:-box.x),top:body.y+box.y,bottom:body.y+box.y+box.h});
@@ -39,6 +41,7 @@
       if(action==='block'){this.blockHeld=down;return;}
       if(!down){this.held.delete(action);return;}
       if(this.held.has(action))return;this.held.add(action);
+      if(this.attack?.move.phases)return;
       this.queue={type:action,expires:time+this.config.inputBuffer};
     }
     choose(type){return this.body.grounded?type:type==='light'?'airLight':'airHeavy';}
@@ -74,8 +77,9 @@
       else a.seek(r.frames[Math.min(r.frames.length-1,Math.floor(progress*r.frames.length))]);
     }
     startAttack(type,key,move,chain=1,ability=null){
-      const clock=this.combatForm(key)?new global.Animator(this.body.character):this.animator;
+      const clock=(move.phases||this.combatForm(key))?new global.Animator(this.body.character):this.animator;
       this.attack={key,type,move,chain,ability,clock,hitTargets:new Set(),confirmed:false,facing:this.body.facing};
+      if(move.phases){this.attack.phase='preparation';this.attack.phaseRemaining=move.phases.preparation;this.attack.elapsed=0;}
       this.guarding=false;this.queue=null;this.body.crouching=false;this.body.dashRemaining=0;this.body.runDirection=0;
       if(this.body.grounded)this.body.vx=this.attack.facing*move.lunge;
       clock.play(move.animation,{restart:true,loop:false});clock.setRate(move.rate*(this.ability?.modifiers.attackRate??1));this.syncAttackPresentation();
@@ -97,7 +101,7 @@
       if(this.queue&&this.blockStun<=EPS){
         if(this.attack){
           const a=this.attack,frame=a.clock.frame?.sourceIndex??a.clock.index;
-          if(a.confirmed&&a.chain<this.config.maxChain&&a.move.chains.includes(this.queue.type)&&frame>=a.move.cancelFrames[0]&&frame<=a.move.cancelFrames[1]){
+          if(!a.move.phases&&a.confirmed&&a.chain<this.config.maxChain&&a.move.chains.includes(this.queue.type)&&frame>=a.move.cancelFrames[0]&&frame<=a.move.cancelFrames[1]){
             this.begin(this.queue.type,time,a.chain+1);
           }
         }else if(time+EPS>=this.cooldownUntil)this.begin(this.queue.type,time);
@@ -116,7 +120,22 @@
       if(this.reaction){
         this.playReaction();
       }else if(this.ability?.cast){this.ability.animate(time);}
-      else if(this.attack){const clock=this.attack.clock;clock.setRate(this.attack.move.rate*(this.ability?.modifiers.attackRate??1));clock.update(dt*1000);this.syncAttackPresentation();}
+      else if(this.attack){
+        const a=this.attack,clock=a.clock,p=a.move.phases;
+        if(p){
+          a.elapsed+=dt;
+          const frames=clock.animation.frames,active=new Set(a.move.active.map(e=>e.frame)),indices=frames.map((f,i)=>i).filter(i=>active.has(frames[i].sourceIndex??i));
+          const first=indices[0],last=indices.at(-1),total=p.preparation+p.active+p.recovery;
+          const parts=[['preparation',0,p.preparation,Array.from({length:first},(_,i)=>i)],['active',p.preparation,p.active,indices],['recovery',p.preparation+p.active,p.recovery,Array.from({length:frames.length-last-1},(_,i)=>last+1+i)]];
+          const [phase,start,duration,list]=parts.find(([,start,duration])=>a.elapsed<start+duration-EPS)||parts[2];
+          a.phase=phase;a.phaseRemaining=Math.max(0,start+duration-a.elapsed);
+          const fraction=clamp((a.elapsed-start)/duration,0,.999999),position=fraction*list.length;
+          const index=list[Math.floor(position)]??(phase==='preparation'?0:frames.length-1);
+          clock.seek(index,(position%1)*frames[index].duration);clock.setRate(1);
+          if(a.elapsed+EPS>=total)clock.finished=true;
+        }else{clock.setRate(a.move.rate*(this.ability?.modifiers.attackRate??1));clock.update(dt*1000);}
+        this.syncAttackPresentation();
+      }
       else if(this.guarding||this.blockStun>EPS){this.playBlock();this.animator.setRate(1);this.animator.update(dt*1000);}
       // The return sequence never adds recovery or interrupts live inputs.
       if(this.ability?.returning){
@@ -129,7 +148,7 @@
       return rect(this.body,this.config.hurtboxes[stance],this.body.facing);
     }
     hitboxes(){
-      if(!this.attack||this.attack.clock.finished)return [];
+      if(!this.attack||this.attack.clock.finished||(this.attack.move.phases&&this.attack.phase!=='active'))return [];
       const clock=this.attack.clock,frame=clock.frame?.sourceIndex??clock.index;
       const target=this.attack.ability?.targetX;
       const anchor=Number.isFinite(target)?{x:target,y:this.body.world.ground}:this.body;
@@ -153,7 +172,7 @@
       this.playReaction();
     }
     snapshot(time=0){
-      return {...this.body.snapshot(), hp:this.hp,maxHealth:this.config.maxHealth,combatState:this.stateName,guarding:this.guarding,invulnerable:this.invulnerable>EPS,hitStun:this.reaction?Math.max(0,this.reaction.duration-this.reaction.elapsed):0,blockStun:this.blockStun,combo:{...this.combo},cooldown:Math.max(0,this.cooldownUntil-time),attack:this.attack?.key||null,logicFrame:this.attack?.clock.index??null,chain:this.attack?.chain||0,hitboxes:this.hitboxes(),hurtbox:this.hurtbox(),ability:this.ability?.snapshot(time)??null};
+      return {...this.body.snapshot(), hp:this.hp,maxHealth:this.config.maxHealth,combatState:this.stateName,guarding:this.guarding,invulnerable:this.invulnerable>EPS,hitStun:this.reaction?Math.max(0,this.reaction.duration-this.reaction.elapsed):0,blockStun:this.blockStun,combo:{...this.combo},cooldown:Math.max(0,this.cooldownUntil-time),attack:this.attack?.key||null,heavyPhase:this.attack?.phase??null,heavyRemaining:this.attack?.phaseRemaining??0,logicFrame:this.attack?.clock.index??null,chain:this.attack?.chain||0,hitboxes:this.hitboxes(),hurtbox:this.hurtbox(),ability:this.ability?.snapshot(time)??null};
     }
   }
   class CombatArena{
@@ -175,12 +194,12 @@
     setInputDriver(driver){this.clearInputs();this.inputDriver=driver;driver?.reset();}
     clearInputs({preservePreheld=false}={}){this.physics.clearInputs();for(const c of this.fighters)c.clear();this.inputDriver?.clear();if(!preservePreheld)for(const held of this.preheld)held.clear();}
     input(index,action,down,source=null){
-      if(this.inputDriver?.owns(index)&&source!==this.inputDriver&&!(source==='preview'&&this.training&&['special','ultimate'].includes(action)))return;
+      if(this.inputDriver?.owns(index)&&source!==this.inputDriver&&!(source==='preview'&&this.training&&['heavy','ultimate'].includes(action)))return;
       if(!this.fighters[index])return;
       // A key pressed during the cinematic must be released before its first legal press.
       if(this.matchState!==FIGHTING){if(this.matchState===INTRO||this.matchState===COUNTDOWN){if(down)this.preheld[index].add(action);else this.preheld[index].delete(action);}return;}
       if(this.preheld[index].has(action)){if(!down)this.preheld[index].delete(action);return;}
-      if(['light','heavy','block','special','ultimate'].includes(action))this.fighters[index].input(action,down,this.time);
+      if(Object.hasOwn(ACTIONS,action))this.fighters[index].input(ACTIONS[action],down,this.time);
       else this.physics.input(index,action,down);
     }
     advance(ms){

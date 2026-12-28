@@ -7,7 +7,7 @@ const window={},context=vm.createContext({window,Image:LocalImage,document:{crea
 const chars=['luffy','enel'],forms=['gear-second','amaru'],expected={activation:8,victory:6,defeat:6,return:8};
 for(const [i,c] of chars.entries())for(const p of ['character.js','abilities.js',forms[i]+'/form.js',forms[i]+'/combat/combat.js',forms[i]+'/cinematic/cinematic.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'assets/characters',c,p),'utf8'),context);
 for(const p of ['assets','animation','physics','abilities','combat','ability-view'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',p+'.js'),'utf8'),context);
-const tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false)};
+const tap=(a,p,k)=>{k=({light:'punch',heavy:'kick',special:'heavy'}[k]||k);a.input(p,k,true);a.input(p,k,false)};
 function steps(a,n=1,fn=()=>{}){for(let i=0;i<n;i++){a.advance(1000/120);a.drainEvents();fn();}}
 const alpha=(c)=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
 function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++;return n;}
@@ -60,16 +60,16 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  function noAura(p){const canvas=createCanvas(1200,650),view=new window.AbilityView(canvas.getContext('2d'),1200,650);view.aura(p,{scale:1,offsetX:0,offsetY:0},false);assert.equal(visible(alpha(canvas)),0);}
  steps(a,90,()=>a.fighters.forEach((p,i)=>{
   if(p.ability.cast){assert.equal(p.animator.current,'activation');assert.equal(p.animator.form,forms[i]);seenActivation[i].add(p.animator.index);if(p.animator.index===1)noAura(p);}
-  if(p.ability.transform&&starts[i]===undefined){starts[i]=a.time;assert(Math.abs(p.ability.transform.until-a.time-8)<1e-8);}
+  if(p.ability.transform&&starts[i]===undefined){starts[i]=a.time;assert(Math.abs(p.ability.transform.until-a.time-10)<1e-8);}
  }));
  assert.deepEqual(seenActivation.map(s=>s.size),[7,8]);assert(starts.every(Number.isFinite));
  a.hitStop=.05;const time=a.time;steps(a,6);assert.equal(a.time,time);
- steps(a,1050,()=>a.fighters.forEach((p,i)=>{
-   if(!p.ability.transform&&ends[i]===undefined){ends[i]=a.time;assert(Math.abs(ends[i]-starts[i]-8)<1e-6);assert.equal(p.ability.modifiers.speed,1);}
+ steps(a,1400,()=>a.fighters.forEach((p,i)=>{
+   if(!p.ability.transform&&ends[i]===undefined){ends[i]=a.time;assert(Math.abs(ends[i]-starts[i]-10)<1e-6);assert.equal(p.ability.modifiers.speed,1);}
    if(p.ability.returning){assert.equal(p.animator.current,'return');assert.equal(p.animator.form,forms[i]);seenReturn[i].add(p.animator.index);}
  }));
  assert.deepEqual(seenReturn.map(s=>s.size),[8,8]);assert(a.fighters.every(p=>p.animator.form===null&&!p.ability.returning&&p.ability.energy===100));
- console.log('PASS simultaneous activation, all authored frames, 8-second durations, hit-stop, 8-frame return, base restore');
+ console.log('PASS simultaneous activation, all authored frames, 10-second durations, hit-stop, 8-frame return, base restore');
  // Mid-return inputs and expiration during attack do not impose an extra lock.
  for(const i of [0,1]){
   const b=setup();steps(b,90);const p=b.fighters[i];p.ability.transform.until=b.time+.025;steps(b,4);
@@ -81,7 +81,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
   const seen=chars.map(()=>new Set());assert(k.fighters.every((p,j)=>p.animator.form===forms[j]&&!p.ability.transform));
   steps(k,130,()=>k.fighters.forEach((p,j)=>{assert.equal(p.animator.current,j===i?'defeat':'victory');seen[j].add(p.animator.index);}));
   assert.deepEqual(seen.map(s=>s.size),[6,6]);assert(k.fighters.every(p=>p.animator.finished&&p.animator.index===5));
-  k.restart();assert(k.fighters.every(p=>p.hp===5000&&p.animator.form===null&&p.ability.energy===25&&!p.ability.returning));
+  k.restart();assert(k.fighters.every(p=>p.hp===5000&&p.animator.form===null&&p.ability.energy===0&&!p.ability.returning));
   const m=setup(false);steps(m,90);m.fighters[i].ability.transform=null;m.fighters[1-i].hp=0;m.endRound();assert.equal(m.fighters[i].animator.form,null);assert.equal(m.fighters[1-i].animator.current,'defeat');
   const h=setup(false);steps(h,5);const v=h.fighters[i];v.ability.interrupt(h.time);assert(!v.ability.cast);steps(h,1);assert.equal(v.animator.form,null);h.restart();
  }
@@ -99,7 +99,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  const beta=roster.map((c,i)=>({...c,forms:{[forms[i]]:{...c.forms[forms[i]],animations:Object.fromEntries(Object.entries(c.forms[forms[i]].animations).filter(([,a])=>!a.cinematic))}}}));
  const pair=[fresh(),new window.CombatArena(beta,{presentation:false})];pair.forEach(a=>{a.setTraining(true);a.setUnlimitedEnergy(true);});
  const projection=a=>{const s=a.snapshot();s.players=s.players.map(({animation,form,frame,ability,...p})=>({...p,ability:{...ability,returning:null,state:ability.state==='returning'?'normal':ability.state}}));return JSON.stringify(s);};
- let seed=8127;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),actions=['left','right','jump','crouch','light','heavy','block','special','ultimate'];
+ let seed=8127;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),actions=['left','right','jump','crouch','punch','kick','block','heavy','ultimate'];
  for(let j=0;j<12000;j++){
   if(j%1400===0)pair.forEach(a=>{a.restart();tap(a,0,'ultimate');tap(a,1,'ultimate');});
   if(j%11===0&&j%1400>120){const i=Math.floor(rnd()*2),k=actions[Math.floor(rnd()*actions.length)],d=rnd()>.46;pair.forEach(a=>a.input(i,k,d));}

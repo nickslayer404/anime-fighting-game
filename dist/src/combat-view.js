@@ -58,7 +58,7 @@
         for(const fighter of arena.fighters){
           box(fighter.hurtbox(),fighter.invulnerable?'#b8c5df10':'#66f3bb20',fighter.invulnerable?'#d7e2fc':'#66f3bb',fighter.invulnerable?[3,3]:[]);
           for(const b of fighter.hitboxes())box(b,'#ff836b33','#ff836b');
-          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+fighter.stateName.toUpperCase()+' #'+(fighter.animator.index+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
+          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+(fighter.attack?.phase?'HEAVY '+fighter.attack.phase.toUpperCase()+' '+fighter.attack.phaseRemaining.toFixed(2)+'s':({light:'PUNCH',heavy:'KICK',airLight:'AIR PUNCH',airHeavy:'AIR KICK'}[fighter.stateName]||fighter.stateName.toUpperCase()))+' #'+(fighter.animator.index+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
         }
       }
       c.restore();

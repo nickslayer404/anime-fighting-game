@@ -54,7 +54,11 @@
       const c=this.ctx,k=p.scale,sx=x=>Math.round(x*k+p.offsetX),sy=y=>Math.round(y*k+p.offsetY);
       for(const fighter of arena.fighters){
         const attack=fighter.attack;if(!attack?.ability)continue;const a=attack.ability,active=fighter.hitboxes(),x=sx(fighter.body.x),y=sy(fighter.body.y);
-        if(Number.isFinite(a.targetX)){
+        if(attack.phase==='preparation'){
+          const top=sy(fighter.hurtbox().top)-26,progress=1-attack.phaseRemaining/attack.move.phases.preparation;
+          c.save();c.fillStyle='#151321';c.fillRect(x-35,top,70,19);c.fillStyle='#f8ca77';c.font='bold 10px monospace';c.textAlign='center';c.fillText('HEAVY',x,top+11);c.fillRect(x-33,top+14,66*progress,3);c.restore();
+        }
+        if(Number.isFinite(a.targetX)&&attack.phase!=='recovery'){
           const tx=sx(a.targetX),gy=sy(arena.world.ground),width=Math.round(a.targetWidth*k);
           c.save();c.strokeStyle='#7ed6ff';c.lineWidth=2;c.globalAlpha=active.length?.75:.62;c.strokeRect(tx-width/2,gy-7,width,10);
           c.fillStyle='#55b7fd';c.globalAlpha=active.length?.22:.1;c.fillRect(tx-width/2,Math.max(0,sy(arena.world.ground-520)),width,gy-Math.max(0,sy(arena.world.ground-520)));

@@ -72,7 +72,7 @@ const {chromium}=require('playwright');
   await page.locator('#unlimited-health').check();assert((await state()).combat.training);await ready();
   assert.equal(await page.locator('#hp-text-1').textContent(),'∞ HP');
   await page.locator('#unlimited-energy').check();assert((await state()).combat.unlimitedEnergy);
-  assert.equal(await page.locator('#energy-text-1').textContent(),'∞ EN');
+  assert.equal(await page.locator('#energy-text-1').textContent(),'ULTIMATE 100%');
   await page.locator('#preview-ultimate-1').click();
   await page.keyboard.press('i');
   await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));

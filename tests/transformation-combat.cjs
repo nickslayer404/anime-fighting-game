@@ -7,7 +7,7 @@ const window={},context=vm.createContext({window,Image:LocalImage,document:{crea
 const chars=['luffy','enel'],forms=['gear-second','amaru'],expected={light:6,heavy:6,airLight:6,airHeavy:6,block:4,special:10,hit:4};
 for(const [i,c] of chars.entries())for(const p of ['character.js','abilities.js',forms[i]+'/form.js',forms[i]+'/combat/combat.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'assets/characters',c,p),'utf8'),context);
 for(const p of ['assets','animation','physics','abilities','combat','ability-view'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',p+'.js'),'utf8'),context);
-const tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false)};
+const tap=(a,p,k)=>{k=({light:'punch',heavy:'kick',special:'heavy'}[k]||k);a.input(p,k,true);a.input(p,k,false)};
 function steps(a,n=1,fn=()=>{}){for(let i=0;i<n;i++){a.advance(1000/120);a.drainEvents();fn();}}
 const alpha=(c)=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
 function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++;return n;}
@@ -63,7 +63,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
    tickPair(pp,1);
    assert.equal(p.attack.key,key);assert.equal(p.animator.form,form);assert.equal(p.animator.current,key);assert.notEqual(p.attack.clock,p.animator);
    const auraCanvas=createCanvas(1200,625),view=new window.AbilityView(auraCanvas.getContext('2d'),1200,625);view.aura(p,{scale:1,offsetX:0,offsetY:0},false);assert.equal(visible(alpha(auraCanvas)),0,'transformed combat sprites must not duplicate procedural aura');
-   tickPair(pp,130,()=>{if(p.attack){assert.equal(p.animator.form,form);assert.equal(p.animator.current,key);indices.add(p.animator.index);count++;}
+   tickPair(pp,320,()=>{if(p.attack){assert.equal(p.animator.form,form);assert.equal(p.animator.current,key);indices.add(p.animator.index);count++;}
       if(q.reaction){assert.equal(q.animator.form,forms[1-i]);assert.equal(q.animator.current,'hit');seen.add('hit');}});
    assert(count>0);assert(indices.size>=3);seen.add(key);
    assert.equal(p.animator.form,form);assert(!p.attack);
@@ -96,7 +96,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  }
  const pp=pair();tickPair(pp,90);pp.forEach(a=>a.fighters.forEach(p=>p.ability.energy=100));input(pp,0,'special');input(pp,1,'special');tickPair(pp,1);assert(pp[0].fighters.every(p=>p.attack?.key==='special'&&p.animator.form));
  // Stress with randomized inputs, repeated real transformations and active expiry.
- let seed=7713;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),actions=['left','right','jump','crouch','light','heavy','block','special','ultimate'];
+ let seed=7713;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),actions=['left','right','jump','crouch','punch','kick','block','heavy','ultimate'];
  pp.forEach(a=>{a.setTraining(true);a.setUnlimitedEnergy(true);});
  for(let j=0;j<12000;j++){
   if(j%1000===0){pp.forEach(a=>a.restart());input(pp,0,'ultimate');input(pp,1,'ultimate');}

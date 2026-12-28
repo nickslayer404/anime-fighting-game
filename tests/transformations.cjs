@@ -7,7 +7,7 @@ const window={},context=vm.createContext({window,Image:LocalImage,document:{crea
 const chars=['luffy','enel'],forms=['gear-second','amaru'],expected={idle:6,walk:6,run:8,jump:6,crouch:4,landing:4};
 for(const [i,c] of chars.entries())for(const p of ['character.js','abilities.js',forms[i]+'/form.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'assets/characters',c,p),'utf8'),context);
 for(const p of ['assets','animation','physics','abilities','combat','ability-view'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',p+'.js'),'utf8'),context);
-const tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false)};
+const tap=(a,p,k)=>{k=({light:'punch',heavy:'kick',special:'heavy'}[k]||k);a.input(p,k,true);a.input(p,k,false)};
 function steps(a,n=1,fn=()=>{}){for(let i=0;i<n;i++){a.advance(1000/120);a.drainEvents();fn();}}
 const alpha=(c)=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
 function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++;return n;}

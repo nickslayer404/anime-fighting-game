@@ -122,11 +122,9 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 .combat-active .canvas-wrap{aspect-ratio:960/500;min-height:0;flex:none}
 .energy-row{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:10px;font-weight:750;color:#c3e3ed;font-variant-numeric:tabular-nums;white-space:nowrap}
 .energy-track{height:9px;min-width:0;flex:1;background:#192733;position:relative;border:1px solid #6f9caf;box-shadow:0 1px 3px #000a;overflow:hidden}
-.energy-fill{position:absolute;inset:0 auto 0 0;width:25%;background:linear-gradient(180deg,#9bf4e5,#3d9db8);transition:width .12s linear}
-.energy-threshold{position:absolute;left:25%;top:0;bottom:0;width:1px;background:#d8f6f1;opacity:.8}
+.energy-fill{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(180deg,#9bf4e5,#3d9db8);transition:width .12s linear}
 .health-p2 .energy-row{flex-direction:row-reverse}
 .health-p2 .energy-fill{left:auto;right:0;background:linear-gradient(180deg,#b0cbff,#5a72d0)}
-.health-p2 .energy-threshold{left:auto;right:25%}
 .readiness{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
 .health-p2 .readiness{justify-content:flex-end}
 .readiness span{font-size:9px;font-weight:800;letter-spacing:.03em;padding:2px 4px;line-height:1.05;border:1px solid #4d5966;border-radius:3px;color:#a6b0bd;background:#131821e6;white-space:nowrap}
@@ -182,3 +180,6 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 #round-time{font-variant-numeric:tabular-nums;letter-spacing:0}
 
 #audio-dialog{width:min(94vw,420px);box-sizing:border-box} .audio-controls{display:grid;gap:12px}.audio-controls label{display:flex;justify-content:space-between;align-items:center;color:#e5e6e8;font-size:13px}.audio-controls input[type=range]{width:100%;accent-color:var(--gold)}.audio-controls input[type=file]{max-width:100%;color:#e5e6e8}.audio-controls .audio-mute{justify-content:flex-start;gap:8px}.audio-controls output{color:var(--gold)}.audio-track,#audio-status{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.top-status #audio-settings{white-space:nowrap}@media(max-width:440px){.topbar .brand strong{font-size:10px;letter-spacing:.5px}.topbar .brand{gap:6px}.top-status #audio-settings{padding:7px}.top-status{gap:4px}}
+
+/* Full Ultimate Gauge is a static high-contrast status, not a flash. */
+[id^="ready-ultimate-"].ready{border-color:#f6cb72;color:#fff4bb;background:#4b3316;font-weight:900}

@@ -7,7 +7,7 @@
   const keys=new Set();
   const movementKeys=new Set(['a','d','arrowleft','arrowright','shift']);
   const duelKeys={a:[0,'left'],d:[0,'right'],w:[0,'jump'],s:[0,'crouch'],arrowleft:[1,'left'],arrowright:[1,'right'],arrowup:[1,'jump'],arrowdown:[1,'crouch']};
-  const combatKeys={f:[0,'light'],g:[0,'heavy'],h:[0,'block'],j:[1,'light'],k:[1,'heavy'],l:[1,'block'],r:[0,'special'],t:[0,'ultimate'],u:[1,'special'],i:[1,'ultimate']};
+  const combatKeys={f:[0,'punch'],g:[0,'kick'],h:[0,'block'],j:[1,'punch'],k:[1,'kick'],l:[1,'block'],r:[0,'heavy'],t:[0,'ultimate'],u:[1,'heavy'],i:[1,'ultimate']};
   const actionKeys={i:'idle',' ':'jump',j:'punch',k:'kick',b:'block',l:'special',h:'hit',v:'victory'};
   const loaded=new Map();
   const audio=new window.GameAudio();
@@ -93,11 +93,11 @@
     const a=p.ability;if(!a)return;
     $('energy-fill-'+n).style.width=(a.energy/a.maxEnergy*100)+'%';
     $('energy-'+n).setAttribute('aria-valuenow',String(Math.floor(a.energy)));
-    $('energy-text-'+n).textContent=a.unlimited?'∞ EN':Math.min(100,Math.floor(a.energy+1e-8))+' / '+a.maxEnergy;
+    $('energy-text-'+n).textContent='ULTIMATE '+Math.floor(a.energy+1e-8)+'%';
     for(const slot of ['special','ultimate']){
       const info=a[slot],ready=info.ready&&phase==='fight',badge=$('ready-'+slot+'-'+n);
-      badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'SP':'ULT')+(ready?' READY':'');
-      const detail=info.cost+' EN · '+(info.cooldown>0?tenths(info.cooldown)+'s CD':ready?'READY':slot==='ultimate'&&a.transform?'Ενεργή':a.energy+1e-8<info.cost?'Φόρτιση':'Αναμονή');
+      badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'HEAVY':'ULTIMATE')+(ready?' READY':'');
+      const detail=slot==='special'?(a.heavyPhase?a.heavyPhase.toUpperCase()+' · '+tenths(a.heavyRemaining)+'s':ready?'READY · No gauge cost':'Αναμονή'):(a.transform?'Ενεργή':ready?'ULTIMATE READY':a.energy<100?'Φόρτιση':'Αναμονή');
       $(''+slot+'-info-'+n).textContent=detail;
       const btn=$('preview-'+slot+'-'+n);btn.hidden=!training;btn.disabled=!ready||paused;
     }
@@ -122,7 +122,7 @@
   }
   function combatStatus(){
     if(!combat)return;
-    const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,tenths(p.ability.special.cooldown),p.ability.ultimate.ready,tenths(p.ability.ultimate.cooldown),tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
+    const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,p.ability.heavyPhase,tenths(p.ability.heavyRemaining),p.ability.ultimate.ready,tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
     if(signature===lastStatus)return;lastStatus=signature;syncControllerUI();
     for(const [i,p] of s.players.entries()){
       const n=i+1,width=(p.hp/p.maxHealth*100)+'%';
@@ -132,7 +132,7 @@
       $('combo-'+n).hidden=p.combo.count<2;
       $('combo-'+n).textContent=p.combo.count+' HIT COMBO · '+p.combo.damage+' DMG';
       abilityStatus(p,n,s.training,s.phase);
-      $('combat-state-'+n).textContent=p.combatState.replace('airLight','Air light').replace('airHeavy','Air heavy')+(p.invulnerable?' · i-frame':'');
+      $('combat-state-'+n).textContent=({light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Heavy'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
     }
     $('unlimited-energy').checked=s.unlimitedEnergy;$('unlimited-energy').disabled=!s.training;$('training-hint').hidden=!s.training;$('open-form-lab').hidden=!s.training;
     $('round-number').textContent=String(s.round);$('training-label').hidden=!s.training;
@@ -204,8 +204,8 @@
       const n=i+1,name=shortName(c);
       for(const prefix of ['health-name','combat-name','movement-name'])$(prefix+'-'+n).textContent=name;
       $('hp-'+n).setAttribute('aria-label','Player '+n+' · '+c.name+' HP');
-      $('energy-'+n).setAttribute('aria-label','Player '+n+' · '+c.name+' energy');
-      $('special-name-'+n).textContent=c.abilities?.special?.name||'Special';
+      $('energy-'+n).setAttribute('aria-label','Player '+n+' · '+c.name+' Ultimate Gauge');
+      $('special-name-'+n).textContent=c.abilities?.special?.name||'Heavy';
       $('ultimate-name-'+n).textContent=c.abilities?.ultimate?.name||'Ultimate';
     }
     $('speed').value=String(labRate);$('speed-value').textContent=labRate.toFixed(2)+'×';$('loop-toggle').checked=labLoop;
@@ -491,7 +491,7 @@
   });
   $('training-dummy').addEventListener('change',e=>{if(matchMode!=='training'||!combat?.inputDriver)return;trainingDummy=e.target.value;combat.inputDriver.setDummy(trainingDummy);lastStatus='';syncMode();status();canvas.focus({preventScroll:true});});
   $('unlimited-energy').addEventListener('change',e=>{trainingEnergyPreference=!!e.target.checked;combat?.setUnlimitedEnergy(e.target.checked);lastStatus='';status();canvas.focus({preventScroll:true});});
-  for(const slot of ['special','ultimate'])for(const i of [0,1])$('preview-'+slot+'-'+(i+1)).addEventListener('click',()=>{if(!combat?.training||paused)return;combat.input(i,slot,true,'preview');combat.input(i,slot,false,'preview');canvas.focus({preventScroll:true});});
+  for(const slot of ['special','ultimate'])for(const i of [0,1])$('preview-'+slot+'-'+(i+1)).addEventListener('click',()=>{if(!combat?.training||paused)return;const action=slot==='special'?'heavy':slot;combat.input(i,action,true,'preview');combat.input(i,action,false,'preview');canvas.focus({preventScroll:true});});
   $('reduced-motion').addEventListener('change',e=>{setPreference('reducedMotion',e.target.checked);canvas.focus({preventScroll:true});});
   $('reduced-flash').addEventListener('change',e=>{setPreference('reducedFlash',e.target.checked);canvas.focus({preventScroll:true});});
   $('cinematic-toggle').addEventListener('change',e=>{setPreference('cinematic',e.target.checked);canvas.focus({preventScroll:true});});

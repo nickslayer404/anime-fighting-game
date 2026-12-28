@@ -46,7 +46,7 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
  // CPU reaction delay, pause/hitstop and clear ownership.
  const easy=make(pair,'cpu','easy',stage);steps(easy,30);assert.deepEqual(Object.keys(easy.inputDriver.snapshot().players[1].stats),[]);
  easy.hitStop=.2;const prior=JSON.stringify(easy.inputDriver.snapshot());steps(easy,12);assert.equal(JSON.stringify(easy.inputDriver.snapshot()),prior);
- steps(easy,120);assert(Object.keys(easy.inputDriver.snapshot().players[1].stats).length);easy.clearInputs();assert.equal(easy.fighters[1].body.input.held.size,0);easy.restart();assert.equal(easy.fighters[1].hp,5000);assert.equal(easy.fighters[1].ability.energy,25);assert.equal(Object.keys(easy.inputDriver.snapshot().players[1].stats).length,0);
+ steps(easy,120);assert(Object.keys(easy.inputDriver.snapshot().players[1].stats).length);easy.clearInputs();assert.equal(easy.fighters[1].body.input.held.size,0);easy.restart();assert.equal(easy.fighters[1].hp,5000);assert.equal(easy.fighters[1].ability.energy,0);assert.equal(Object.keys(easy.inputDriver.snapshot().players[1].stats).length,0);
  console.log('PASS reaction delay, hit-stop, input ownership, clear/restart');
  // Five configurable dummy behaviors + manual fallback, preserving preview button access.
  const train=make(pair,'training','normal',stage);
@@ -55,7 +55,7 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
    for(let j=0;j<360;j++){train.step(STEP);train.drainEvents();const f=train.fighters[1];air||=!f.body.grounded;guard||=f.guarding;moved||=Math.abs(f.body.x-start)>15;assert.equal(f.hp,5000);}
    if(type==='idle')assert(!moved&&!air&&!guard);if(type==='movement')assert(moved);if(type==='jump')assert(air);if(type==='block')assert(guard);if(type==='cpu')assert(Object.keys(train.inputDriver.snapshot().players[1].stats).length);if(type==='manual'){train.input(1,'left',true);steps(train,60);assert(train.fighters[1].body.x<start);train.clearInputs();}
  }
- train.inputDriver.setDummy('idle');train.restart();train.setUnlimitedEnergy(true);tap(train,1,'ultimate','preview');steps(train,100);assert(train.fighters[1].ability.transform);assert.equal(train.fighters[1].ability.energy,100);
+ train.inputDriver.setDummy('idle');train.restart();train.setUnlimitedEnergy(true);tap(train,1,'ultimate','preview');steps(train,100);assert(train.fighters[1].ability.transform);assert.equal(train.fighters[1].ability.energy,0);
  console.log('PASS 5 dummy behaviors, manual fallback, unlimited health/energy and authorized training preview');
  const future={...roster[0],id:'fixture',ai:undefined};const fallback=make([future,roster[1]],'spectate','normal',stage);assert.equal(fallback.inputDriver.snapshot().players[0].profile,'Balanced');steps(fallback,100);
  // Actual simultaneous CPU transformation in training with full energy, all four ordered matchups.
@@ -84,8 +84,8 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
          if(gap>155){held=f.body.x<o.body.x?'right':'left';a.input(0,held,true);}
          else if(random()<.18){held='block';a.input(0,'block',true);}
          else if(f.ability.snapshot(a.time).ultimate.ready&&random()<.7)tap(a,0,'ultimate');
-         else if(f.ability.snapshot(a.time).special.ready&&random()<.32)tap(a,0,'special');
-         else tap(a,0,random()<.65?'light':'heavy');
+         else if(f.ability.snapshot(a.time).special.ready&&random()<.32)tap(a,0,'heavy');
+         else tap(a,0,random()<.65?'punch':'kick');
        }
        a.step(STEP);summary.ticks++;totalTicks++;
        if(i%30===0)check(a);
@@ -117,7 +117,7 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
      if(j%120===0){check(a);assert(a.inputDriver.history.length<=56);assert(a.fighters.every(f=>f.hp===5000));}
    }
    assert(hits>20&&transforms>0&&ko===0);soak[level]={ticks:72000,hits,transforms};
-   for(let j=0;j<12;j++){a.restart();assert(a.fighters.every(f=>f.hp===5000&&f.ability.energy===25&&!f.ability.transform));steps(a,120);}
+   for(let j=0;j<12;j++){a.restart();assert(a.fighters.every(f=>f.hp===5000&&f.ability.energy===0&&!f.ability.transform));steps(a,120);}
    console.log('PASS 10-minute continuous soak + 12 resets',level,JSON.stringify(soak[level]));
  }
 

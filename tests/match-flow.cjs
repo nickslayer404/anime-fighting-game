@@ -7,9 +7,9 @@ const window={},context=vm.createContext({window,Image:LocalImage,document:{crea
 for(const [id,form] of [['luffy','gear-second'],['enel','amaru']])for(const src of ['character.js','abilities.js','ai.js',form+'/form.js',form+'/combat/combat.js',form+'/cinematic/cinematic.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'assets/characters',id,src),'utf8'),context);
 for(const src of ['src/assets.js','src/animation.js','src/physics.js','src/abilities.js','src/combat.js','src/cpu.js','assets/arenas/registry.js','src/stage.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,src),'utf8'),context);
 const STEP=1/120, steps=(a,n)=>{for(let i=0;i<n;i++)a.step(STEP);};
-const tap=(a,i,k,src)=>{a.input(i,k,true,src);a.input(i,k,false,src);};
+const tap=(a,i,k,src)=>{k=({light:'punch',heavy:'kick',special:'heavy'}[k]||k);a.input(i,k,true,src);a.input(i,k,false,src);};
 const state=(a,s)=>assert.equal(a.matchState,s);
-const input=['right','left','jump','crouch','light','heavy','block','special','ultimate'];
+const input=['right','left','jump','crouch','punch','kick','block','heavy','ultimate'];
 const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&&!f.ability.transform&&!f.attack));
 (async()=>{
  const loader=new window.CharacterAssets(),roster=await Promise.all(Object.values(window.CHARACTERS).map(c=>loader.load(c)));
@@ -26,11 +26,11 @@ const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&
    for(let i=0;i<2;i++)for(const k of input)tap(a,i,k,a.inputDriver.owns(i)?a.inputDriver:null);
    a.input(0,'right',true,a.inputDriver.owns(0)?a.inputDriver:null);
    steps(a,119);assert(a.fighters.some(f=>f.animator.index!==0));steps(a,120);state(a,'INTRO');steps(a,1);state(a,'COUNTDOWN');assert.equal(a.countdown,5);
-   for(let n=5;n>=1;n--){assert.equal(a.announcement,String(n));steps(a,119);assert.equal(a.countdown,n);assert.equal(a.time,0);assert(a.fighters.every(f=>f.ability.energy===25&&!f.attack&&!f.ability.cast&&!f.ability.transform&&f.animator.current==='idle'));assert.deepEqual(a.fighters.map(f=>[f.body.x,f.body.y]),coords);assert.equal(JSON.stringify(a.inputDriver.snapshot()),before);assert.equal(a.drainEvents().length,0);steps(a,1);}
+   for(let n=5;n>=1;n--){assert.equal(a.announcement,String(n));steps(a,119);assert.equal(a.countdown,n);assert.equal(a.time,0);assert(a.fighters.every(f=>f.ability.energy===0&&!f.attack&&!f.ability.cast&&!f.ability.transform&&f.animator.current==='idle'));assert.deepEqual(a.fighters.map(f=>[f.body.x,f.body.y]),coords);assert.equal(JSON.stringify(a.inputDriver.snapshot()),before);assert.equal(a.drainEvents().length,0);steps(a,1);}
    state(a,'FIGHTING');assert.equal(a.announcement,'FIGHT!');assert.equal(a.time,0);initial(a);
    // Held human action still cannot leak into fighting. Fresh release + press works.
    if(!a.inputDriver.owns(0)){a.input(0,'right',true);steps(a,1);assert(!a.fighters[0].body.input.held.has('right'));a.input(0,'right',false);a.input(0,'right',true);assert(a.fighters[0].body.input.held.has('right'));a.input(0,'right',false);}
-   steps(a,100);assert(a.time>0&&a.announcement==='');if(mode==='local')assert(a.fighters.every(f=>f.ability.energy>=25));
+   steps(a,100);assert(a.time>0&&a.announcement==='');if(mode==='local')assert(a.fighters.every(f=>f.ability.energy>=0));
    if(mode!=='local')assert(Object.keys(a.inputDriver.snapshot().players[1].stats).length>0);
    a.restart();initial(a);state(a,'INTRO');steps(a,250);state(a,'COUNTDOWN');a.restart();steps(a,839);state(a,'COUNTDOWN');steps(a,1);state(a,'FIGHTING');count++;
  }

@@ -8,7 +8,7 @@ const chars=['luffy','enel'],forms=['gear-second','amaru'],expected={activation:
 for(const [i,c] of chars.entries())for(const p of ['character.js','abilities.js',forms[i]+'/form.js',forms[i]+'/combat/combat.js',forms[i]+'/cinematic/cinematic.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'assets/characters',c,p),'utf8'),context);
 for(const p of ['assets','animation','physics','abilities','combat','ability-view'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',p+'.js'),'utf8'),context);
 for(const p of ['cpu','roster','selection','physics-view'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',p+'.js'),'utf8'),context);
-const tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false)};
+const tap=(a,p,k)=>{k=({light:'punch',heavy:'kick',special:'heavy'}[k]||k);a.input(p,k,true);a.input(p,k,false)};
 function steps(a,n=1,fn=()=>{}){for(let i=0;i<n;i++){a.advance(1000/120);a.drainEvents();fn();}}
 const alpha=(c)=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
 function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++;return n;}
@@ -55,19 +55,19 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
   s.open([id1,id2]);s.confirm(0);s.confirm(1);s.start();s.confirmArena('skypiea');
   const result=s.advance(0,true),pair=Array.from(result.ids,id=>registry.get(id));
   const arena=new window.CombatArena(pair,{presentation:false}),[p,q]=arena.fighters;
-  assert.notEqual(p,q);assert.notEqual(p.body,q.body);assert.notEqual(p.animator,q.animator);assert.notEqual(p.body.input,q.body.input);assert.notEqual(p.ability,q.ability);assert.notEqual(p.ability.cooldowns,q.ability.cooldowns);assert.notEqual(p.ability.held,q.ability.held);assert.notEqual(p.combo,q.combo);
+  assert.notEqual(p,q);assert.notEqual(p.body,q.body);assert.notEqual(p.animator,q.animator);assert.notEqual(p.body.input,q.body.input);assert.notEqual(p.ability,q.ability);assert.notEqual(p.ability.held,q.ability.held);assert.notEqual(p.combo,q.combo);
   assert.deepEqual(Array.from(arena.snapshot().players,b=>b.id),[id1,id2]);
   close(arena);tap(arena,0,'light');for(let j=0;j<90&&q.hp===5000;j++)steps(arena);
   assert(q.hp<5000&&p.hp===5000);assert(p.attack?.hitTargets.has(1)||p.combo.count>0);
   arena.restart();p.ability.energy=100;q.ability.energy=100;
-  tap(arena,0,'ultimate');steps(arena,90);assert(p.ability.transform&&!q.ability.transform);assert(p.ability.cooldowns.ultimate>0&&q.ability.cooldowns.ultimate===0);assert(p.ability.energy<q.ability.energy);assert.equal(q.animator.form,null);
+  tap(arena,0,'ultimate');steps(arena,90);assert(p.ability.transform&&!q.ability.transform);assert(p.ability.energy<q.ability.energy);assert.equal(q.animator.form,null);
   tap(arena,1,'ultimate');steps(arena,90);assert(q.ability.transform&&p.ability.transform);assert.notEqual(p.ability.transform,q.ability.transform);assert(p.ability.transform.until<q.ability.transform.until);
   assert.equal(p.animator.form,p.body.character.abilities.ultimate.form);assert.equal(q.animator.form,q.body.character.abilities.ultimate.form);
-  steps(arena,870);assert(!p.ability.transform&&q.ability.transform);steps(arena,200);assert(!q.ability.transform);
+  steps(arena,1110);assert(!p.ability.transform&&q.ability.transform);steps(arena,200);assert(!q.ability.transform);
   arena.restart();p.ability.energy=100;q.ability.energy=100;tap(arena,0,'ultimate');tap(arena,1,'ultimate');steps(arena,90);
   close(arena);q.hp=1;tap(arena,0,'heavy');for(let j=0;j<100&&arena.phase==='fight';j++)steps(arena);
   assert.equal(arena.winner,0);assert.equal(arena.phase,'ko');assert.equal(p.animator.current,'victory');assert.equal(q.animator.current,'defeat');
-  const round=arena.round;arena.restart();assert.equal(arena.round,round+1);assert(arena.fighters.every(f=>f.hp===5000&&f.ability.energy===25&&!f.ability.transform&&!f.ability.cast&&!f.ability.returning&&f.animator.form===null&&f.ability.cooldowns.ultimate===0));
+  const round=arena.round;arena.restart();assert.equal(arena.round,round+1);assert(arena.fighters.every(f=>f.hp===5000&&f.ability.energy===0&&!f.ability.transform&&!f.ability.cast&&!f.ability.returning&&f.animator.form===null));
   assert.deepEqual(Array.from(arena.snapshot().players,b=>b.id),[id1,id2]);
   arena.setTraining(true);arena.setUnlimitedEnergy(true);close(arena);tap(arena,1,'light');steps(arena,100);assert(arena.fighters.every(f=>f.hp===5000&&f.ability.energy===100));
   const movement=new window.PhysicsArena(pair);movement.input(0,'right',true);movement.advance(100);assert(movement.players[0].x>movement.world.width*.32);assert.equal(movement.players[1].x,movement.world.width*.68);

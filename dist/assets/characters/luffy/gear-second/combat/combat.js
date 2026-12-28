@@ -9,7 +9,7 @@
   ],
   "animations": {
     "light": {
-      "label": "Light Attack",
+      "label": "Punch",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,
@@ -138,7 +138,7 @@
       ]
     },
     "heavy": {
-      "label": "Heavy Attack",
+      "label": "Kick",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,
@@ -267,7 +267,7 @@
       ]
     },
     "airLight": {
-      "label": "Aerial Light Attack",
+      "label": "Aerial Punch",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,
@@ -396,7 +396,7 @@
       ]
     },
     "airHeavy": {
-      "label": "Aerial Heavy Attack",
+      "label": "Aerial Kick",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,
@@ -614,7 +614,7 @@
       ]
     },
     "special": {
-      "label": "Special Attack",
+      "label": "Heavy Attack",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,

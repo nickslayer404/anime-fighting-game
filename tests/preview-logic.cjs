@@ -90,14 +90,14 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   $('shake-level').value='0';$('shake-level').emit('input');assert.equal(state().shakeStrength,0);
   advance(500);
   // v0.6: the formerly reserved keys are live. Test readiness, training previews and both transformations.
-  click('reset');assert.equal(state().combat.players[0].ability.energy,25);assert.equal($('energy-text-1').textContent,'25 / 100');ready();
+  click('reset');assert.equal(state().combat.players[0].ability.energy,0);assert.equal($('energy-text-1').textContent,'ULTIMATE 0%');ready();
   key('keydown','t');key('keyup','t');advance(32);assert.equal(state().combat.players[0].ability.feedback,'energy');
   key('keydown','r');key('keyup','r');advance(224);assert.equal(state().combat.players[0].attack,'special');assert(state().combat.players[0].ability.energy<5);
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'luffy-pistol.png'),canvas.toBuffer('image/png'));
   click('reset');ready();key('keydown','u');key('keyup','u');advance(350);assert.equal(state().combat.players[1].attack,'special');
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'enel-thor.png'),canvas.toBuffer('image/png'));
   click('reset');$('unlimited-energy').checked=true;$('unlimited-energy').emit('change');assert(state().combat.unlimitedEnergy);ready();
-  assert.equal($('energy-text-1').textContent,'∞ EN');assert.equal($('preview-ultimate-1').hidden,false);assert.equal($('preview-ultimate-1').disabled,false);
+  assert.equal($('energy-text-1').textContent,'ULTIMATE 100%');assert.equal($('preview-ultimate-1').hidden,false);assert.equal($('preview-ultimate-1').disabled,false);
   click('preview-ultimate-1');key('keydown','i');key('keyup','i');advance(160);
   assert(state().combat.players.every(p=>p.animation==='activation'&&p.form));
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'simultaneous-cinematic.png'),canvas.toBuffer('image/png'));
@@ -110,9 +110,9 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   assert(state().reducedMotion&&state().reducedFlash&&!state().cinematic);advance(100);
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'reduced-effects.png'),canvas.toBuffer('image/png'));
   // Ability preview buttons use the same engine, with normal cooldowns and infinite energy.
-  click('preview-special-1');advance(180);assert.equal(state().combat.players[0].attack,'special');assert.equal(state().combat.players[0].form,'gear-second');assert.equal(state().combat.players[0].ability.energy,100);
+  click('preview-special-1');advance(180);assert.equal(state().combat.players[0].attack,'special');assert.equal(state().combat.players[0].form,'gear-second');assert.equal(state().combat.players[0].ability.energy,0);
   // Wait for the real expiry and check both authored return sequences in the UI.
-  const returns=[false,false];for(let j=0;j<600&&!returns.every(Boolean);j++){advance(16);state().combat.players.forEach((p,i)=>{if(p.ability.returning){returns[i]=true;assert.equal(p.animation,'return');assert.equal(p.ability.state,'returning');assert.match($('ability-state-'+(i+1)).textContent,/Επαναφορά/);}});}
+  const returns=[false,false];for(let j=0;j<850&&!returns.every(Boolean);j++){advance(16);state().combat.players.forEach((p,i)=>{if(p.ability.returning){returns[i]=true;assert.equal(p.animation,'return');assert.equal(p.ability.state,'returning');assert.match($('ability-state-'+(i+1)).textContent,/Επαναφορά/);}});}
   assert(returns.every(Boolean));if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'return-to-normal.png'),canvas.toBuffer('image/png'));
   advance(720);assert(state().combat.players.every(p=>!p.ability.transform&&p.form===null));assert.equal($('transform-1').hidden,true);
   click('reset');assert(state().combat.players.every(p=>p.ability.energy===100&&!p.ability.transform));

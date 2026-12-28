@@ -2,6 +2,22 @@
 Browser fighting game, με HTML5 Canvas, vanilla JavaScript και τα δύο sprite sheets του χρήστη.
 Το `dist/index.html` λειτουργεί ως στατικό site χωρίς runtime βιβλιοθήκες.
 
+## Current combat rules — Punch / Kick / Heavy / Ultimate
+
+This section supersedes the older combat / ability balance notes further down (kept as historical release notes). Player 1: F Punch, G Kick, H Block, R Heavy, T Ultimate. Player 2: J Punch, K Kick, L Block, U Heavy, I Ultimate. Existing aerial attacks and Punch → Punch → Kick chains are unchanged.
+
+| Stat | Luffy | Enel |
+|---|---:|---:|
+| HP | 5000 | 5000 |
+| Punch damage | 64 | 68 |
+| Kick damage | 122 | 128 |
+| Heavy | Gum-Gum Pistol | El Thor |
+| Heavy damage | 200 | 250 |
+| Preparation / active / recovery (s) | 1.0 / 0.25 / 0.45 | 1.5 / 0.25 / 0.55 |
+| Ultimate duration (simulation seconds) | 10 | 10 |
+
+Ultimate Gauge starts at 0%, with no passive gain or reward for receiving or blocking attacks. A successful unblocked Punch (including aerial) gives 5%, Kick 7%, Heavy 10%, once per attack. All three are free. Ultimates require 100%, spend it on activation, and lock gauge gain until transformation ends; normal play returns to 0%. Unlimited Gauge training refills to 100% outside activation/transformation. No independent Heavy or Ultimate cooldown exists. Previous normal-attack cooldowns, damage modifiers, hit-stop, and cinematic rules remain intact. Timed Heavy phases are fixed even in transformed forms. The existing Heavy sprite sequences are retimed; no additional charge art was supplied. Legacy sprite/attack IDs light, heavy, special remain internal for compatibility; the public input interface and HUD use punch, kick, heavy. Heavy phases and telegraphs are visible in debug and play. CPU sees delayed opponent phase observations, not inputs.
+
 ## Main Menu — Dark Kingdom
 - PLAY: Player vs CPU; VERSUS: local multiplayer; TRAINING: training mode.
 - CPU vs CPU remains available in the character selection mode controls.

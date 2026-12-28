@@ -48,7 +48,7 @@ function state(a,transformed){if(transformed){for(let i=0;i<2;i++){const f=a.fig
        const live=new window.CombatArena([p,q],{presentation:false,world:config.world,spawnPositions:config.spawns.combat});
        for(const game of [old,live]){
          game.physics.players[0].x=545;game.physics.players[1].x=655;game.physics.face();
-         game.input(0,'light',true);game.input(0,'light',false);
+         game.input(0,'punch',true);game.input(0,'punch',false);
        }
        for(let n=0;n<150;n++){
          for(const game of [old,live])game.advance(1000/120);

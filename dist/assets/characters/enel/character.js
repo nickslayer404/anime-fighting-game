@@ -685,7 +685,7 @@ window.CHARACTERS.enel = {
       "playbackRate": 1
     },
     "special": {
-      "label": "Special Attack",
+      "label": "Heavy Attack",
       "key": "L",
       "loop": false,
       "frames": [
