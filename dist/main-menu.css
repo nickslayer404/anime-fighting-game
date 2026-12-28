@@ -4,7 +4,9 @@ body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
 .main-menu{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#100b29 url('assets/branding/dark-kingdom.webp') right center/cover no-repeat;color:#fff4d8}
 .main-menu[hidden],.main-menu [hidden]{display:none!important}
 .main-menu::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,4,25,.75) 0%,rgba(12,6,31,.38) 37%,transparent 65%);pointer-events:none}
-.menu-content{position:relative;width:min(53%,780px);padding:clamp(20px,4vw,70px) clamp(20px,4.7vw,85px);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,25px)}
+/* Enlarge the original desktop logo width by 40%, with safe viewport gutters.
+   The logo and menu share one centerline; height remains intrinsic. */
+.menu-content{--menu-gutter:clamp(16px,2vw,32px);position:relative;width:min(100%,calc(min(74.2vw,1092px) - clamp(56px,13.16vw,238px) + var(--menu-gutter) + var(--menu-gutter)));padding:clamp(16px,3vh,44px) var(--menu-gutter);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.8vh,19px)}
 .menu-brand{width:100%;margin:0;line-height:0;filter:drop-shadow(0 5px 14px #08031c);letter-spacing:0}
 .menu-brand img{display:block;width:100%;height:auto;object-fit:contain}
 .kingdom-nav{width:min(100%,360px);display:grid;gap:clamp(8px,1.4vh,16px)}
@@ -33,6 +35,7 @@ body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
 @keyframes kingdom-flash{0%,91%,95%,100%{opacity:0}93%{opacity:.65}}
 .main-menu.effects-off .kingdom-effects,.main-menu.motion-off .kingdom-effects,.main-menu.flash-off .kingdom-lightning{display:none}.main-menu.motion-off *{transition:none!important;animation:none!important}
 @media(min-aspect-ratio: 16/9){.torch{display:none}}
-@media(max-width:850px){.main-menu::before{background:linear-gradient(90deg,#09041be8,#09041b90 50%,transparent)}.menu-content{width:63%;padding-inline:24px}.torch{display:none}}
-@media(max-width:540px){.main-menu{align-items:flex-end;background-position:72% center}.main-menu::before{background:linear-gradient(0deg,#0b061eec 0%,#0b061eb8 49%,#0b061e10 100%)}.menu-content{width:100%;padding:24px 28px max(24px,env(safe-area-inset-bottom));gap:16px}.menu-brand{max-width:440px}.kingdom-nav{width:min(100%,330px)}.kingdom-panel{max-height:64svh}.menu-key-hint{font-size:10px}}
+@media(max-width:850px){.main-menu::before{background:linear-gradient(90deg,#09041be8,#09041b90 50%,transparent)}.menu-content{width:min(100%,calc(88.2vw - 19.2px));padding-inline:24px}.torch{display:none}}
+@media(max-width:540px){.main-menu{align-items:flex-end;background-position:72% center}.main-menu::before{background:linear-gradient(0deg,#0b061eec 0%,#0b061eb8 49%,#0b061e10 100%)}.menu-content{width:100%;padding:20px 12px max(24px,env(safe-area-inset-bottom));gap:16px}.menu-brand{max-width:616px}.kingdom-nav{width:min(100%,330px)}.kingdom-panel{max-height:64svh}.menu-key-hint{font-size:10px}}
+@media(max-height:700px) and (min-width:541px){.menu-content{padding-block:12px;gap:10px}.menu-brand{max-width:max(210px,calc((100svh - 300px)*3))}.kingdom-nav{gap:6px}.kingdom-nav button{min-height:clamp(42px,7vh,60px)}.kingdom-panel{max-height:55svh}}
 @media(prefers-reduced-motion:reduce){.main-menu .kingdom-effects{display:none}.main-menu *{transition:none!important}}
