@@ -13,3 +13,6 @@ test-results/
 coverage/
 qa/
 tmp/
+
+# Reconstructed exact original from transport-sized versioned parts.
+dist/assets/audio/music/battle/very-very-very-strongest.mp3

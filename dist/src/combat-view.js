@@ -22,8 +22,8 @@
       for(const p of [...this.impacts,...this.indicators])p.age+=dt;
       this.particles=this.particles.filter(p=>p.age<p.life);this.impacts=this.impacts.filter(p=>p.age<p.life);this.indicators=this.indicators.filter(p=>p.age<p.life);
     }
-    draw(arena,backdrop,ms=0,{debug=false,shakeStrength=1,paused=false,reducedMotion=false,reducedFlash=false,cinematic=true,environment=true,cameraZoom=1}={}){
-      for(const event of arena.drainEvents())this.spawn(event);
+    draw(arena,backdrop,ms=0,{debug=false,shakeStrength=1,paused=false,reducedMotion=false,reducedFlash=false,cinematic=true,environment=true,cameraZoom=1,onEvent=null}={}){
+      for(const event of arena.drainEvents()){this.spawn(event);onEvent?.(event); }
       if(!paused)this.update(Math.min(.05,Math.max(0,ms/1000)));
       // Intro uses a wider temporary zoom ceiling, while the regular camera retains its existing fit and visibility constraints.
       const t=Math.max(0,Math.min(1,arena.stateTime/1.1)),introFocus=arena.matchState==='INTRO'?1:arena.matchState==='COUNTDOWN'?1-t*t*(3-2*t):0;

@@ -5,8 +5,12 @@
   "description": "HTML5 Canvas anime pixel art arcade fighting game",
   "scripts": {
     "test": "node scripts/test-all.cjs",
-    "test:browser": "node tests/browser.cjs",
-    "serve": "node scripts/serve-project.cjs"
+    "test:browser": "node tests/browser.cjs && node tests/audio-browser.cjs",
+    "serve": "node scripts/serve-project.cjs",
+    "prepare:audio": "node scripts/prepare-audio.cjs",
+    "pretest": "npm run prepare:audio",
+    "pretest:browser": "npm run prepare:audio",
+    "preserve": "npm run prepare:audio"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

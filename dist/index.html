@@ -34,12 +34,13 @@
   <script defer src="assets/arenas/registry.js"></script>
   <script defer src="src/stage.js"></script>
   <script defer src="src/arena-selection.js"></script>
+  <script defer src="src/audio.js"></script>
   <script defer src="src/preview.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><div class="brand-icon" aria-hidden="true">F</div><div><strong>FIGHTING GAME</strong><small>ARCADE FIGHTING · V0.10</small></div></div>
-    <div class="top-status"><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
+    <div class="brand"><div class="brand-icon" aria-hidden="true">F</div><div><strong>FIGHTING GAME</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
+    <div class="top-status"><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
   </header>
   <main>
     <section id="character-select" class="character-select" aria-labelledby="selection-title">
@@ -191,6 +192,17 @@
     </div>
     <footer>CHARACTER LAB <span> / </span> <span>Πρωτότυπο 2D fighting engine</span></footer>
   </main>
+  <dialog id="audio-dialog" aria-labelledby="audio-title">
+    <div class="dialog-header"><strong id="audio-title">Audio Settings</strong><button id="audio-close" class="secondary" type="button">Κλείσιμο ×</button></div>
+    <div class="audio-controls">
+      <label for="music-volume">Music Volume <output id="music-value">40%</output></label><input id="music-volume" type="range" min="0" max="100" step="1" value="40">
+      <label for="sfx-volume">Sound Effects Volume <output id="sfx-value">65%</output></label><input id="sfx-volume" type="range" min="0" max="100" step="1" value="65">
+      <label class="audio-mute"><input id="audio-mute" type="checkbox"> Mute all audio</label>
+      <label for="audio-file">Εναλλακτικό soundtrack (τοπικό αρχείο)</label><input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.ogg">
+      <button id="audio-default" class="secondary" type="button">Default battle music</button>
+      <p class="audio-track" id="audio-track"></p><p id="audio-status" role="status"></p>
+    </div>
+  </dialog>
   <dialog id="concept-dialog">
     <div class="dialog-header"><strong id="reference-title">Εγκεκριμένο sprite sheet</strong><button id="close-dialog" class="secondary" aria-label="Κλείσιμο">Κλείσιμο ×</button></div>
     <img id="reference-image" src="assets/characters/luffy/sprites.webp" alt="Η αρχική εικόνα του επιλεγμένου sprite sheet">

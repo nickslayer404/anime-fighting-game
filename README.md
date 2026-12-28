@@ -876,3 +876,7 @@ repository Actions variable `ENABLE_PAGES_DEPLOY=true`, then dispatch the
 workflow or push to main. The intended URL for the requested repository
 is https://nickslayer404.github.io/anime-fighting-game/ (not verified
 until an authorized deployment succeeds).
+
+### Battle audio
+
+The owner confirmed distribution permission for the supplied Samuel Kim Music MP3. The exact original (48 kHz stereo, ~320 kbps) is assembled from two transport-sized parts using `npm run prepare:audio`; SHA-256 verification prevents corruption. GitHub Pages packages the original only, without the parts. Audio Settings offers independent Music/SFX volume, mute and a local alternative track picker. Music uses a single Web Audio source, silent margins excluded at the loop boundaries, and a 2s KO gain fade. Browser audio activation requires a trusted input. The original alternatives were not present in the repository; local files can be selected as alternatives without publishing them.

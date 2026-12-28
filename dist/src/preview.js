@@ -10,6 +10,11 @@
   const combatKeys={f:[0,'light'],g:[0,'heavy'],h:[0,'block'],j:[1,'light'],k:[1,'heavy'],l:[1,'block'],r:[0,'special'],t:[0,'ultimate'],u:[1,'special'],i:[1,'ultimate']};
   const actionKeys={i:'idle',' ':'jump',j:'punch',k:'kick',b:'block',l:'special',h:'hit',v:'victory'};
   const loaded=new Map();
+  const audio=new window.GameAudio();
+  let lastAudioState=null;
+  function syncAudio(){const a=audio.snapshot();$('music-volume').value=String(Math.round(a.music*100));$('sfx-volume').value=String(Math.round(a.sfx*100));$('music-value').textContent=Math.round(a.music*100)+'%';$('sfx-value').textContent=Math.round(a.sfx*100)+'%';$('audio-mute').checked=a.muted;$('audio-track').textContent=a.track;const status=a.context==='locked'?'Κάνε κλικ ή πάτησε πλήκτρο για ενεργοποίηση ήχου.':a.status==='unavailable'?'Το soundtrack δεν είναι διαθέσιμο.':a.status==='loading'?'Φόρτωση μουσικής…':a.fading?'Fade out':a.playing?'Playback · Loop':'Έτοιμο';if($('audio-status').textContent!==status)$('audio-status').textContent=status;}
+  function startAudioRound(){lastAudioState=null;audio.startRound();}
+  function stopAudioRound(){audio.stop();lastAudioState=null;}
   let registry,selection,arenaRegistry,arenaPicker,arenaActive=false,pendingStage=null,currentStage=null,stageRenderer=null,environment=true,cameraZoom=1,selectionActive=true,matchChars=[],trainingEnergyPreference=false,hasStartedMatch=false,matchMode='local',matchDifficulty='normal',trainingDummy='manual';
   const shortName=c=>c?.selection?.shortName||c?.name||"—";
   let character,animator,motion,arena,physicsView,combat,combatView,combatDebug=false,shakeStrength=1,reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,reducedFlash=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,cinematic=true,mode='training',paused=false,zoom=1,labRate=1,labLoop=true,labForm=null,debug=false,physicsDebug=false,lastTime=0,toastTimer,lastStatus='';
@@ -208,12 +213,13 @@
   }
   function setMode(next){
     if(!animator||mode===next)return;
+    if(next!=='combat')stopAudioRound();
     if(next==='movement'&&!arena){toast('Χρειάζονται δύο έγκυρα movement manifests.');return;}
     if(next==='combat'&&!combat){toast('Χρειάζονται έγκυρα combat manifests.');return;}
     const selected=animator.current;const wasForm=labForm;
     keys.clear();arena?.clearInputs();combat?.clearInputs();mode=next;paused=false;
     if(mode!=='testing'){labForm=null;if(wasForm){animator.play('idle',{restart:true,loop:null});buildList();updateLabFormOptions();updateReference();const counts=Object.values(character.animations);$('asset-detail').textContent=counts.reduce((sum,a)=>sum+a.frames.length,0)+' πραγματικά frames · '+counts.filter(a=>a.frames.length).length+' διαθέσιμα animations.';}}
-    if(mode==='combat'){combat.restart({fresh:true});combatView.reset();}
+    if(mode==='combat'){combat.restart({fresh:true});combatView.reset();if(!selectionActive&&hasStartedMatch)startAudioRound();}
     else if(mode==='movement'){arena.reset();stageRenderer?.reset();}
     else if(mode==='testing'){motion.x=W/2;motion.y=GROUND;motion.manual=null;motion.buffer=null;animator.play(animator.has(selected,labForm)?selected:'idle',{form:labForm,restart:true,loop:labLoop});animator.setRate(labRate);}
     else motion.reset();
@@ -232,6 +238,7 @@
   }
   function showSelection(){
     if(!selection)return;
+    stopAudioRound();
     keys.clear();arena?.clearInputs();combat?.clearInputs();paused=false;selectionActive=true;arenaActive=false;pendingStage=null;$('arena-select').hidden=true;lastTime=0;
     $('game-workspace').hidden=true;
     selection.open(matchChars.map(c=>c.id),matchMode,matchDifficulty,trainingDummy);
@@ -239,6 +246,7 @@
   }
   function showArena(){
     if(!arenaPicker)return;
+    stopAudioRound();
     keys.clear();arena?.clearInputs();combat?.clearInputs();selectionActive=true;arenaActive=true;lastTime=0;
     $('game-workspace').hidden=true;$('character-select').hidden=true;
     $('arena-matchup').textContent=selection.session.result.ids.map(id=>shortName(registry.get(id))).join(' vs ')+' · '+(window.GAME_MODES[selection.session.mode]+(window.controllerTypes(selection.session.mode,selection.session.dummy).includes('cpu')?' · '+selection.session.difficulty.toUpperCase():''));
@@ -266,13 +274,13 @@
     lastStatus='';
   }
   function startMatch({ids,mode:gameMode,arena:stageId,difficulty,dummy}){
-    try{if(!pendingStage||pendingStage.config.id!==stageId)throw Error('Arena not preloaded');configureMatch(ids,gameMode,pendingStage,difficulty,dummy);pendingStage=null;hasStartedMatch=true;paused=false;showWorkspace('combat');}
+    try{if(!pendingStage||pendingStage.config.id!==stageId)throw Error('Arena not preloaded');configureMatch(ids,gameMode,pendingStage,difficulty,dummy);pendingStage=null;hasStartedMatch=true;paused=false;showWorkspace('combat');if(!audio.active)startAudioRound();}
     catch(error){showSelection();$('select-ready').textContent='Αδυναμία έναρξης: '+error.message;}
   }
   function reset(){
     if(!motion)return;
     keys.clear();paused=false;zoom=1;$('zoom').value=String(zoom);$('zoom-value').textContent='100%';
-    if(mode==='combat'){combat?.restart();combatView?.reset();}
+    if(mode==='combat'){combat?.restart();combatView?.reset();if(!selectionActive)startAudioRound();}
     else if(mode==='movement'){arena?.reset();stageRenderer?.reset();}
     else if(mode==='testing'){motion.x=W/2;motion.y=GROUND;motion.facing=1;motion.buffer=null;animator.seek(0);animator.setLoop(labLoop);animator.setRate(labRate);}
     else motion.reset();
@@ -287,7 +295,7 @@
     paused=true;animator.step(delta);status();
   }
   function update(dt){
-    if(mode==='combat'){if(!paused)combat?.advance(dt);status();return;}
+    if(mode==='combat'){if(!paused)combat?.advance(dt);const phase=combat?.matchState;if((phase==='KO'||phase==='RESULTS')&&lastAudioState!=='KO'&&lastAudioState!=='RESULTS')audio.knockout();lastAudioState=phase;status();return;}
     if(mode==='movement'){if(!paused)arena?.advance(dt);status();return;}
     if(!animator)return;
     if(!paused){
@@ -313,7 +321,7 @@
     ctx.restore();
   }
   function render(dt){
-    if(mode==='combat'&&combat&&combatView){combatView.draw(combat,backdrop,dt,{debug:combatDebug,shakeStrength,paused,reducedMotion,reducedFlash,cinematic,environment,cameraZoom});return;}
+    if(mode==='combat'&&combat&&combatView){combatView.draw(combat,backdrop,dt,{debug:combatDebug,shakeStrength,paused,reducedMotion,reducedFlash,cinematic,environment,cameraZoom,onEvent:event=>audio.effect(event)});return;}
     if(mode==='movement'&&arena&&physicsView){if(stageRenderer){const p=stageRenderer.draw(ctx,arena,dt,{enabled:environment,reducedMotion,reducedFlash,paused,maxZoom:cameraZoom});physicsView.draw(arena,physicsDebug,p);}else{ctx.drawImage(backdrop,0,0);physicsView.draw(arena,physicsDebug);}return;}
     ctx.drawImage(backdrop,0,0);
     if(!animator)return;
@@ -324,6 +332,7 @@
     if(debug)drawBounds();
   }
   function tick(time){
+    if($('audio-dialog').open)syncAudio();
     const dt=lastTime?Math.min(mode==='movement'||mode==='combat'?250:100,time-lastTime):0;lastTime=time;if(selectionActive){if(!arenaActive)selection?.tick(dt);requestAnimationFrame(tick);return;}update(dt);render(dt);requestAnimationFrame(tick);
   }
   function buildList(){
@@ -393,7 +402,9 @@
       button.addEventListener('click',e=>{selectCharacter(c.id);if(e.detail>0)canvas.focus({preventScroll:true});});roster.append(button);
     }
   }
+  window.addEventListener('pointerdown',()=>audio.unlock());
   window.addEventListener('keydown',e=>{
+    audio.unlock();if($('audio-dialog').open)return;
     if(selectionActive){if(arenaActive)arenaPicker?.key(e);else selection?.key(e);return;}
     if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select')||$('concept-dialog').open)return;
     const key=mode==='combat'&&/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
@@ -418,6 +429,14 @@
   });
   window.addEventListener('keyup',e=>{if(selectionActive)return;const key=mode==='combat'&&/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(key);if(duelKeys[key]){arena?.input(...duelKeys[key],false);combat?.input(...duelKeys[key],false);}if(combatKeys[key])combat?.input(...combatKeys[key],false);});window.addEventListener('blur',()=>{keys.clear();arena?.clearInputs();combat?.clearInputs();});
   document.addEventListener?.('visibilitychange',()=>{if(document.hidden){keys.clear();arena?.clearInputs();combat?.clearInputs();lastTime=0;}});
+  $('audio-settings').addEventListener('click',()=>{audio.unlock();syncAudio();$('audio-dialog').showModal();});
+  $('audio-close').addEventListener('click',()=>$('audio-dialog').close());
+  $('music-volume').addEventListener('input',e=>{audio.set('music',Number(e.target.value)/100);syncAudio();});
+  $('sfx-volume').addEventListener('input',e=>{audio.set('sfx',Number(e.target.value)/100);syncAudio();});
+  $('audio-mute').addEventListener('change',e=>{audio.set('muted',e.target.checked);syncAudio();});
+  $('audio-file').addEventListener('change',e=>{if(e.target.files?.[0])audio.selectFile(e.target.files[0]);syncAudio();});
+  $('audio-default').addEventListener('click',()=>{audio.selectTrack();$('audio-file').value='';syncAudio();});
+  window.addEventListener('pagehide',()=>audio.stop());
   $('left').addEventListener('click',e=>{face(-1);if(e.detail>0)canvas.focus({preventScroll:true});});
   $('right').addEventListener('click',e=>{face(1);if(e.detail>0)canvas.focus({preventScroll:true});});
   $('pause').addEventListener('click',()=>{if(!animator)return;if(paused&&mode==='testing'&&animator.finished)animator.seek(0);paused=!paused;if(paused){arena?.clearInputs();combat?.clearInputs();}status();});
@@ -432,7 +451,7 @@
   $('unlimited-health').addEventListener('change',e=>{
     if(!combat||matchMode==='cpu'||matchMode==='spectate')return;
     if(e.target.checked&&matchMode==='local'){matchMode='training';combat.setInputDriver(new window.MatchInputDriver(combat,{mode:matchMode,difficulty:matchDifficulty,dummy:trainingDummy,seed:combat.inputDriver?.seed}));}
-    combat.setTraining(e.target.checked);
+    combat.setTraining(e.target.checked);startAudioRound();
     combatView?.reset();paused=false;lastStatus='';syncMode();status();canvas.focus({preventScroll:true});
   });
   $('training-dummy').addEventListener('change',e=>{if(matchMode!=='training'||!combat?.inputDriver)return;trainingDummy=e.target.value;combat.inputDriver.setDummy(trainingDummy);lastStatus='';syncMode();status();canvas.focus({preventScroll:true});});
@@ -468,7 +487,7 @@
       arenaRegistry=new window.ArenaRegistry(window.ARENAS);arenaPicker=new window.ArenaSelection($('arena-select'),arenaRegistry,{onConfirm:confirmArena,onCancel:cancelArena,preferences:()=>({environment,reducedMotion}),onEffects:value=>{environment=!!value;}});
       showSelection();
       $('load-status').textContent=registry.available.length+' χαρακτήρες · έτοιμο';
-      window.previewDiagnostics=()=>({character:character.id,form:animator.form,animation:animator.current,frame:animator.index,facing:motion.facing,x:motion.x,y:motion.y,paused,zoom,mode:selectionActive?(arenaActive?'arena':selection.session.phase):mode,stage:currentStage?.config.id??null,arenaSelection:arenaPicker.snapshot(),camera:stageRenderer?.camera.projection??null,environment,cameraZoom,selection:selection.session.snapshot(),match:matchChars.map(c=>c.id),selectionPreviewFrames:selection.previews.map(p=>p?.animator.index??null),selectionPreviewScales:selection.previews.map(p=>p?.scale??null),loop:animator.loop,rate:mode==='testing'?labRate:animator.rate,debug,finished:animator.finished,issues:character.issues.length,physicsDebug,duel:arena?.snapshot(),combat:combat?.snapshot(),controllers:combat?.inputDriver?.snapshot(),matchMode,matchDifficulty,trainingDummy,combatDebug,shakeStrength,reducedMotion,reducedFlash,cinematic,bounds:animator.bounds(motion.x,motion.y,motion.facing,zoom*character.scale),counts:Object.fromEntries(Object.entries(labAnimations()).map(([id,a])=>[id,a.frames.length]))});
+      window.previewDiagnostics=()=>({audio:audio.snapshot(),character:character.id,form:animator.form,animation:animator.current,frame:animator.index,facing:motion.facing,x:motion.x,y:motion.y,paused,zoom,mode:selectionActive?(arenaActive?'arena':selection.session.phase):mode,stage:currentStage?.config.id??null,arenaSelection:arenaPicker.snapshot(),camera:stageRenderer?.camera.projection??null,environment,cameraZoom,selection:selection.session.snapshot(),match:matchChars.map(c=>c.id),selectionPreviewFrames:selection.previews.map(p=>p?.animator.index??null),selectionPreviewScales:selection.previews.map(p=>p?.scale??null),loop:animator.loop,rate:mode==='testing'?labRate:animator.rate,debug,finished:animator.finished,issues:character.issues.length,physicsDebug,duel:arena?.snapshot(),combat:combat?.snapshot(),controllers:combat?.inputDriver?.snapshot(),matchMode,matchDifficulty,trainingDummy,combatDebug,shakeStrength,reducedMotion,reducedFlash,cinematic,bounds:animator.bounds(motion.x,motion.y,motion.facing,zoom*character.scale),counts:Object.fromEntries(Object.entries(labAnimations()).map(([id,a])=>[id,a.frames.length]))});
     }catch(error){$('load-status').textContent='Σφάλμα φόρτωσης';toast(error.message);console.error(error);}
     requestAnimationFrame(tick);
   }

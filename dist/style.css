@@ -180,3 +180,5 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 .reduce-motion .ko-overlay:not([hidden]) .ko-panel{animation:none}
 .match-announcement[hidden]{display:none}
 #round-time{font-variant-numeric:tabular-nums;letter-spacing:0}
+
+#audio-dialog{width:min(94vw,420px);box-sizing:border-box} .audio-controls{display:grid;gap:12px}.audio-controls label{display:flex;justify-content:space-between;align-items:center;color:#e5e6e8;font-size:13px}.audio-controls input[type=range]{width:100%;accent-color:var(--gold)}.audio-controls input[type=file]{max-width:100%;color:#e5e6e8}.audio-controls .audio-mute{justify-content:flex-start;gap:8px}.audio-controls output{color:var(--gold)}.audio-track,#audio-status{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.top-status #audio-settings{white-space:nowrap}@media(max-width:440px){.topbar .brand strong{font-size:10px;letter-spacing:.5px}.topbar .brand{gap:6px}.top-status #audio-settings{padding:7px}.top-status{gap:4px}}
