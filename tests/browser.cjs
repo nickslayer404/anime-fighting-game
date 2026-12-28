@@ -1,0 +1,129 @@
+// Optional real-browser integration suite. Run after installing Playwright/Chromium.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(process.env.GAME_URL||pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
+  await page.waitForFunction(()=>window.previewDiagnostics);
+  const state=()=>page.evaluate(()=>window.previewDiagnostics());
+  const ready=()=>page.waitForFunction(()=>window.previewDiagnostics().combat.matchState==='FIGHTING',null,{timeout:15000});
+  assert.equal((await state()).mode,'selection');assert(await page.locator('#character-select').isVisible());
+  for(const size of [{width:1440,height:1000},{width:390,height:844}]){
+    await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'selection layout overflows viewport');
+    assert(await page.locator('#select-preview-1').isVisible());assert(await page.locator('#select-preview-2').isVisible());
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'v08-selection.png'),fullPage:true});
+  await page.keyboard.press('w');assert.equal((await state()).selection.players[0].form,null);assert.equal(await page.locator('#select-form-1').count(),0);
+  await page.keyboard.press('f');await page.keyboard.press('g');assert(!(await state()).selection.players[0].confirmed);
+  const pick=async (i,id)=>page.locator('#select-roster-'+i+' [data-pick="'+id+'"]').click();
+  async function match(a,b,training=false){
+    await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
+    await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
+    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena=wano]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
+    await page.locator('#vs-skip').click();assert.equal((await state()).mode,'combat');assert.deepEqual((await state()).match,[a,b]);assert.equal((await state()).combat.matchState,'INTRO');await ready();
+  }
+  await match('luffy','luffy',true);
+  assert((await state()).combat.training);assert.equal(await page.locator('#health-name-2').textContent(),'Luffy');
+  await page.locator('#return-selection').click();await match('enel','enel');assert.equal(await page.locator('#health-name-1').textContent(),'Enel');
+  await page.locator('#reset').click();assert.deepEqual((await state()).match,['enel','enel']);
+  await page.locator('#return-selection').click();await match('enel','luffy');
+  await page.locator('#return-selection').click();await match('luffy','enel');
+  assert(await page.locator('#combat-hud').isVisible());
+  assert.equal((await state()).cameraZoom,1);
+  const hudBefore=await page.locator('#combat-hud').boundingBox();
+  await page.locator('#camera-zoom').evaluate(el=>{el.value='.90';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(()=>window.previewDiagnostics().camera?.zoom<=.90001);
+  const hudAfter=await page.locator('#combat-hud').boundingBox();
+  assert.equal(hudBefore.width,hudAfter.width);assert.equal(hudBefore.height,hudAfter.height);
+  await page.locator('#camera-zoom').evaluate(el=>{el.value='1';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert(await page.locator('#combat-card').isVisible());
+  await page.locator('#canvas').focus();
+  await page.keyboard.down('d');await page.keyboard.down('ArrowLeft');await page.waitForTimeout(800);await page.keyboard.up('d');await page.keyboard.up('ArrowLeft');await page.waitForTimeout(80);
+  await page.keyboard.press('f');
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players[1].hp<5000);
+  assert.equal((await state()).combat.players[1].hp,4936);
+  await page.locator('#combat-debug').check();assert((await state()).combatDebug);
+  await page.locator('#unlimited-health').check();assert((await state()).combat.training);await ready();
+  assert.equal(await page.locator('#hp-text-1').textContent(),'∞ HP');
+  await page.locator('#unlimited-energy').check();assert((await state()).combat.unlimitedEnergy);
+  assert.equal(await page.locator('#energy-text-1').textContent(),'∞ EN');
+  await page.locator('#preview-ultimate-1').click();
+  await page.keyboard.press('i');
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));
+  assert.deepEqual((await state()).combat.players.map(p=>p.form),['gear-second','amaru']);
+  assert(await page.locator('#transform-1').isVisible());assert(await page.locator('#transform-2').isVisible());
+  await page.locator('#reduced-motion').check();await page.locator('#reduced-flash').check();await page.locator('#cinematic-toggle').uncheck();
+  assert((await state()).reducedMotion&&(await state()).reducedFlash&&!(await state()).cinematic);
+  await page.locator('#preview-special-1').click();await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].attack==='special');
+  assert.equal((await state()).combat.players[0].form,'gear-second');
+  await page.locator('#reset').click();assert((await state()).combat.players.every(p=>!p.ability.transform&&p.form===null&&p.ability.energy===100));
+  await page.locator('#open-form-lab').click();assert.equal((await state()).mode,'testing');assert.equal((await state()).form,'gear-second');
+  for(const [id,n] of Object.entries({light:6,heavy:6,airLight:6,airHeavy:6,block:4,special:10,hit:4,activation:7,victory:6,defeat:6,return:8})){
+    await page.locator('[data-animation="'+id+'"]').click();assert.equal((await state()).counts[id],n);
+    await page.locator('#frame-slider').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},n);
+    assert.equal((await state()).frame,n-1);
+  }
+  await page.locator('[data-character="enel"]').click();assert.equal((await state()).form,'amaru');
+  for(const [id,n] of Object.entries({activation:8,victory:6,defeat:6,return:8})){
+    await page.locator('[data-animation="'+id+'"]').click();assert.equal((await state()).counts[id],n);
+    await page.locator('#frame-slider').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},n);
+    assert.equal((await state()).frame,n-1);
+  }
+  await page.locator('#lab-form').selectOption('');assert.equal((await state()).form,null);
+  await page.locator('[data-character="luffy"]').click();await page.locator('#mode-combat').click();assert((await state()).combat.unlimitedEnergy);
+  await page.locator('#unlimited-health').uncheck();assert(!(await state()).combat.unlimitedEnergy);
+  await page.locator('#mode-movement').click();
+  assert.equal((await state()).mode,'movement');
+  assert.equal((await state()).duel.players.length,2);
+  assert(await page.locator('#movement-card').isVisible());
+  await page.locator('#canvas').focus();
+  await page.keyboard.down('d');await page.keyboard.down('ArrowLeft');await page.waitForTimeout(140);await page.keyboard.up('d');await page.keyboard.up('ArrowLeft');
+  assert((await state()).duel.players[0].x>384);assert((await state()).duel.players[1].x<816);
+  await page.locator('#physics-debug').check();assert((await state()).physicsDebug);
+  await page.locator('#mode-training').click();
+  assert.equal((await state()).character,'luffy');
+  await page.locator('#mode-testing').click();
+  await page.locator('[data-animation="special"]').click();
+  await page.locator('#frame-slider').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal((await state()).frame,4);assert((await state()).paused);
+  await page.locator('#frame-next').click();assert.equal((await state()).frame,5);
+  await page.locator('#boundary-toggle').check();assert((await state()).debug);
+  await page.locator('#loop-toggle').uncheck();assert.equal((await state()).loop,false);
+  await page.locator('#speed').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal((await state()).rate,2);
+  await page.locator('#pause').click();await page.waitForFunction(()=>window.previewDiagnostics().finished);
+  assert((await state()).paused);
+  await page.locator('[data-character="enel"]').click();assert.equal((await state()).character,'enel');
+  await page.locator('#mode-training').click();assert.equal((await state()).mode,'training');
+  await page.locator('#canvas').focus();await page.keyboard.down('d');await page.waitForTimeout(150);assert((await state()).x>480);await page.keyboard.up('d');
+  for(const size of [{width:1440,height:1000},{width:390,height:844}]){
+    await page.setViewportSize(size);await page.locator('#mode-combat').click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'combat layout overflows viewport');await page.locator('#mode-testing').click();
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout overflows viewport');
+    assert(await page.locator('#lab-controls').isVisible());
+    await page.locator('#mode-training').click();
+  }
+  // Actual browser controls for new modes and CPU indicators (optional on hosts with Chromium).
+  await page.locator('#return-selection').click();
+  await pick(1,'luffy');await pick(2,'enel');await page.locator('#select-cpu').click();
+  await page.locator('#select-difficulty').selectOption('hard');
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
+  await page.locator('#select-start').click();await page.locator('#arena-roster [data-arena=marineford]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  assert.equal((await state()).matchDifficulty,'hard');assert.deepEqual((await state()).controllers.types,['human','cpu']);assert(await page.locator('#hud-controller-2').isVisible());
+  await page.waitForFunction(()=>Object.keys(window.previewDiagnostics().controllers.players[1].stats).length>0);
+  await page.locator('#return-selection').click();await page.locator('#select-spectate').click();await page.locator('#select-difficulty').selectOption('expert');
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  assert.deepEqual((await state()).controllers.types,['cpu','cpu']);await page.waitForFunction(()=>window.previewDiagnostics().controllers.players.every(p=>Object.keys(p.stats).length));
+  await page.locator('#return-selection').click();await page.locator('#select-training').click();await page.locator('#select-dummy').selectOption('jump');
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[1].grounded);
+  await page.locator('#training-dummy').selectOption('block');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[1].guarding);await page.locator('#training-dummy').selectOption('manual');
+  assert.deepEqual((await state()).controllers.types,['human','human']);
+  assert.deepEqual(errors,[]);console.log('PASS real browser: energy, special/ultimate activation, accessibility preferences, UI, viewport, keyboard, timeline and state machine');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exit(1)});

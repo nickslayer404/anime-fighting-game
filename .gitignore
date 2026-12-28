@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.openai/
+.codex/
+.DS_Store
+playwright-report/
+test-results/
+coverage/
+qa/
+tmp/

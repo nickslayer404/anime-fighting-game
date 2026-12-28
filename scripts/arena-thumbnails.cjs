@@ -1,0 +1,3 @@
+const fs=require('node:fs'),path=require('node:path');
+const {createCanvas,loadImage}=require('@napi-rs/canvas');
+(async()=>{const root=path.resolve(__dirname,'../dist/assets/arenas');for(const id of fs.readdirSync(root)){const dir=path.join(root,id);if(!fs.statSync(dir).isDirectory())continue;const img=await loadImage(path.join(dir,'background.webp')),w=352,h=Math.round(w*img.height/img.width),c=createCanvas(w,h),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0,w,h);fs.writeFileSync(path.join(dir,'thumbnail.webp'),await c.encode('webp',92));console.log(id,img.width,img.height,fs.statSync(path.join(dir,'background.webp')).size,w,h,fs.statSync(path.join(dir,'thumbnail.webp')).size);}})().catch(e=>{console.error(e);process.exit(1)});

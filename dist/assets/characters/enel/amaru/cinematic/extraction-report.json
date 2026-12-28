@@ -1,0 +1,578 @@
+{
+  "form": "amaru",
+  "sourceDimensions": [
+    1774,
+    887
+  ],
+  "frameCount": 28,
+  "expectedCount": 28,
+  "missing": [],
+  "scale": {
+    "activation": 0.72,
+    "victory": 0.72,
+    "defeat": 0.77,
+    "return": 0.82
+  },
+  "frames": [
+    {
+      "animation": "activation",
+      "frame": 1,
+      "sourceRect": [
+        32,
+        27,
+        175,
+        208
+      ],
+      "pivot": [
+        107,
+        205
+      ],
+      "removed": 10513,
+      "visible": 22572,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 2,
+      "sourceRect": [
+        253,
+        27,
+        179,
+        208
+      ],
+      "pivot": [
+        104,
+        205
+      ],
+      "removed": 12057,
+      "visible": 23078,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 3,
+      "sourceRect": [
+        460,
+        19,
+        195,
+        216
+      ],
+      "pivot": [
+        117,
+        213
+      ],
+      "removed": 13785,
+      "visible": 26049,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 4,
+      "sourceRect": [
+        671,
+        13,
+        202,
+        222
+      ],
+      "pivot": [
+        123,
+        219
+      ],
+      "removed": 13979,
+      "visible": 29208,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 5,
+      "sourceRect": [
+        877,
+        5,
+        226,
+        231
+      ],
+      "pivot": [
+        139,
+        228
+      ],
+      "removed": 14780,
+      "visible": 34807,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 6,
+      "sourceRect": [
+        1109,
+        3,
+        220,
+        234
+      ],
+      "pivot": [
+        125,
+        231
+      ],
+      "removed": 11526,
+      "visible": 37996,
+      "smallComponents": 1,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 7,
+      "sourceRect": [
+        1331,
+        2,
+        225,
+        234
+      ],
+      "pivot": [
+        126,
+        231
+      ],
+      "removed": 12010,
+      "visible": 38480,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "activation",
+      "frame": 8,
+      "sourceRect": [
+        1567,
+        4,
+        194,
+        231
+      ],
+      "pivot": [
+        117,
+        228
+      ],
+      "removed": 11301,
+      "visible": 30821,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 1,
+      "sourceRect": [
+        64,
+        263,
+        171,
+        211
+      ],
+      "pivot": [
+        104,
+        208
+      ],
+      "removed": 9306,
+      "visible": 24352,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 2,
+      "sourceRect": [
+        326,
+        260,
+        172,
+        214
+      ],
+      "pivot": [
+        100,
+        211
+      ],
+      "removed": 10834,
+      "visible": 23956,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 3,
+      "sourceRect": [
+        586,
+        247,
+        177,
+        228
+      ],
+      "pivot": [
+        105,
+        225
+      ],
+      "removed": 13383,
+      "visible": 24494,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 4,
+      "sourceRect": [
+        820,
+        240,
+        204,
+        234
+      ],
+      "pivot": [
+        97,
+        231
+      ],
+      "removed": 17364,
+      "visible": 26861,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 5,
+      "sourceRect": [
+        1098,
+        241,
+        217,
+        231
+      ],
+      "pivot": [
+        111,
+        228
+      ],
+      "removed": 17078,
+      "visible": 29615,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "victory",
+      "frame": 6,
+      "sourceRect": [
+        1385,
+        268,
+        192,
+        206
+      ],
+      "pivot": [
+        98,
+        203
+      ],
+      "removed": 10542,
+      "visible": 25297,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 1,
+      "sourceRect": [
+        64,
+        495,
+        162,
+        192
+      ],
+      "pivot": [
+        90,
+        189
+      ],
+      "removed": 7587,
+      "visible": 20966,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 2,
+      "sourceRect": [
+        316,
+        514,
+        164,
+        173
+      ],
+      "pivot": [
+        91,
+        170
+      ],
+      "removed": 7918,
+      "visible": 19056,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 3,
+      "sourceRect": [
+        558,
+        534,
+        168,
+        153
+      ],
+      "pivot": [
+        90,
+        150
+      ],
+      "removed": 5814,
+      "visible": 18868,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 4,
+      "sourceRect": [
+        798,
+        553,
+        182,
+        134
+      ],
+      "pivot": [
+        86,
+        131
+      ],
+      "removed": 7391,
+      "visible": 15856,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 5,
+      "sourceRect": [
+        1050,
+        578,
+        188,
+        109
+      ],
+      "pivot": [
+        77,
+        106
+      ],
+      "removed": 6517,
+      "visible": 12455,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "defeat",
+      "frame": 6,
+      "sourceRect": [
+        1302,
+        597,
+        227,
+        89
+      ],
+      "pivot": [
+        73,
+        86
+      ],
+      "removed": 5668,
+      "visible": 10991,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 1,
+      "sourceRect": [
+        20,
+        706,
+        187,
+        181
+      ],
+      "pivot": [
+        102,
+        180
+      ],
+      "removed": 8864,
+      "visible": 22639,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 2,
+      "sourceRect": [
+        252,
+        711,
+        168,
+        176
+      ],
+      "pivot": [
+        95,
+        176
+      ],
+      "removed": 8261,
+      "visible": 18997,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 3,
+      "sourceRect": [
+        464,
+        705,
+        167,
+        182
+      ],
+      "pivot": [
+        93,
+        182
+      ],
+      "removed": 8999,
+      "visible": 18950,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 7,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 4,
+      "sourceRect": [
+        688,
+        706,
+        168,
+        181
+      ],
+      "pivot": [
+        98,
+        180
+      ],
+      "removed": 9640,
+      "visible": 17934,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 5,
+      "sourceRect": [
+        919,
+        710,
+        157,
+        177
+      ],
+      "pivot": [
+        91,
+        176
+      ],
+      "removed": 8369,
+      "visible": 17271,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 6,
+      "sourceRect": [
+        1145,
+        714,
+        157,
+        173
+      ],
+      "pivot": [
+        93,
+        172
+      ],
+      "removed": 8514,
+      "visible": 16640,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 7,
+      "sourceRect": [
+        1383,
+        715,
+        140,
+        172
+      ],
+      "pivot": [
+        80,
+        171
+      ],
+      "removed": 7070,
+      "visible": 15144,
+      "smallComponents": 1,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    },
+    {
+      "animation": "return",
+      "frame": 8,
+      "sourceRect": [
+        1611,
+        708,
+        129,
+        179
+      ],
+      "pivot": [
+        72,
+        178
+      ],
+      "removed": 6034,
+      "visible": 12270,
+      "smallComponents": 0,
+      "cropEdge": 0,
+      "sourceEdge": 0,
+      "strongSourceEdge": 0
+    }
+  ]
+}

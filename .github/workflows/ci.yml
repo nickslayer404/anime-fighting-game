@@ -1,0 +1,31 @@
+name: Game regression tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Browser test under repository path
+        run: |
+          node scripts/serve-project.cjs > /tmp/anime-game-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/anime-fighting-game/ > /dev/null; then break; fi
+            sleep 1
+          done
+          GAME_URL=http://127.0.0.1:4173/anime-fighting-game/ npm run test:browser

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fighting Game — Character Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="selection.css">
+  <link rel="stylesheet" href="arena.css">
+  <script defer src="assets/characters/luffy/character.js"></script>
+  <script defer src="assets/characters/enel/character.js"></script>
+  <script defer src="assets/characters/luffy/abilities.js"></script>
+  <script defer src="assets/characters/enel/abilities.js"></script>
+  <script defer src="assets/characters/luffy/ai.js"></script>
+  <script defer src="assets/characters/enel/ai.js"></script>
+  <script defer src="assets/characters/luffy/gear-second/form.js"></script>
+  <script defer src="assets/characters/enel/amaru/form.js"></script>
+  <script defer src="assets/characters/luffy/gear-second/combat/combat.js"></script>
+  <script defer src="assets/characters/enel/amaru/combat/combat.js"></script>
+  <script defer src="assets/characters/luffy/gear-second/cinematic/cinematic.js"></script>
+  <script defer src="assets/characters/enel/amaru/cinematic/cinematic.js"></script>
+  <script defer src="src/assets.js"></script>
+  <script defer src="src/animation.js"></script>
+  <script defer src="src/motion.js"></script>
+  <script defer src="src/physics.js"></script>
+  <script defer src="src/physics-view.js"></script>
+  <script defer src="src/abilities.js"></script>
+  <script defer src="src/combat.js"></script>
+  <script defer src="src/cpu.js"></script>
+  <script defer src="src/ability-view.js"></script>
+  <script defer src="src/combat-view.js"></script>
+  <script defer src="src/roster.js"></script>
+  <script defer src="src/selection.js"></script>
+  <script defer src="assets/arenas/registry.js"></script>
+  <script defer src="src/stage.js"></script>
+  <script defer src="src/arena-selection.js"></script>
+  <script defer src="src/preview.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">F</div><div><strong>FIGHTING GAME</strong><small>ARCADE FIGHTING · V0.10</small></div></div>
+    <div class="top-status"><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
+  </header>
+  <main>
+    <section id="character-select" class="character-select" aria-labelledby="selection-title">
+      <div class="selection-top">
+        <div><h1 id="selection-title">SELECT YOUR FIGHTERS</h1><p id="selection-subtitle">Διάλεξε χαρακτήρα για κάθε παίκτη.</p></div>
+        <div class="selection-tools" id="selection-tools">
+          <div class="match-modes" role="group" aria-label="Game mode"><button type="button" id="select-cpu" aria-pressed="false">Player vs CPU</button><button type="button" id="select-local" aria-pressed="true">Player vs Player</button><button type="button" id="select-spectate" aria-pressed="false">CPU vs CPU</button><button type="button" id="select-training" aria-pressed="false">Training Mode</button></div>
+          <div class="controller-options"><label id="select-difficulty-control" hidden>CPU difficulty <select id="select-difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label><label id="select-dummy-control" hidden>Training dummy <select id="select-dummy"><option value="manual">Manual (P2)</option><option value="idle">Idle</option><option value="movement">Movement</option><option value="jump">Jump</option><option value="block">Block</option><option value="cpu">CPU controlled</option></select></label></div>
+          <div class="selection-lab-links"><button class="secondary" type="button" id="select-movement">Movement Test</button><button class="secondary" type="button" id="select-lab">Animation Lab</button></div>
+        </div>
+      </div>
+      <div class="selection-arena">
+        <article class="select-panel red-side" id="select-panel-1">
+          <div class="select-panel-head"><span class="select-player" id="select-controller-1">PLAYER 1</span><span class="select-status" id="select-status-1">SELECTING</span></div>
+          <div class="fighter-display"><div class="fighter-grid" aria-hidden="true"></div><canvas id="select-preview-1" width="420" height="340" aria-label="Player 1 preview"></canvas></div>
+          <div class="fighter-profile">
+            <h2 id="select-name-1">—</h2><p id="select-style-1"></p>
+            <div class="fighter-abilities"><div><span>SPECIAL</span><strong id="select-special-1"></strong></div><div><span>ULTIMATE</span><strong id="select-ultimate-1"></strong></div></div>
+          </div>
+          <div class="select-roster" id="select-roster-1" role="group" aria-label="Player 1 χαρακτήρες"></div>
+          <div class="select-controls" id="select-controls-1"><button type="button" class="confirm-pick" id="select-confirm-1">Επιβεβαίωση <kbd>F</kbd></button><button type="button" class="cancel-pick" id="select-cancel-1" disabled>Ακύρωση <kbd>G</kbd></button></div>
+        </article>
+        <div class="versus-center"><span class="versus-line"></span><strong>VS</strong><span id="vs-stage-name" hidden></span><span class="versus-line"></span></div>
+        <article class="select-panel blue-side" id="select-panel-2">
+          <div class="select-panel-head"><span class="select-player" id="select-controller-2">PLAYER 2</span><span class="select-status" id="select-status-2">SELECTING</span></div>
+          <div class="fighter-display"><div class="fighter-grid" aria-hidden="true"></div><canvas id="select-preview-2" width="420" height="340" aria-label="Player 2 preview"></canvas></div>
+          <div class="fighter-profile">
+            <h2 id="select-name-2">—</h2><p id="select-style-2"></p>
+            <div class="fighter-abilities"><div><span>SPECIAL</span><strong id="select-special-2"></strong></div><div><span>ULTIMATE</span><strong id="select-ultimate-2"></strong></div></div>
+          </div>
+          <div class="select-roster" id="select-roster-2" role="group" aria-label="Player 2 χαρακτήρες"></div>
+          <div class="select-controls" id="select-controls-2"><button type="button" class="confirm-pick" id="select-confirm-2">Επιβεβαίωση <kbd>J</kbd></button><button type="button" class="cancel-pick" id="select-cancel-2" disabled>Ακύρωση <kbd>K</kbd></button></div>
+        </article>
+      </div>
+      <div class="selection-bottom" id="selection-bottom">
+        <div class="selection-keys"><div><span class="red-label">P1</span> <kbd>A</kbd><kbd>D</kbd> επιλογή</div><div><span class="blue-label">P2</span> <kbd>←</kbd><kbd>→</kbd> επιλογή</div></div>
+        <div class="selection-start"><span id="select-ready" role="status">0 / 2 παίκτες έτοιμοι</span><button type="button" id="select-start" disabled>SELECT ARENA <kbd>ENTER</kbd></button></div>
+        <div class="selection-access"><label class="check-control"><input type="checkbox" id="select-reduced-motion"> Reduced motion</label><label class="check-control"><input type="checkbox" id="select-reduced-flash"> Reduced flash</label></div>
+      </div>
+      <div class="versus-actions" id="versus-actions" hidden><button type="button" class="secondary" id="vs-back">Ακύρωση</button><button type="button" id="vs-skip" class="primary-vs">FIGHT <kbd>ENTER</kbd></button></div>
+    </section>
+    <section id="arena-select" class="arena-select" aria-labelledby="arena-title" hidden>
+      <div class="selection-top"><div><h1 id="arena-title">SELECT YOUR ARENA</h1><p id="arena-matchup"></p></div><button id="arena-cancel" class="secondary" type="button">Πίσω στους χαρακτήρες <kbd>ESC</kbd></button></div>
+      <div class="arena-layout"><div class="arena-feature"><img id="arena-preview" alt="Arena preview"><div class="arena-caption"><h2 id="arena-name"></h2><p id="arena-description"></p></div></div><div class="arena-choices"><div id="arena-roster" role="group" aria-label="Αρένες"></div><div class="arena-confirm-bar"><label class="check-control"><input id="arena-effects" type="checkbox" checked> Environmental effects</label><span id="arena-status" role="status"></span><button id="arena-confirm" class="primary-vs" type="button">CONFIRM ARENA <kbd>ENTER</kbd></button><span class="arena-keys">A / D ή βελάκια · Επιλογή</span></div></div></div>
+    </section>
+    <div id="game-workspace" hidden>
+    <div class="intro">
+      <div><p id="intro-label" class="eyebrow">ARCADE COMBAT · v0.10.1</p><h1 id="character-name">Combat Arena</h1><p id="character-role" class="subtitle">Local two-player · Arcade Combat</p></div>
+      <div class="game-nav"><button id="change-arena" class="secondary" type="button">Change Arena</button><button id="return-selection" class="secondary" type="button">Character Select</button><button id="reference" class="secondary" hidden>Sprite sheet</button></div>
+    </div>
+    <nav id="roster-section" class="roster-section" hidden aria-label="Επιλογή χαρακτήρα"><div class="roster-caption"><strong>ΕΠΙΛΟΓΗ ΧΑΡΑΚΤΗΡΑ</strong><span id="roster-count">2 χαρακτήρες</span></div><div id="roster" class="roster"></div></nav>
+    <div class="mode-bar"><div class="mode-tabs" role="group" aria-label="Λειτουργία προβολής"><button id="mode-combat" class="selected" type="button" aria-pressed="true">Combat</button><button id="mode-movement" type="button" aria-pressed="false">Movement Test</button><button id="mode-training" type="button" aria-pressed="false">Solo Preview</button><button id="mode-testing" type="button" aria-pressed="false">Animation Lab</button></div><p id="mode-description">Δύο παίκτες στο ίδιο πληκτρολόγιο · χωρίς μάχη.</p></div>
+    <div class="workspace">
+      <section id="stage-card" class="stage-card duel-active" aria-label="Character preview">
+        <div class="stage-header"><div class="stage-id"><span class="stage-dot"></span><strong id="stage-title">MOVEMENT ARENA</strong><span id="battle-stage-name"></span></div><div class="stage-tags"><span>CANVAS 2D</span><span>NEAREST NEIGHBOR</span></div></div>
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="960" height="500" tabindex="0" aria-label="Προεπισκόπηση χαρακτήρα"></canvas>
+          <div class="hud" id="single-hud"><span class="hud-label" id="hud-left-label">PLAYER 1</span><strong id="active-name">Idle</strong><span id="frame-status">Φόρτωση frames…</span></div>
+          <div class="hud-right" id="single-hud-right"><span class="hud-label" id="hud-right-label">PLAYER 2</span><strong id="direction-status">Idle</strong><span id="right-frame-status" hidden></span></div>
+          <div id="combat-hud" class="combat-hud" hidden>
+            <div class="health-side health-p1"><div class="health-name"><strong id="health-name-1">Player 1</strong><span id="hud-controller-1" class="cpu-label" hidden>CPU</span><span id="hp-text-1">5000 / 5000</span></div><div class="health-track" id="hp-1" role="progressbar" aria-label="Player 1 HP" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="5000"><div id="hp-trail-1" class="health-trail"></div><div id="hp-fill-1" class="health-fill"></div></div><div class="energy-row"><div class="energy-track" id="energy-1" role="progressbar" aria-label="Player 1 energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><div class="energy-fill" id="energy-fill-1"></div><i class="energy-threshold"></i></div><span id="energy-text-1">25 / 100</span></div><div class="readiness"><span id="ready-special-1">R SPECIAL</span><span id="ready-ultimate-1">T ULTIMATE</span></div><div class="transform-meter" id="transform-1" hidden><span id="transform-text-1"></span><div class="transform-track"><div id="transform-fill-1"></div></div></div><div class="combo" id="combo-1" hidden></div></div>
+            <div class="round-badge"><span>ROUND</span><strong id="round-number">1</strong><span id="round-time">00:00</span><span id="training-label" hidden>TRAINING</span></div>
+            <div class="health-side health-p2"><div class="health-name"><strong id="health-name-2">Player 2</strong><span id="hud-controller-2" class="cpu-label" hidden>CPU</span><span id="hp-text-2">5000 / 5000</span></div><div class="health-track" id="hp-2" role="progressbar" aria-label="Player 2 HP" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="5000"><div id="hp-trail-2" class="health-trail"></div><div id="hp-fill-2" class="health-fill"></div></div><div class="energy-row"><div class="energy-track" id="energy-2" role="progressbar" aria-label="Player 2 energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><div class="energy-fill" id="energy-fill-2"></div><i class="energy-threshold"></i></div><span id="energy-text-2">25 / 100</span></div><div class="readiness"><span id="ready-special-2">U SPECIAL</span><span id="ready-ultimate-2">I ULTIMATE</span></div><div class="transform-meter" id="transform-2" hidden><span id="transform-text-2"></span><div class="transform-track"><div id="transform-fill-2"></div></div></div><div class="combo" id="combo-2" hidden></div></div>
+          </div>
+          <div id="match-announcement" class="match-announcement" role="status" aria-live="polite" hidden></div>
+          <div id="ko-overlay" class="ko-overlay" hidden><div class="ko-panel"><p id="ko-title">KO!</p><strong id="ko-detail"></strong><button id="round-restart" class="round-restart" type="button">Rematch ↵</button><button id="ko-arena" class="round-restart" type="button">Change Arena</button><button id="ko-select" class="round-restart" type="button">Character Select</button></div></div>
+          <div id="toast" class="toast" role="status" hidden></div>
+        </div>
+        <div class="stage-controls">
+          <div id="single-direction" class="group" hidden aria-label="Κατεύθυνση">
+            <button id="left" data-facing="-1" aria-label="Αριστερά" title="Αριστερά">←</button>
+            <button id="right" data-facing="1" class="selected" aria-label="Δεξιά" title="Δεξιά">→</button>
+          </div>
+          <div id="single-divider" class="controls-divider" hidden></div>
+          <button id="pause" class="control"><span aria-hidden="true" id="pause-icon">Ⅱ</span> <span id="pause-text">Παύση</span></button>
+          <button id="reset" class="control"><span aria-hidden="true">↺</span> Επαναφορά</button>
+          <label id="sprite-boundary-control" class="check-control" hidden><input id="boundary-toggle" type="checkbox"> Όρια sprite</label>
+          <label id="physics-boundary-control" class="check-control"><input id="physics-debug" type="checkbox"> Physics debug</label><div id="zoom-control" class="zoom-control" hidden><label for="zoom">Zoom</label><input id="zoom" type="range" min="0.75" max="1.2" step="0.05" value="1"><output id="zoom-value">100%</output></div>
+        </div>
+        <section id="combat-options" class="combat-options" hidden aria-label="Ρυθμίσεις μάχης">
+          <div class="option-column"><h2>Training</h2><label id="dummy-controls" class="dummy-control" hidden>Dummy behavior <select id="training-dummy"><option value="manual">Manual (P2)</option><option value="idle">Idle</option><option value="movement">Movement</option><option value="jump">Jump</option><option value="block">Block</option><option value="cpu">CPU controlled</option></select></label><label class="check-control"><input id="unlimited-health" type="checkbox"> Άπειρη ζωή (Training)</label><label class="check-control"><input id="unlimited-energy" type="checkbox" disabled> Άπειρη ενέργεια</label><label class="check-control"><input id="combat-debug" type="checkbox"> Hitbox / hurtbox debug</label><div id="combat-legend" class="bounds-legend" hidden><span><i class="hit-key"></i> Hitbox</span><span><i class="hurt-key"></i> Hurtbox</span></div><button id="open-form-lab" class="secondary form-lab-link" type="button" hidden>Transformation Animation Lab</button><p id="training-hint" class="training-hint" hidden>Τα κουμπιά «Δοκιμή» ενεργοποιούν τις ίδιες abilities με το πληκτρολόγιο.</p></div>
+          <div class="option-column"><h2>Visual effects</h2><label class="check-control"><input id="environment-toggle" type="checkbox" checked> Environmental effects</label><label class="speed-control">Camera max zoom <input id="camera-zoom" type="range" min=".90" max="1.18" step=".01" value="1"><output id="camera-value">100%</output></label><label class="speed-control">Screen shake <input id="shake-level" type="range" min="0" max="1.5" step="0.25" value="1"><output id="shake-value">100%</output></label><label class="check-control"><input id="cinematic-toggle" type="checkbox" checked> Cinematic ultimates</label><label class="check-control"><input id="reduced-motion" type="checkbox"> Reduced motion</label><label class="check-control"><input id="reduced-flash" type="checkbox"> Reduced flash</label></div>
+        </section>
+        <section id="lab-controls" class="lab-controls" hidden aria-label="Εργαλεία ελέγχου animation">
+          <div class="lab-top"><div><h2>Έλεγχος frames</h2><p id="frame-info">Frame 1</p></div><span class="lab-tag" id="playback-state">PLAYING</span></div>
+          <div class="timeline">
+            <button type="button" id="frame-prev" title="Προηγούμενο frame" aria-label="Προηγούμενο frame">‹</button>
+            <label for="frame-slider" class="timeline-label">Frame <output id="frame-position">1 / 6</output></label>
+            <input id="frame-slider" type="range" min="1" max="6" step="1" value="1" aria-label="Μετάβαση σε frame">
+            <button type="button" id="frame-next" title="Επόμενο frame" aria-label="Επόμενο frame">›</button>
+          </div>
+          <div class="lab-settings">
+            <label class="speed-control">Ταχύτητα <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"><output id="speed-value">1.00×</output></label>
+            <label class="check-control"><input id="loop-toggle" type="checkbox" checked> Loop</label>
+          </div>
+          <div id="bounds-legend" class="bounds-legend" hidden><span><i class="crop-key"></i> Crop</span><span><i class="alpha-key"></i> Ορατά pixels</span><span><i class="pivot-key"></i> Pivot</span></div>
+        </section>
+      </section>
+      <aside id="anim-card" class="anim-card" hidden>
+        <div class="panel-top"><div><p class="eyebrow">CHARACTER ASSETS</p><h2>Animations</h2></div><span class="count" id="asset-count">10 / 10</span></div>
+        <div id="lab-form-control" class="lab-form-control" hidden><label for="lab-form">Sprite set</label><select id="lab-form" aria-label="Επιλογή sprite set"><option value="">Normal</option></select></div><div class="asset-progress"><div id="progress"></div></div>
+        <div class="legend"><span><i class="legend-yes"></i> Animation διαθέσιμο</span><span><i class="legend-no"></i> Λείπουν sprites</span></div>
+        <div id="animation-list" class="anim-list"></div>
+        <p id="panel-detail" class="panel-detail">Επίλεξε μια κίνηση για να δεις τα πραγματικά frames.</p>
+      </aside>
+      <aside id="combat-card" class="movement-card combat-card" hidden>
+        <div class="panel-top"><div><p class="eyebrow" id="combat-mode-label">LOCAL 2P</p><h2>Χειριστήρια μάχης</h2></div></div>
+        <div class="player-panel p1"><div class="player-heading"><span class="player-tag" id="combat-controller-1">P1</span><strong id="combat-name-1">Player 1</strong><span class="player-state" id="combat-state-1">Idle</span></div>
+          <div class="combat-keys"><div><kbd>A</kbd><kbd>D</kbd><span>Κίνηση</span></div><div><kbd>W</kbd><kbd>S</kbd><span>Άλμα / crouch</span></div><div><kbd>F</kbd><span>Light</span></div><div><kbd>G</kbd><span>Heavy</span></div><div><kbd>H</kbd><span>Block (κράτημα)</span></div></div>
+          <div class="ability-list"><div class="ability-row"><kbd>R</kbd><div><strong id="special-name-1">Special</strong><small id="special-info-1">25 EN · Ready</small></div><button id="preview-special-1" type="button" class="ability-preview" hidden>Δοκιμή</button></div><div class="ability-row"><kbd>T</kbd><div><strong id="ultimate-name-1">Ultimate</strong><small id="ultimate-info-1">100 EN</small></div><button id="preview-ultimate-1" type="button" class="ability-preview" hidden>Δοκιμή</button></div></div>
+          <p id="ability-state-1" class="ability-state">Normal</p></div>
+        <div class="player-panel p2"><div class="player-heading"><span class="player-tag" id="combat-controller-2">P2</span><strong id="combat-name-2">Player 2</strong><span class="player-state" id="combat-state-2">Idle</span></div>
+          <div class="combat-keys"><div><kbd>←</kbd><kbd>→</kbd><span>Κίνηση</span></div><div><kbd>↑</kbd><kbd>↓</kbd><span>Άλμα / crouch</span></div><div><kbd>J</kbd><span>Light</span></div><div><kbd>K</kbd><span>Heavy</span></div><div><kbd>L</kbd><span>Block (κράτημα)</span></div></div>
+          <div class="ability-list"><div class="ability-row"><kbd>U</kbd><div><strong id="special-name-2">Special</strong><small id="special-info-2">25 EN · Ready</small></div><button id="preview-special-2" type="button" class="ability-preview" hidden>Δοκιμή</button></div><div class="ability-row"><kbd>I</kbd><div><strong id="ultimate-name-2">Ultimate</strong><small id="ultimate-info-2">100 EN</small></div><button id="preview-ultimate-2" type="button" class="ability-preview" hidden>Δοκιμή</button></div></div>
+          <p id="ability-state-2" class="ability-state">Normal</p></div>
+        <div class="motion-tip"><strong>Light → Light → Heavy</strong><p>Πάτησε την επόμενη επίθεση κατά το χτύπημα για combo. Διπλό πάτημα κατεύθυνσης: dash.</p></div>
+
+      </aside>
+      <aside id="movement-card" class="movement-card">
+        <div class="panel-top"><div><p class="eyebrow" id="combat-mode-label">LOCAL 2P</p><h2>Χειριστήρια</h2></div><span class="count">120 Hz</span></div>
+        <div class="player-panel p1"><div class="player-heading"><span class="player-tag">P1</span><strong id="movement-name-1">Player 1</strong><span class="player-state" id="p1-state">Idle</span></div>
+          <div class="control-grid"><div><kbd>A</kbd><kbd>D</kbd><span>Κίνηση</span></div><div><kbd>W</kbd><span>Άλμα</span></div><div><kbd>S</kbd><span>Crouch</span></div></div>
+          <div id="p1-debug" class="physics-values" hidden></div></div>
+        <div class="player-panel p2"><div class="player-heading"><span class="player-tag">P2</span><strong id="movement-name-2">Player 2</strong><span class="player-state" id="p2-state">Idle</span></div>
+          <div class="control-grid"><div><kbd>←</kbd><kbd>→</kbd><span>Κίνηση</span></div><div><kbd>↑</kbd><span>Άλμα</span></div><div><kbd>↓</kbd><span>Crouch</span></div></div>
+          <div id="p2-debug" class="physics-values" hidden></div></div>
+        <div class="motion-tip"><strong>Double tap → dash</strong><p>Πάτησε δυο φορές την ίδια οριζόντια κατεύθυνση. Κράτησέ τη στο δεύτερο πάτημα για να συνεχίσεις με τρέξιμο.</p></div>
+        <div id="physics-status" class="physics-status">Collision boxes ενεργά</div>
+      </aside>
+    </div>
+    <section id="single-bottom" class="bottom" hidden>
+      <div class="shortcuts">
+        <div class="bottom-title"><h2>Χειρισμός</h2><span>Πληκτρολόγιο</span></div>
+        <div class="key-grid">
+          <div><kbd>A</kbd><kbd>D</kbd><span>Κίνηση</span></div>
+          <div><kbd>SHIFT</kbd><span>Τρέξιμο</span></div>
+          <div><kbd>SPACE</kbd><span>Άλμα</span></div>
+          <div><kbd>J</kbd><span>Punch</span></div>
+          <div><kbd>K</kbd><span>Kick</span></div>
+          <div><kbd>L</kbd><span>Special</span></div>
+          <div><kbd>B</kbd><span>Block</span></div>
+          <div><kbd>H</kbd><span>Hit</span></div>
+          <div><kbd>V</kbd><span>Victory</span></div>
+          <div><kbd>I</kbd><span>Idle</span></div>
+        </div>
+      </div>
+      <div class="notes"><div class="bottom-title"><h2>Κατάσταση assets</h2><span class="wait-tag">SPRITE FRAMES</span></div><p id="asset-detail">Φόρτωση των sprite sheets…</p><ul id="asset-issues" class="asset-issues" hidden></ul></div>
+    </section>
+    </div>
+    <footer>CHARACTER LAB <span> / </span> <span>Πρωτότυπο 2D fighting engine</span></footer>
+  </main>
+  <dialog id="concept-dialog">
+    <div class="dialog-header"><strong id="reference-title">Εγκεκριμένο sprite sheet</strong><button id="close-dialog" class="secondary" aria-label="Κλείσιμο">Κλείσιμο ×</button></div>
+    <img id="reference-image" src="assets/characters/luffy/sprites.webp" alt="Η αρχική εικόνα του επιλεγμένου sprite sheet">
+  </dialog>
+</body>
+</html>
