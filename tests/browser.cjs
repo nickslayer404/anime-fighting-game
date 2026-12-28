@@ -12,6 +12,20 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>window.previewDiagnostics);
   const state=()=>page.evaluate(()=>window.previewDiagnostics());
   const ready=()=>page.waitForFunction(()=>window.previewDiagnostics().combat.matchState==='FIGHTING',null,{timeout:15000});
+  assert.equal((await state()).mode,'menu');
+  assert.equal(await page.title(),'GRAND AWAKENING');
+  for(const size of [{width:1440,height:1000},{width:390,height:844}]){
+    await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'menu overflow');
+    assert(await page.locator('#menu-credits').isVisible());
+    if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'grand-awakening-'+size.width+'.png'),fullPage:true});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.keyboard.press('Enter');assert.equal((await state()).selection.mode,'cpu');await page.keyboard.press('Escape');
+  await page.locator('#menu-training').click();assert.equal((await state()).selection.mode,'training');await page.keyboard.press('Escape');
+  await page.locator('#menu-settings').click();await page.locator('#menu-motion').check();assert((await state()).reducedMotion);await page.locator('#menu-motion').uncheck();
+  await page.locator('#menu-settings-panel summary').last().click();await page.locator('#menu-lab').click();assert.equal((await state()).mode,'testing');await page.keyboard.press('Escape');
+  await page.locator('#menu-credits').click();assert(await page.locator('#menu-credits-panel').isVisible());await page.keyboard.press('Escape');
+  await page.locator('#menu-versus').click();assert.equal((await state()).selection.mode,'local');
   assert.equal((await state()).mode,'selection');assert(await page.locator('#character-select').isVisible());
   for(const size of [{width:1440,height:1000},{width:390,height:844}]){
     await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'selection layout overflows viewport');

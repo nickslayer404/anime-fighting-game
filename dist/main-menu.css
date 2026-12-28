@@ -1,0 +1,38 @@
+body.menu-landing{background:#09051c}
+body.menu-landing .topbar,body.menu-landing main>footer{display:none}
+body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
+.main-menu{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#100b29 url('assets/branding/dark-kingdom.webp') right center/cover no-repeat;color:#fff4d8}
+.main-menu[hidden],.main-menu [hidden]{display:none!important}
+.main-menu::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,4,25,.75) 0%,rgba(12,6,31,.38) 37%,transparent 65%);pointer-events:none}
+.menu-content{position:relative;width:min(53%,780px);padding:clamp(20px,4vw,70px) clamp(20px,4.7vw,85px);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,25px)}
+.menu-brand{width:100%;margin:0;line-height:0;filter:drop-shadow(0 5px 14px #08031c);letter-spacing:0}
+.menu-brand img{display:block;width:100%;height:auto;object-fit:contain}
+.kingdom-nav{width:min(100%,360px);display:grid;gap:clamp(8px,1.4vh,16px)}
+.kingdom-nav button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:clamp(48px,7vh,72px);border:1px solid #e8ba6b;border-radius:2px;background:linear-gradient(160deg,#33214edb,#110d2eea 65%);box-shadow:inset 0 0 0 3px #100b25,inset 0 0 0 4px #a77c476b,0 4px 12px #080419aa;color:#ffe1a0;font-size:clamp(17px,2.1vw,25px);font-weight:850;letter-spacing:2px;text-shadow:0 2px 3px #000;transition:background .18s,box-shadow .18s,color .18s}
+.kingdom-nav button::before,.kingdom-nav button::after{content:"";position:absolute;width:8px;height:8px;background:#d8aa59;transform:rotate(45deg);top:calc(50% - 4px)}.kingdom-nav button::before{left:-4px}.kingdom-nav button::after{right:-4px}
+.kingdom-nav button small{font-size:10px;font-weight:600;letter-spacing:1px;color:#d9c9e6;text-transform:none}
+.kingdom-nav button:focus-visible,.kingdom-nav button:hover,.kingdom-nav button.menu-selected{outline:2px solid #6beaff;outline-offset:3px;background:linear-gradient(135deg,#253a59f4,#191637f4);color:#e5feff;box-shadow:inset 0 0 16px #2ce3ff35,0 0 15px #1ce8ff55}
+.kingdom-nav button:disabled{opacity:.55;cursor:wait}
+.menu-key-hint{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#e3ddf2;text-shadow:0 1px 3px #000}
+.kingdom-panel{width:min(100%,470px);padding:18px 22px;background:#100a26ee;border:1px solid #b68b53;box-shadow:0 4px 30px #040110b0;display:grid;gap:12px;max-height:65svh;overflow:auto}
+.kingdom-panel h2{color:#f3d48b;font-size:22px;letter-spacing:2px}
+.kingdom-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.kingdom-panel input{accent-color:#54dbee;min-width:0}.kingdom-panel input[type=range]{width:34%}.kingdom-panel output{min-width:42px}
+.kingdom-panel p{font-size:13px;line-height:1.55;margin:0;color:#e3d8ef}.kingdom-panel summary{cursor:pointer;color:#f2d89e}.menu-tool-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kingdom-panel button:focus-visible,.kingdom-panel summary:focus-visible,.kingdom-panel input:focus-visible{outline:2px solid #65eaff;outline-offset:2px}
+.kingdom-effects{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.kingdom-mist{position:absolute;inset:35% -30% 0;background:radial-gradient(ellipse at 60% 65%,#a68cff18,transparent 58%);animation:mist-drift 19s ease-in-out infinite alternate}
+.kingdom-lightning{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 12%,#b86fff24,transparent 34%);opacity:0;animation:kingdom-flash 18s linear infinite}
+.torch{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffb73840,transparent 65%);transform:translate(-50%,-50%);animation:torch-flicker 2.6s ease-in-out infinite alternate}.torch-one{left:7.3%;top:71%}.torch-two{left:46.5%;top:70%;animation-delay:-.8s}.torch-three{left:94%;top:71%;animation-delay:-1.6s}
+.kingdom-petals i,.kingdom-glows i{position:absolute;left:var(--x);top:-24px;width:7px;height:4px;background:#f7a5e0;box-shadow:2px 1px #bd639e;opacity:.5;animation:petal-fall var(--t) linear infinite;animation-delay:var(--d)}
+.kingdom-petals i:nth-child(4n+1),.kingdom-glows i:nth-child(4n+1){--x:12%;--t:17s;--d:-6s}.kingdom-petals i:nth-child(4n+2),.kingdom-glows i:nth-child(4n+2){--x:39%;--t:21s;--d:-12s}.kingdom-petals i:nth-child(4n+3),.kingdom-glows i:nth-child(4n+3){--x:65%;--t:19s;--d:-2s}.kingdom-petals i:nth-child(4n),.kingdom-glows i:nth-child(4n){--x:89%;--t:24s;--d:-16s}.kingdom-petals i:nth-child(n+5){margin-left:7%;animation-delay:-10s}.kingdom-petals i:nth-child(n+9){margin-left:-9%;animation-delay:-3s}
+.kingdom-glows i{width:3px;height:3px;background:#ffdc91;box-shadow:0 0 7px #ffcb71;animation-direction:reverse;opacity:.35}
+@keyframes petal-fall{0%{translate:0 -10px;rotate:0deg}100%{translate:16vw 108vh;rotate:320deg}}
+@keyframes torch-flicker{0%,100%{opacity:.25}45%{opacity:.75}70%{opacity:.45}}
+@keyframes mist-drift{to{transform:translateX(12%)}}
+@keyframes kingdom-flash{0%,91%,95%,100%{opacity:0}93%{opacity:.65}}
+.main-menu.effects-off .kingdom-effects,.main-menu.motion-off .kingdom-effects,.main-menu.flash-off .kingdom-lightning{display:none}.main-menu.motion-off *{transition:none!important;animation:none!important}
+@media(min-aspect-ratio: 16/9){.torch{display:none}}
+@media(max-width:850px){.main-menu::before{background:linear-gradient(90deg,#09041be8,#09041b90 50%,transparent)}.menu-content{width:63%;padding-inline:24px}.torch{display:none}}
+@media(max-width:540px){.main-menu{align-items:flex-end;background-position:72% center}.main-menu::before{background:linear-gradient(0deg,#0b061eec 0%,#0b061eb8 49%,#0b061e10 100%)}.menu-content{width:100%;padding:24px 28px max(24px,env(safe-area-inset-bottom));gap:16px}.menu-brand{max-width:440px}.kingdom-nav{width:min(100%,330px)}.kingdom-panel{max-height:64svh}.menu-key-hint{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.main-menu .kingdom-effects{display:none}.main-menu *{transition:none!important}}

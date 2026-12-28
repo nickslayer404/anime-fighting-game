@@ -20,7 +20,7 @@ function $(id){if(!els.has(id))els.set(id,new Element());return els.get(id)}
 const document={getElementById:$,createElement:t=>t==='canvas'?makeCanvas():new Element(t),querySelectorAll:s=>s==='.roster-btn'?$('roster').children:s==='.anim-btn'?$('animation-list').children:[]};
 const window={addEventListener:(e,fn)=>{(events[e]??=[]).push(fn)}};
 const context=vm.createContext({window,document,Image:LocalImage,console,requestAnimationFrame:fn=>raf.push(fn),setTimeout:()=>0,clearTimeout:()=>{}});
-for(const p of ['assets/characters/luffy/character.js','assets/characters/enel/character.js','assets/characters/luffy/abilities.js','assets/characters/enel/abilities.js','assets/characters/luffy/ai.js','assets/characters/enel/ai.js','assets/characters/luffy/gear-second/form.js','assets/characters/enel/amaru/form.js','assets/characters/luffy/gear-second/combat/combat.js','assets/characters/enel/amaru/combat/combat.js','assets/characters/luffy/gear-second/cinematic/cinematic.js','assets/characters/enel/amaru/cinematic/cinematic.js','src/assets.js','src/animation.js','src/motion.js','src/physics.js','src/physics-view.js','src/abilities.js','src/combat.js','src/cpu.js','src/ability-view.js','src/combat-view.js','src/roster.js','src/selection.js','assets/arenas/registry.js','src/stage.js','src/arena-selection.js','src/audio.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,p),'utf8'),context);
+for(const p of ['assets/characters/luffy/character.js','assets/characters/enel/character.js','assets/characters/luffy/abilities.js','assets/characters/enel/abilities.js','assets/characters/luffy/ai.js','assets/characters/enel/ai.js','assets/characters/luffy/gear-second/form.js','assets/characters/enel/amaru/form.js','assets/characters/luffy/gear-second/combat/combat.js','assets/characters/enel/amaru/combat/combat.js','assets/characters/luffy/gear-second/cinematic/cinematic.js','assets/characters/enel/amaru/cinematic/cinematic.js','src/assets.js','src/animation.js','src/motion.js','src/physics.js','src/physics-view.js','src/abilities.js','src/combat.js','src/cpu.js','src/ability-view.js','src/combat-view.js','src/roster.js','src/selection.js','assets/arenas/registry.js','src/stage.js','src/arena-selection.js','src/audio.js','src/main-menu.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,p),'utf8'),context);
 Object.assign(context,{Animator:window.Animator,CharacterAssets:window.CharacterAssets,FighterMotion:window.FighterMotion,PhysicsArena:window.PhysicsArena,PhysicsView:window.PhysicsView,CombatArena:window.CombatArena,CombatView:window.CombatView});
 vm.runInContext(fs.readFileSync(path.join(ROOT,'src/preview.js'),'utf8'),context);
 let time=100;
@@ -34,7 +34,13 @@ function key(type,key){for(const fn of events[type]??[])fn({key,target:canvas,pr
   for(let i=0;i<100&&!window.previewDiagnostics;i++)await new Promise(r=>setTimeout(r,20));
   const state=()=>window.previewDiagnostics();
   assert(window.previewDiagnostics,'Preview initialized');
-  assert.equal(state().mode,'selection');assert.equal($('character-select').hidden,false);assert.equal($('game-workspace').hidden,true);
+  assert.equal(state().mode,'menu');assert.equal($('character-select').hidden,true);
+  click('menu-play');assert.equal(state().selection.mode,'cpu');key('keydown','Escape');assert.equal(state().mode,'menu');
+  click('menu-training');assert.equal(state().selection.mode,'training');click('main-menu-home');
+  click('menu-settings');assert.equal(state().menuPanel,'settings');$('menu-motion').emit('change',{target:{checked:true}});assert(state().reducedMotion);$('menu-motion').emit('change',{target:{checked:false}});
+  click('menu-lab');assert.equal(state().mode,'testing');key('keydown','Escape');assert.equal(state().mode,'menu');
+  click('menu-credits');assert.equal(state().menuPanel,'credits');key('keydown','Escape');assert.equal(state().menuPanel,null);
+  click('menu-versus');assert.equal(state().selection.mode,'local');assert.equal(state().mode,'selection');assert.equal($('character-select').hidden,false);assert.equal($('game-workspace').hidden,true);
   click('select-lab');assert.equal(state().mode,'testing');click('mode-combat');assert.equal(state().mode,'selection');
   click('select-movement');assert.equal(state().mode,'movement');click('mode-combat');assert.equal(state().mode,'selection');
   const pick=(player,id)=>$('select-roster-'+player).children.find(e=>e.dataset.pick===id).emit('click');

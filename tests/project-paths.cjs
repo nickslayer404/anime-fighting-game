@@ -12,4 +12,6 @@ for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
 for(const name of fs.readdirSync(path.join(root,'assets/arenas'),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name)){
   for(const file of ['background.webp','thumbnail.webp'])assert(fs.existsSync(path.join(root,'assets/arenas',name,file)));
 }
+const css=fs.readFileSync(path.join(root,'main-menu.css'),'utf8');
+for(const m of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)){assert(fs.existsSync(path.resolve(root,m[1])),'Missing menu CSS asset '+m[1]);count++;}
 console.log('PASS',count,'HTML assets resolve under GitHub project base, six arena directories present.');

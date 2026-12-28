@@ -1,6 +1,14 @@
-# Fighting Game — Character Lab v0.10.1
-Ιδιωτικό browser preview, με HTML5 Canvas, vanilla JavaScript και τα δύο sprite sheets του χρήστη.
+# GRAND AWAKENING — v0.10.1
+Browser fighting game, με HTML5 Canvas, vanilla JavaScript και τα δύο sprite sheets του χρήστη.
 Το `dist/index.html` λειτουργεί ως στατικό site χωρίς runtime βιβλιοθήκες.
+
+## Main Menu — Dark Kingdom
+- PLAY: Player vs CPU; VERSUS: local multiplayer; TRAINING: training mode.
+- CPU vs CPU remains available in the character selection mode controls.
+- SETTINGS: shared audio, camera, environment, cinematic and accessibility preferences; Animation Lab and Movement Test under Developer tools.
+- Arrow keys / Enter, mouse, and Escape navigation. Art is supplied original WebP; environmental animations are separate CSS overlays, not parallax.
+- Branding assets: `dist/assets/branding/grand-awakening.webp` (2048 × 682 RGBA), `dark-kingdom.webp` (1672 × 941 RGB).
+- Repository name and gameplay mechanics unchanged.
 
 ## Assets ανά χαρακτήρα
 `dist/assets/characters/luffy/sprites.webp` (αμετάβλητο αρχικό sheet)

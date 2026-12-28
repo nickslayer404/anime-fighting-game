@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fighting Game — Character Lab</title>
+  <title>GRAND AWAKENING</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="selection.css">
   <link rel="stylesheet" href="arena.css">
+  <link rel="stylesheet" href="main-menu.css">
   <script defer src="assets/characters/luffy/character.js"></script>
   <script defer src="assets/characters/enel/character.js"></script>
   <script defer src="assets/characters/luffy/abilities.js"></script>
@@ -35,15 +36,51 @@
   <script defer src="src/stage.js"></script>
   <script defer src="src/arena-selection.js"></script>
   <script defer src="src/audio.js"></script>
+  <script defer src="src/main-menu.js"></script>
   <script defer src="src/preview.js"></script>
 </head>
-<body>
+<body class="menu-landing">
   <header class="topbar">
-    <div class="brand"><div class="brand-icon" aria-hidden="true">F</div><div><strong>FIGHTING GAME</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
-    <div class="top-status"><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
+    <div class="brand"><div class="brand-icon" aria-hidden="true">✦</div><div><strong>GRAND AWAKENING</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
+    <div class="top-status"><button id="main-menu-home" class="secondary" type="button">Main Menu</button><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
   </header>
   <main>
-    <section id="character-select" class="character-select" aria-labelledby="selection-title">
+    <section id="main-menu" class="main-menu" aria-label="GRAND AWAKENING Main Menu">
+      <div class="kingdom-effects" aria-hidden="true"><div class="kingdom-mist"></div><div class="kingdom-lightning"></div><i class="torch torch-one"></i><i class="torch torch-two"></i><i class="torch torch-three"></i><div class="kingdom-petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="kingdom-glows"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="menu-content">
+        <h1 class="menu-brand"><img src="assets/branding/grand-awakening.webp" alt="GRAND AWAKENING"></h1>
+        <div id="menu-loading" role="status">Loading fighters…</div>
+        <nav id="menu-options" class="kingdom-nav" aria-label="Main Menu">
+          <button id="menu-play" disabled type="button">PLAY <small>Player vs CPU</small></button>
+          <button id="menu-versus" disabled type="button">VERSUS <small>Local multiplayer</small></button>
+          <button id="menu-training" disabled type="button">TRAINING <small>Training mode</small></button>
+          <button id="menu-settings" disabled type="button">SETTINGS</button>
+          <button id="menu-credits" disabled type="button">CREDITS</button>
+        </nav>
+        <section id="menu-settings-panel" class="kingdom-panel" hidden aria-labelledby="menu-settings-title">
+          <h2 id="menu-settings-title">SETTINGS</h2>
+          <button id="menu-audio" type="button" class="secondary">Audio settings</button>
+          <label>Environmental effects <input id="menu-environment" type="checkbox"></label>
+          <label>Camera max zoom <input id="menu-camera" type="range" min=".90" max="1.18" step=".01"><output id="menu-camera-value"></output></label>
+          <label>Screen shake <input id="menu-shake" type="range" min="0" max="1.5" step=".25"><output id="menu-shake-value"></output></label>
+          <label>Cinematic ultimates <input id="menu-cinematic" type="checkbox"></label>
+          <label>Reduced motion <input id="menu-motion" type="checkbox"></label>
+          <label>Reduced flash <input id="menu-flash" type="checkbox"></label>
+          <details><summary>Controls</summary><p>P1: A D W S · F G H · R T<br>P2: ← → ↑ ↓ · J K L · U I<br>Double-tap to dash. Esc to go back.</p></details>
+          <details><summary>Developer tools</summary><div class="menu-tool-links"><button id="menu-lab" class="secondary" type="button">Animation Lab</button><button id="menu-movement" class="secondary" type="button">Movement Test</button></div></details>
+          <button id="menu-settings-back" class="secondary" type="button">← Back</button>
+        </section>
+        <section id="menu-credits-panel" class="kingdom-panel" hidden aria-labelledby="menu-credits-title">
+          <h2 id="menu-credits-title">CREDITS</h2>
+          <p>GRAND AWAKENING — fan-made arcade fighting game.</p>
+          <p>Game project: nickslayer404. Character and arena artwork, Dark Kingdom background and logo: supplied by the project owner. Characters from One Piece, by Eiichiro Oda.</p>
+          <p>Battle music: The Very Very Very Strongest — Samuel Kim Music (supplied track).</p>
+          <button id="menu-credits-back" class="secondary" type="button">← Back</button>
+        </section>
+        <div class="menu-key-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>ENTER</kbd> Select <kbd>ESC</kbd> Back</div>
+      </div>
+    </section>
+    <section id="character-select" class="character-select" hidden aria-labelledby="selection-title">
       <div class="selection-top">
         <div><h1 id="selection-title">SELECT YOUR FIGHTERS</h1><p id="selection-subtitle">Διάλεξε χαρακτήρα για κάθε παίκτη.</p></div>
         <div class="selection-tools" id="selection-tools">
@@ -190,7 +227,7 @@
       <div class="notes"><div class="bottom-title"><h2>Κατάσταση assets</h2><span class="wait-tag">SPRITE FRAMES</span></div><p id="asset-detail">Φόρτωση των sprite sheets…</p><ul id="asset-issues" class="asset-issues" hidden></ul></div>
     </section>
     </div>
-    <footer>CHARACTER LAB <span> / </span> <span>Πρωτότυπο 2D fighting engine</span></footer>
+    <footer>GRAND AWAKENING <span> / </span> <span>Πρωτότυπο 2D fighting engine</span></footer>
   </main>
   <dialog id="audio-dialog" aria-labelledby="audio-title">
     <div class="dialog-header"><strong id="audio-title">Audio Settings</strong><button id="audio-close" class="secondary" type="button">Κλείσιμο ×</button></div>
