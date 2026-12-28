@@ -12,9 +12,9 @@
   const loaded=new Map();
   const audio=new window.GameAudio();
   let lastAudioState=null;
-  function syncAudio(){const a=audio.snapshot();$('master-volume').value=String(Math.round(a.master*100));$('master-value').textContent=Math.round(a.master*100)+'%';$('global-mute-icon').textContent=a.muted?'🔇':'🔊';const label=a.muted?'Unmute all audio':'Mute all audio';$('global-mute').setAttribute('aria-label',label);$('global-mute').setAttribute('aria-pressed',String(a.muted));$('global-mute').title=label;$('music-volume').value=String(Math.round(a.music*100));$('sfx-volume').value=String(Math.round(a.sfx*100));$('music-value').textContent=Math.round(a.music*100)+'%';$('sfx-value').textContent=Math.round(a.sfx*100)+'%';$('audio-mute').checked=a.muted;$('audio-track').textContent=a.track;const status=a.context==='locked'?'Κάνε κλικ ή πάτησε πλήκτρο για ενεργοποίηση ήχου.':a.status==='unavailable'?'Το soundtrack δεν είναι διαθέσιμο.':a.status==='loading'?'Φόρτωση μουσικής…':a.fading?'Fade out':a.playing?'Playback · Loop':'Έτοιμο';if($('audio-status').textContent!==status)$('audio-status').textContent=status;}
+  function syncAudio(){const a=audio.snapshot();$('master-volume').value=String(Math.round(a.master*100));$('master-value').textContent=Math.round(a.master*100)+'%';$('global-mute-icon').textContent=a.muted?'🔇':'🔊';const label=a.muted?'Unmute all audio':'Mute all audio';$('global-mute').setAttribute('aria-label',label);$('global-mute').setAttribute('aria-pressed',String(a.muted));$('global-mute').title=label;$('music-volume').value=String(Math.round(a.music*100));$('sfx-volume').value=String(Math.round(a.sfx*100));$('music-value').textContent=Math.round(a.music*100)+'%';$('sfx-value').textContent=Math.round(a.sfx*100)+'%';$('audio-mute').checked=a.muted;$('audio-track').textContent=a.musicScene==='menu'||(a.menu.wanted&&!a.playing)?a.menu.track:a.track;const readyStatus=a.menu.wanted&&!a.playing?a.menu.status:a.status;const status=a.context==='locked'?'Κάνε κλικ ή πάτησε πλήκτρο για ενεργοποίηση ήχου.':readyStatus==='unavailable'?'Το soundtrack δεν είναι διαθέσιμο.':readyStatus==='loading'?'Φόρτωση μουσικής…':(a.fading||a.menu.fading)?'Fade out':(a.playing||a.menu.playing)?'Playback · Loop':'Έτοιμο';if($('audio-status').textContent!==status)$('audio-status').textContent=status;}
   function startAudioRound(){lastAudioState=null;audio.startRound();}
-  function stopAudioRound(){audio.stop();lastAudioState=null;}
+  function stopAudioRound(){audio.returnToMenu();lastAudioState=null;}
   let menu,labFromMenu=false,registry,selection,arenaRegistry,arenaPicker,arenaActive=false,pendingStage=null,currentStage=null,stageRenderer=null,environment=true,cameraZoom=1,selectionActive=true,matchChars=[],trainingEnergyPreference=false,hasStartedMatch=false,matchMode='local',matchDifficulty='normal',trainingDummy='manual';
   const shortName=c=>c?.selection?.shortName||c?.name||"—";
   let character,animator,motion,arena,physicsView,combat,combatView,combatDebug=false,shakeStrength=1,reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,reducedFlash=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,cinematic=true,mode='training',paused=false,zoom=1,labRate=1,labLoop=true,labForm=null,debug=false,physicsDebug=false,lastTime=0,toastTimer,lastStatus='';
@@ -308,7 +308,7 @@
     paused=true;animator.step(delta);status();
   }
   function update(dt){
-    if(mode==='combat'){if(!paused)combat?.advance(dt);const phase=combat?.matchState;if(phase==='FIGHTING'&&lastAudioState!=='FIGHTING')audio.fight();if((phase==='KO'||phase==='RESULTS')&&lastAudioState!=='KO'&&lastAudioState!=='RESULTS')audio.knockout();lastAudioState=phase;status();return;}
+    if(mode==='combat'){if(!paused)combat?.advance(dt);const phase=combat?.matchState;if(phase==='FIGHTING'&&lastAudioState!=='FIGHTING')audio.fight();if((phase==='KO'||phase==='RESULTS')&&lastAudioState!=='KO'&&lastAudioState!=='RESULTS')audio.knockout();if(phase==='RESULTS'&&lastAudioState!=='RESULTS')audio.results();lastAudioState=phase;status();return;}
     if(mode==='movement'){if(!paused)arena?.advance(dt);status();return;}
     if(!animator)return;
     if(!paused){
@@ -454,7 +454,7 @@
   $('music-volume').addEventListener('input',e=>{audio.set('music',Number(e.target.value)/100);syncAudio();});
   $('sfx-volume').addEventListener('input',e=>{audio.set('sfx',Number(e.target.value)/100);syncAudio();});
   $('audio-mute').addEventListener('change',e=>{audio.set('muted',e.target.checked);syncAudio();});
-  window.addEventListener('pagehide',()=>audio.stop());
+  window.addEventListener('pagehide',e=>{if(!e.persisted)audio.stop();});
   $('left').addEventListener('click',e=>{face(-1);if(e.detail>0)canvas.focus({preventScroll:true});});
   $('right').addEventListener('click',e=>{face(1);if(e.detail>0)canvas.focus({preventScroll:true});});
   $('pause').addEventListener('click',()=>{if(!animator)return;if(paused&&mode==='testing'&&animator.finished)animator.seek(0);paused=!paused;if(paused){arena?.clearInputs();combat?.clearInputs();}status();});

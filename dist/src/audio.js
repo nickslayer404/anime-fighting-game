@@ -7,18 +7,29 @@
     Object.freeze({id:'c',name:'C — Japanese Rock',url:'assets/audio/music/battle/c-japanese-rock.ogg'}),
     Object.freeze({id:'d',name:'D — Pirate Orchestral',url:'assets/audio/music/battle/d-pirate-orchestral.ogg'})
   ]);
+  const MENU_PLAYLIST=Object.freeze([
+    Object.freeze({id:'sails',name:'Sails of Freedom',url:'assets/audio/music/menu/d-sails-of-freedom.ogg'}),
+    Object.freeze({id:'golden',name:'The Golden Voyage',url:'assets/audio/music/menu/f-the-golden-voyage.ogg'})
+  ]);
+  const pickIndex=(rng,n)=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
+  const MENU_FADE=.45, MENU_RESUME_FADE=.3, EXIT_FADE=.3;
   class GameAudio{
-    constructor({playlist=BATTLE_PLAYLIST,rng=Math.random,cacheLimit=2,fetcher=global.fetch?.bind(global),contextFactory=()=>new (global.AudioContext||global.webkitAudioContext)(),storage=null}={}){
+    constructor({playlist=BATTLE_PLAYLIST,menuPlaylist=MENU_PLAYLIST,rng=Math.random,menuRng=Math.random,cacheLimit=2,fetcher=global.fetch?.bind(global),contextFactory=()=>new (global.AudioContext||global.webkitAudioContext)(),storage=null}={}){
       if(!playlist.length||new Set(playlist.map(t=>t.id)).size!==playlist.length)throw Error('Invalid battle playlist');
       this.playlist=[...playlist];this.rng=rng;this.cacheLimit=Math.max(1,Math.floor(cacheLimit));this.lastTrack=null;this.fetcher=fetcher;this.contextFactory=contextFactory;
       try{this.storage=storage||global.localStorage;}catch{}
       this.settings={...defaults};
       try{const s=JSON.parse(this.storage?.getItem(KEY)||'{}');for(const k of ['master','music','sfx'])if(typeof s[k]==='number'&&Number.isFinite(s[k]))this.settings[k]=clamp(s[k]);if(typeof s.muted==='boolean')this.settings.muted=s.muted;if(this.playlist.some(t=>t.id===s.lastTrack))this.lastTrack=s.lastTrack;}catch{}
       this.ctx=null;this.buffer=null;this.source=null;this.active=false;this.fighting=false;this.fading=false;this.loadId=0;this.status='idle';this.track=null;this.prepared=false;this.cache=new Map();this.generation=0;this.effects=new Set();
+      // One independent menu choice for the page lifetime, never persisted as a preference.
+      this.menuTrack=menuPlaylist.length?menuPlaylist[pickIndex(menuRng,menuPlaylist.length)]:null;
+      this.menuWanted=!!this.menuTrack;this.menuStatus=this.menuTrack?'loading':'disabled';this.menuBuffer=null;
+      this.menuSource=null;this.menuEnvelope=null;this.menuOffset=0;this.menuStarted=0;this.menuStopAt=null;this.menuGeneration=0;
+      if(this.menuTrack)this.menuBytes=Promise.resolve().then(()=>this.fetcher?.(this.menuTrack.url)).then(r=>{if(!r?.ok)throw Error('Menu music unavailable');return r.arrayBuffer();}).catch(()=>null);
     }
     pick(){const pool=this.playlist.length>1?this.playlist.filter(t=>t.id!==this.lastTrack):this.playlist;return pool[Math.min(pool.length-1,Math.max(0,Math.floor(this.rng()*pool.length)))];}
     prepareRound(){
-      this.stop();this.track=this.pick();this.prepared=true;
+      this.returnToMenu();this.track=this.pick();this.prepared=true;
       this.prime();return this.track;
     }
     prime(){
@@ -32,7 +43,7 @@
       if(!this.track||this.buffer||this.decodeId===id)return;this.decodeId=id;const track=this.track,bytesPromise=this.bytes;
       try{const bytes=await bytesPromise;if(!bytes||id!==this.loadId)return this.failed(id);
         const b=await this.ctx.decodeAudioData(bytes);if(id!==this.loadId)return;
-        this.cache.set(track.id,b);while(this.cache.size>this.cacheLimit)this.cache.delete(this.cache.keys().next().value);this.buffer=b;this.status='ready';this.startIfReady();
+        this.cache.set(track.id,b);while(this.cache.size>this.cacheLimit)this.cache.delete(this.cache.keys().next().value);this.buffer=b;this.status='ready';this.reconcile();
       }catch{this.failed(id);}
     }
     failed(id){if(id===this.loadId)this.status='unavailable';}
@@ -41,10 +52,10 @@
         if(!this.ctx){
           this.ctx=this.contextFactory();this.masterGain=this.ctx.createGain();this.musicGain=this.ctx.createGain();this.sfxGain=this.ctx.createGain();
           this.musicGain.connect(this.masterGain);this.sfxGain.connect(this.masterGain);this.masterGain.connect(this.ctx.destination);
-          this.apply();this.decode();
+          this.apply();this.decode();this.decodeMenu();
         }
-        if(this.ctx.state!=='running')Promise.resolve(this.ctx.resume()).then(()=>this.startIfReady()).catch(()=>{});
-        else this.startIfReady();
+        if(this.ctx.state!=='running')Promise.resolve(this.ctx.resume()).then(()=>this.reconcile()).catch(()=>{});
+        else this.reconcile();
       }catch{this.status='unsupported';}
     }
     set(k,v){
@@ -65,32 +76,99 @@
       if(!this.prepared)this.prepareRound();
       this.prepared=false;this.active=true;this.fighting=false;this.lastTrack=this.track.id;this.save();
     }
-    fight(){if(!this.active)return;this.fighting=true;this.startIfReady();}
+    fight(){
+      if(!this.active)return;
+      this.fighting=true;this.menuWanted=false;
+      this.fadeMenu();this.reconcile();
+    }
+    // Only one music source at a time; a new source starts after the previous
+    // envelope reaches zero and onended confirms that playback has stopped.
+    reconcile(){if(this.menuWanted)this.startMenuIfReady();else this.startIfReady();}
+    async decodeMenu(){
+      if(!this.menuTrack||this.menuDecoding||this.menuBuffer)return;
+      this.menuDecoding=true;
+      try{const bytes=await this.menuBytes;if(!bytes)throw Error('Missing menu asset');
+        this.menuBuffer=await this.ctx.decodeAudioData(bytes);this.menuStatus='ready';this.reconcile();
+      }catch{this.menuStatus='unavailable';}
+    }
+    menuPosition(){
+      if(!this.menuBuffer)return this.menuOffset;
+      if(!this.menuSource)return this.menuOffset;
+      const end=Math.min(this.ctx.currentTime,this.menuStopAt??Infinity);
+      return (this.menuOffset+Math.max(0,end-this.menuStarted))%this.menuBuffer.duration;
+    }
+    startMenuIfReady(){
+      if(!this.menuWanted||this.menuSource||this.source||!this.menuBuffer||this.ctx?.state!=='running')return;
+      const source=this.ctx.createBufferSource(),envelope=this.ctx.createGain(),t=this.ctx.currentTime;
+      source.buffer=this.menuBuffer;source.loop=true;source.loopStart=0;source.loopEnd=this.menuBuffer.duration;
+      const offset=this.menuOffset%this.menuBuffer.duration;
+      envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(1,t+MENU_RESUME_FADE);
+      source.connect(envelope);envelope.connect(this.musicGain);
+      this.menuSource=source;this.menuEnvelope=envelope;this.menuStarted=t;this.menuStopAt=null;this.menuGeneration++;
+      source.onended=()=>{
+        if(this.menuSource===source){
+          this.menuOffset=this.menuPosition();this.menuSource=null;this.menuEnvelope=null;this.menuStopAt=null;
+          source.disconnect();envelope.disconnect();this.reconcile();
+        }
+      };
+      source.start(0,offset);
+    }
+    fadeMenu(){
+      if(!this.menuSource||this.menuStopAt!==null)return;
+      const t=this.ctx.currentTime;this.menuStopAt=t+MENU_FADE;
+      this.fadeEnvelope(this.menuEnvelope,t,this.menuStopAt);
+      this.menuSource.stop(this.menuStopAt);
+    }
+    fadeEnvelope(envelope,t,end){
+      const gain=envelope.gain;
+      if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(t);
+      else{gain.cancelScheduledValues(t);gain.setValueAtTime(1,t);}
+      gain.linearRampToValueAtTime(0,end);
+    }
+    results(){this.menuWanted=!!this.menuTrack;this.reconcile();}
+    returnToMenu(){
+      this.menuWanted=!!this.menuTrack;
+      this.clearBattle(this.menuTrack?EXIT_FADE:0);
+      this.reconcile();
+    }
     startIfReady(){
-      if(!this.active||!this.fighting||this.fading||this.source||!this.buffer||this.ctx?.state!=='running')return;
+      if(this.menuWanted||this.menuSource||!this.active||!this.fighting||this.fading||this.source||!this.buffer||this.ctx?.state!=='running')return;
       const source=this.ctx.createBufferSource(), envelope=this.ctx.createGain();source.buffer=this.buffer;source.loop=true;
       const start=Math.min(this.track.loopStart||0,Math.max(0,this.buffer.duration-.05));
       const end=Math.min(this.track.loopEnd||this.buffer.duration,this.buffer.duration);
       source.loopStart=start;source.loopEnd=end>start?end:this.buffer.duration;
       envelope.gain.setValueAtTime(1,this.ctx.currentTime);source.connect(envelope);envelope.connect(this.musicGain);
       this.source=source;this.envelope=envelope;this.generation++;
-      source.onended=()=>{source.disconnect();envelope.disconnect();if(this.source===source){this.source=null;this.envelope=null;this.fading=false;}};
+      source.onended=()=>{source.disconnect();envelope.disconnect();if(this.source===source){this.source=null;this.envelope=null;this.fading=false;this.reconcile();}};
       source.start(0,start);
     }
     knockout(){
       if(!this.active)return;
       this.active=false;this.fighting=false;
       if(!this.source)return;
+      this.fadeBattle(2);
+    }
+    fadeBattle(seconds){
+      if(!this.source||this.fading)return;
       const t=this.ctx.currentTime;this.fading=true;
-      this.envelope.gain.cancelScheduledValues(t);this.envelope.gain.setValueAtTime(1,t);this.envelope.gain.linearRampToValueAtTime(0,t+2);
-      this.source.stop(t+2);
+      this.fadeEnvelope(this.envelope,t,t+seconds);this.source.stop(t+seconds);
+    }
+    clearBattle(fade=0){
+      this.active=false;this.fighting=false;this.prepared=false;
+      this.loadId++;this.track=null;this.buffer=null;this.status='idle';
+      if(this.source&&fade>0){this.fadeBattle(fade);}
+      else{
+        const s=this.source,e=this.envelope;this.source=null;this.envelope=null;this.fading=false;
+        if(s){s.onended=null;try{s.stop();}catch{}s.disconnect();e.disconnect();}
+      }
+      for(const effect of this.effects){effect.onended=null;try{effect.stop();}catch{}effect.disconnect();effect.effectGain.disconnect();}this.effects.clear();
     }
     stop(){
-      this.active=false;this.fighting=false;this.fading=false;this.prepared=false;
-      this.loadId++;this.track=null;this.buffer=null;this.status='idle';
-      const s=this.source,e=this.envelope;this.source=null;this.envelope=null;
-      if(s){s.onended=null;try{s.stop();}catch{}s.disconnect();e.disconnect();}
-      for(const effect of this.effects){effect.onended=null;try{effect.stop();}catch{}effect.disconnect();effect.effectGain.disconnect();}this.effects.clear();
+      this.menuWanted=false;this.clearBattle();
+      if(this.menuSource){
+        const source=this.menuSource,envelope=this.menuEnvelope;this.menuOffset=this.menuPosition();this.menuSource=null;this.menuEnvelope=null;this.menuStopAt=null;
+        source.onended=null;try{source.stop();}catch{}source.disconnect();envelope.disconnect();
+      }
     }
     effect(event){
       // Original short, non-musical arcade sound effects, routed separately.
@@ -101,7 +179,7 @@
       o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
       g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(this.sfxGain);o.effectGain=g;this.effects.add(o);o.onended=()=>{this.effects.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+len);
     }
-    snapshot(){return {...this.settings,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
+    snapshot(){return {...this.settings,menu:{track:this.menuTrack?.name??null,trackId:this.menuTrack?.id??null,status:this.menuStatus,playing:!!this.menuSource,fading:this.menuStopAt!==null,position:this.menuPosition(),offset:this.menuOffset,duration:this.menuBuffer?.duration??null,generation:this.menuGeneration,wanted:this.menuWanted},musicScene:this.menuSource?'menu':this.source?'battle':null,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
   }
-  global.GameAudio=GameAudio;global.BATTLE_PLAYLIST=BATTLE_PLAYLIST;
+  global.GameAudio=GameAudio;global.BATTLE_PLAYLIST=BATTLE_PLAYLIST;global.MENU_PLAYLIST=MENU_PLAYLIST;
 })(window);

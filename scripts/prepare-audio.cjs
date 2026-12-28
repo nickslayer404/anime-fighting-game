@@ -17,3 +17,10 @@ const playlist={
 };
 for(const [name,expected] of Object.entries(playlist)){const bytes=fs.readFileSync(path.join(path.dirname(file),name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Battle playlist checksum mismatch: '+name);}
 console.log('PASS three approved battle playlist Ogg assets SHA-256 verified');
+
+const menuPlaylist={
+  'd-sails-of-freedom.ogg':'a4ba4d8b0e162811e9f0718bb1e34f06e2d8cd8e4ec4972c245a7d91db6c6494',
+  'f-the-golden-voyage.ogg':'f9bccaf491297bd91db28b749f0192b42e2e9b07769bc1f1b92c853d03f9c976'
+};
+for(const [name,expected] of Object.entries(menuPlaylist)){const bytes=fs.readFileSync(path.join(path.dirname(file),'../menu',name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Menu playlist checksum mismatch: '+name);}
+console.log('PASS two approved menu Ogg assets SHA-256 verified');
