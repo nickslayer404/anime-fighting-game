@@ -1,32 +1,45 @@
-const assert=require('node:assert/strict'),path=require('node:path');
+const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true});
  try {
-  const page=await browser.newPage();
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173/anime-fighting-game/');
   await page.waitForFunction(()=>window.previewDiagnostics);
-  const a=()=>page.evaluate(()=>window.previewDiagnostics().audio);
-  const ready=()=>page.waitForFunction(()=>window.previewDiagnostics().audio.playing,null,{timeout:45000});
-  assert.equal((await a()).music,.4);assert(!(await a()).playing);
+  const state=()=>page.evaluate(()=>window.previewDiagnostics()),a=async()=>(await state()).audio;
+  const mute=async()=>{const old=await a();assert(await page.locator('#global-mute').isVisible());await page.locator('#global-mute').click();let s=await a();assert.equal(s.muted,!old.muted);assert.equal(s.generation,old.generation);assert.equal(s.master,old.master);await page.locator('#global-mute').click();s=await a();assert.equal(s.muted,old.muted);assert.equal(s.generation,old.generation);};
+  assert.equal((await a()).music,.4);assert(!(await a()).playing);await mute();await page.locator('#global-mute').focus();await page.keyboard.press('Enter');assert((await a()).muted);await page.keyboard.press('Space');assert(!(await a()).muted);
   await page.locator('#menu-settings').click();await page.locator('#menu-audio').click();
-  await page.waitForFunction(()=>window.previewDiagnostics().audio.status==='ready',null,{timeout:45000});
-  await page.locator('#music-volume').fill('37');await page.locator('#sfx-volume').fill('20');
-  await page.locator('#audio-mute').check();assert((await a()).muted);await page.locator('#audio-mute').uncheck();
-  assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);await page.locator('#audio-close').click();await page.locator('#menu-settings-back').click();await page.locator('#menu-versus').click();
-  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();
-  await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
-  await page.locator('#vs-skip').click();await ready();
-  let s=await a();assert(s.active&&s.playing&&s.loop);assert.equal(s.context,'running');assert.equal(s.loopStart,.56);assert.equal(s.loopEnd,313.48);
-  assert(['INTRO','COUNTDOWN'].includes(await page.evaluate(()=>window.previewDiagnostics().combat.matchState)));
-  await page.waitForFunction(()=>window.previewDiagnostics().combat.matchState==='FIGHTING',null,{timeout:15000});
-  assert((await a()).playing);await page.locator('#reset').click();await ready();
-  assert.equal(await page.evaluate(()=>window.previewDiagnostics().combat.matchState),'INTRO');
-  await page.locator('#change-arena').click();assert(!(await a()).playing);await page.locator('#arena-roster [data-arena=wano]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();await ready();assert((await a()).playing);
+  await page.locator('#master-volume').fill('71');await page.locator('#music-volume').fill('37');await page.locator('#sfx-volume').fill('20');
+  await page.locator('#audio-mute').check();assert((await a()).muted);assert.equal(await page.locator('#global-mute').getAttribute('aria-pressed'),'true');await page.locator('#audio-mute').uncheck();
+  assert.equal((await a()).master,.71);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);await page.locator('#audio-close').click();await page.locator('#menu-settings-back').click();await page.locator('#menu-versus').click();await mute();
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();await mute();
+  const arenaIds=['skypiea','wano','thousand-sunny','marineford','alabasta','enies-lobby'];
+  let previous=null;
+  const begin=async()=>{await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');const chosen=(await a()).trackId;assert(['a','c','d'].includes(chosen));assert.notEqual(chosen,previous);assert(!(await a()).playing);
+    await page.locator('#vs-skip').click();assert(!(await a()).playing);assert.equal((await a()).trackId,chosen);
+    await page.waitForFunction(()=>window.previewDiagnostics().audio.playing,null,{timeout:45000});const s=await a();assert.equal((await state()).combat.matchState,'FIGHTING');assert(s.active&&s.playing&&s.loop);assert.equal(s.context,'running');assert.equal(s.loopStart,0);assert(s.loopEnd>87&&s.loopEnd<89);assert.equal(s.trackId,chosen);previous=chosen;};
+  for(let i=0;i<arenaIds.length;i++){if(i)await page.locator('#change-arena').click();assert(!(await a()).playing);await page.locator('#arena-roster [data-arena='+arenaIds[i]+']').click();await begin();await mute();}
+  const before=await a();await page.locator('#reset').click();let after=await a();assert.notEqual(after.trackId,before.trackId);assert(!after.playing);assert.equal((await state()).combat.matchState,'INTRO');await page.waitForFunction(()=>window.previewDiagnostics().audio.playing,null,{timeout:45000});await mute();
   await page.locator('#return-selection').click();assert(!(await a()).playing);
-  await page.reload();await page.waitForFunction(()=>window.previewDiagnostics);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);assert(!(await a()).playing);
+  // Decode each real shipped track and render across its actual loop seam, without real-time waiting.
+  const seams=await page.evaluate(async()=>{
+    const result=[];
+    for(const track of window.BATTLE_PLAYLIST){
+      const ctx=new OfflineAudioContext(2,4800,48000);
+      const response=await fetch(track.url);if(!response.ok)throw Error('Missing '+track.id);
+      const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+      const node=ctx.createBufferSource();node.buffer=buffer;node.loop=true;node.loopStart=0;node.loopEnd=buffer.duration;node.connect(ctx.destination);node.start(0,buffer.duration-.05);
+      const rendered=await ctx.startRendering();let maxJump=0,minRms=Infinity;
+      for(let c=0;c<2;c++){const x=rendered.getChannelData(c);maxJump=Math.max(maxJump,Math.abs(x[2400]-x[2399]));for(let start=1920;start<2880;start+=240){let sum=0;for(let i=start;i<start+240;i++)sum+=x[i]*x[i];minRms=Math.min(minRms,Math.sqrt(sum/240));}}
+      result.push({id:track.id,duration:buffer.duration,maxJump,minRms});
+    }return result;
+  });
+  assert.equal(seams.length,3);for(const s of seams){assert(s.duration>87&&s.duration<89);assert(s.maxJump<.035,JSON.stringify(s));assert(s.minRms>.005,JSON.stringify(s));}
+  await page.reload();await page.waitForFunction(()=>window.previewDiagnostics);assert.equal((await a()).master,.71);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);assert(!(await a()).playing);await mute();
+  const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await mobile.goto(process.env.GAME_URL||'http://127.0.0.1:4173/anime-fighting-game/');await mobile.waitForFunction(()=>window.previewDiagnostics);await mobile.locator('#global-mute').tap();assert(await mobile.evaluate(()=>window.previewDiagnostics().audio.muted));await mobile.locator('#global-mute').tap();assert(!(await mobile.evaluate(()=>window.previewDiagnostics().audio.muted)));await mobile.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS real browser audio: original MP3 decoded and played in intro/countdown/fight, loop bounds, rematch, arena change, stop, independent settings and persistence');
+  console.log('PASS real browser audio: six arenas, FIGHT gate, rematch, no repeats, global mute all scenes, unchanged source, volume persistence, actual decoded loop seams',JSON.stringify(seams));
  } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1;});

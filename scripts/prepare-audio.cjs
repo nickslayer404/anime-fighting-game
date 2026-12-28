@@ -8,3 +8,12 @@ if(!fs.existsSync(file)||!valid(fs.readFileSync(file))){
   fs.writeFileSync(file,bytes);
 }
 console.log('PASS original battle MP3 SHA-256 verified');
+
+// The previous MP3 remains a historical asset; the active playlist is verified independently.
+const playlist={
+  'a-orchestral-rock.ogg':'562adcbf977213229f017d0f6d6338ce28ae25b7e19fe132529bad9d82fd0567',
+  'c-japanese-rock.ogg':'b195969f4c83b1dae63ea75d9f237b2dd0c617ee5f9d8191c2d812399e11a8f1',
+  'd-pirate-orchestral.ogg':'7f54b3bde289d33d09f23358df3d91db77c0b4502c5c3b0fe6fb8c899d893279'
+};
+for(const [name,expected] of Object.entries(playlist)){const bytes=fs.readFileSync(path.join(path.dirname(file),name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Battle playlist checksum mismatch: '+name);}
+console.log('PASS three approved battle playlist Ogg assets SHA-256 verified');

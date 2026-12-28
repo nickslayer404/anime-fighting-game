@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="selection.css">
   <link rel="stylesheet" href="arena.css">
-  <link rel="stylesheet" href="main-menu.css?v=grand-awakening-2">
+  <link rel="stylesheet" href="main-menu.css?v=grand-awakening-3">
   <script defer src="assets/characters/luffy/character.js"></script>
   <script defer src="assets/characters/enel/character.js"></script>
   <script defer src="assets/characters/luffy/abilities.js"></script>
@@ -35,11 +35,12 @@
   <script defer src="assets/arenas/registry.js"></script>
   <script defer src="src/stage.js"></script>
   <script defer src="src/arena-selection.js"></script>
-  <script defer src="src/audio.js"></script>
+  <script defer src="src/audio.js?v=battle-playlist-1"></script>
   <script defer src="src/main-menu.js?v=grand-awakening-1"></script>
-  <script defer src="src/preview.js?v=grand-awakening-1"></script>
+  <script defer src="src/preview.js?v=battle-playlist-1"></script>
 </head>
 <body class="menu-landing">
+  <button id="global-mute" class="global-mute" type="button" aria-label="Mute all audio" aria-pressed="false" title="Mute all audio"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
   <header class="topbar">
     <div class="brand"><div class="brand-icon" aria-hidden="true">✦</div><div><strong>GRAND AWAKENING</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
     <div class="top-status"><button id="main-menu-home" class="secondary" type="button">Main Menu</button><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
@@ -74,7 +75,7 @@
           <h2 id="menu-credits-title">CREDITS</h2>
           <p>GRAND AWAKENING — fan-made arcade fighting game.</p>
           <p>Game project: nickslayer404. Character and arena artwork, Dark Kingdom background and logo: supplied by the project owner. Characters from One Piece, by Eiichiro Oda.</p>
-          <p>Battle music: The Very Very Very Strongest — Samuel Kim Music (supplied track).</p>
+          <p>Battle music: approved original tracks — A Orchestral Rock, C Japanese Rock, D Pirate Orchestral.</p>
           <button id="menu-credits-back" class="secondary" type="button">← Back</button>
         </section>
         <div class="menu-key-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>ENTER</kbd> Select <kbd>ESC</kbd> Back</div>
@@ -232,11 +233,11 @@
   <dialog id="audio-dialog" aria-labelledby="audio-title">
     <div class="dialog-header"><strong id="audio-title">Audio Settings</strong><button id="audio-close" class="secondary" type="button">Κλείσιμο ×</button></div>
     <div class="audio-controls">
+      <label for="master-volume">Master Volume <output id="master-value">100%</output></label><input id="master-volume" type="range" min="0" max="100" step="1" value="100">
       <label for="music-volume">Music Volume <output id="music-value">40%</output></label><input id="music-volume" type="range" min="0" max="100" step="1" value="40">
       <label for="sfx-volume">Sound Effects Volume <output id="sfx-value">65%</output></label><input id="sfx-volume" type="range" min="0" max="100" step="1" value="65">
       <label class="audio-mute"><input id="audio-mute" type="checkbox"> Mute all audio</label>
-      <label for="audio-file">Εναλλακτικό soundtrack (τοπικό αρχείο)</label><input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.ogg">
-      <button id="audio-default" class="secondary" type="button">Default battle music</button>
+      <p class="audio-track">Random battle playlist · A, C, D</p>
       <p class="audio-track" id="audio-track"></p><p id="audio-status" role="status"></p>
     </div>
   </dialog>

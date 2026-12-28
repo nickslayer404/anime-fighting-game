@@ -888,3 +888,11 @@ until an authorized deployment succeeds).
 ### Battle audio
 
 The owner confirmed distribution permission for the supplied Samuel Kim Music MP3. The exact original (48 kHz stereo, ~320 kbps) is assembled from two transport-sized parts using `npm run prepare:audio`; SHA-256 verification prevents corruption. GitHub Pages packages the original only, without the parts. Audio Settings offers independent Music/SFX volume, mute and a local alternative track picker. Music uses a single Web Audio source, silent margins excluded at the loop boundaries, and a 2s KO gain fade. Browser audio activation requires a trusted input. The original alternatives were not present in the repository; local files can be selected as alternatives without publishing them.
+
+
+### Random battle music — GRAND AWAKENING
+The approved original A (Orchestral Rock), C (Japanese Rock) and D (Pirate Orchestral) tracks are shipped as 48 kHz stereo Ogg Opus at 160 kbps target VBR. The source WAVs remain unchanged. A 5 ms boundary-only correction in the game copies matches the first and last samples without changing duration. Decoded durations: A 87.68 s, C 88.10 s, D 87.50 s. The playlist uses full-buffer sample-accurate Web Audio looping, no artificial gap.
+- All six arenas share the configurable `BATTLE_PLAYLIST` in `dist/src/audio.js`. First pick is uniform; thereafter the two eligible tracks are equally probable, with the previous selection excluded (also saved across refreshes).
+- Preload at arena confirmation/round restart; start only when FIGHTING begins. No music during intro/countdown. If decode is late, start once ready without delaying gameplay. Two-buffer LRU cache; canceled fetch/decode outcomes cannot start stale music.
+- Persistent global mute, master/music/SFX gains and two-second KO envelope. Settings and last track are stored locally. Mute never replaces the source. The previous MP3 stays archived, but is no longer selectable in the default battle system.
+- Browser tests cover all six arenas and offline render the decoded loop seams; the original assets are checked by SHA-256 before deployment. Ogg Opus decoder support is required.
