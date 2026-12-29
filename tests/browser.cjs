@@ -176,13 +176,22 @@ const {chromium}=require('playwright');
         await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));
       }
       for(const [key,attack] of [['f','light'],['g','heavy'],['r','special'],['h',null]]){
+        await page.waitForFunction(()=>{const p=window.previewDiagnostics().combat.players[0];return !p.attack&&!p.ability.cast&&p.cooldown<.001;},null,{timeout:5000});
         const before=(await state()).combat.players[0].x;
-        await page.keyboard.down('a');await page.keyboard.down(key);
-        await page.waitForFunction(({before,attack})=>{
-          const p=window.previewDiagnostics().combat.players[0];
-          return p.x<before-.1&&(attack?p.attack===attack:p.guarding);
-        },{before,attack},{timeout:5000});
-        await page.keyboard.up(key);await page.keyboard.up('a');
+        console.log('V2 moving test',id,transformed,key,'start',before);
+        // Establish direction before pressing attack, then compare displacement
+        // while the requested attack/guard state is actually active.
+        try{
+          await page.keyboard.down('a');
+          await page.waitForFunction(x=>window.previewDiagnostics().combat.players[0].x<x-.5,before,{timeout:3000});
+          const moving=(await state()).combat.players[0].x;
+          await page.keyboard.down(key);
+          await page.waitForFunction(({moving,attack})=>{
+            const p=window.previewDiagnostics().combat.players[0];
+            return p.x<moving-.1&&(attack?p.attack===attack:p.guarding);
+          },{moving,attack},{timeout:5000});
+        }catch(e){console.error('V2 failed state',JSON.stringify((await state()).combat.players[0]));throw e;}
+        finally{await page.keyboard.up(key);await page.keyboard.up('a');}
         if(id==='nick-slayer'&&attack==='special'){
           await page.waitForFunction(()=>{
             const g=window.previewDiagnostics().combat,p=g.players[0];
@@ -190,8 +199,11 @@ const {chromium}=require('playwright');
           },null,{timeout:5000});
         }
         await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack,null,{timeout:5000});
-        // Return towards spawn so the next moving action cannot be pinned at a wall.
-        await page.keyboard.down('d');await page.waitForTimeout(140);await page.keyboard.up('d');
+        // Move back to the original spawn target, avoiding cumulative wall drift.
+        await page.keyboard.down('d');
+        await page.waitForFunction(x=>window.previewDiagnostics().combat.players[0].x>=x,before,{timeout:5000});
+        await page.keyboard.up('d');
+        await page.waitForFunction(()=>Math.abs(window.previewDiagnostics().combat.players[0].vx)<1,null,{timeout:3000});
       }
     }
     await page.keyboard.down('a');await page.keyboard.down('ArrowRight');await page.waitForTimeout(1450);
