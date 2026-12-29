@@ -511,6 +511,8 @@
       registry=new window.CharacterRegistry(Object.values(window.CHARACTERS||{}));
       // Validate every registered fighter against the existing engine before allowing a pick.
       await registry.load(loader,c=>{new CombatArena([c,c]);});
+      // A broken optional VFX asset must not prevent a match from starting.
+      if(window.HeavyChargeView)await window.HeavyChargeView.load(loader).catch(error=>console.warn(error));
       const assets=registry.loaded;
       for(const entry of assets)loaded.set(entry.id,entry);
       buildRoster();const first=assets[0];if(!first)throw new Error('Δεν υπάρχει έγκυρο Idle.');
