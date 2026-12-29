@@ -164,7 +164,7 @@ const {chromium}=require('playwright');
   }
   console.log('PASS real browser Nick Slayer roster, activation, projectile and all animation timelines');
   // V2 production validation: real keyboard input, live animation frames, camera and rAF.
-  for(const id of ['luffy','enel','nick-slayer']){
+  for(const id of ['luffy','enel','nick-slayer','mitsos']){
     await page.locator('#return-selection').click();await match(id,id,true,'dressrosa');
     assert.equal((await state()).stage,'dressrosa');
     await page.locator('#training-dummy').selectOption('manual');
@@ -192,10 +192,10 @@ const {chromium}=require('playwright');
           },{moving,attack},{timeout:5000});
         }catch(e){console.error('V2 failed state',JSON.stringify((await state()).combat.players[0]));throw e;}
         finally{await page.keyboard.up(key);await page.keyboard.up('a');}
-        if(id==='nick-slayer'&&attack==='special'){
+        if(['nick-slayer','mitsos'].includes(id)&&attack==='special'){
           await page.waitForFunction(()=>{
             const g=window.previewDiagnostics().combat,p=g.players[0];
-            return g.projectiles.some(x=>x.owner===0)&&p.logicFrame===8&&p.frame===8;
+            const index=p.id==='mitsos'?5:8;return g.projectiles.some(x=>x.owner===0)&&p.logicFrame===index&&p.frame===index;
           },null,{timeout:5000});
         }
         await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack,null,{timeout:5000});
@@ -222,6 +222,31 @@ const {chromium}=require('playwright');
     if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'v2-'+id+'-dressrosa.png')});
   }
 
+  await page.locator('#return-selection').click();await match('mitsos','mitsos',true,'dressrosa');
+  await page.locator('#training-dummy').selectOption('manual');
+  assert.equal(await page.locator('#special-name-1').textContent(),'Wrench Toss');
+  if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-normal.png')});
+  await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();
+  await page.keyboard.press('t');await page.keyboard.press('i');
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.form==='rage-mode'&&p.ability.transform));
+  if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-rage-mode.png')});
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>{const g=window.previewDiagnostics().combat;return g.projectiles.some(p=>p.owner===0)&&g.players[0].logicFrame===5&&g.players[0].frame===5;});
+  if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-wrench-toss.png')});
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>!p.ability.transform),null,{timeout:20000});
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.form===null),null,{timeout:4000});
+  await page.locator('#reset').click();assert.equal((await state()).combat.projectiles.length,0);
+  await page.locator('#mode-testing').click();await page.locator('[data-character="mitsos"]').click();
+  assert.equal(Object.values((await state()).counts).reduce((a,b)=>a+b),118);
+  for(const form of ['', 'rage-mode']){
+    await page.locator('#lab-form').selectOption(form);
+    for(const [id,n] of Object.entries((await state()).counts)){
+      await page.locator('[data-animation="'+id+'"]').click();
+      await page.locator('#frame-slider').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},n);
+      assert.equal((await state()).frame,n-1);
+    }
+  }
+  console.log('PASS real browser Mitsos mirror, 118 normal/form frame timelines, simultaneous Rage, Wrench sync, expiry and reset');
   assert.deepEqual(errors,[]);console.log('PASS real browser: energy, special/ultimate activation, accessibility preferences, UI, viewport, keyboard, timeline and state machine');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});

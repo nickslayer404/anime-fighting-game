@@ -1,0 +1,50 @@
+(function(g){
+  "use strict";
+  const root='assets/vfx/mitsos/',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  class MitsosVFX{
+    static async load(loader){
+      const loaded=new Map();
+      for(const [name,seq] of Object.entries(g.MITSOS_VFX||{})){
+        const image=await loader.image(root+seq.file);
+        if((image.naturalWidth??image.width)!==seq.size[0]||(image.naturalHeight??image.height)!==seq.size[1])throw new Error('Invalid Mitsos VFX '+name);
+        loaded.set(name,{...seq,image});
+      }
+      if(loaded.size!==5)throw new Error('Missing Mitsos VFX');MitsosVFX.assets=loaded;
+    }
+    constructor(){this.reset();}
+    reset(){this.impacts=[];}
+    event(e){if(e.kind==='projectileImpact'&&e.effect==='wrench')this.impacts.push({...e,age:0});if(e.kind==='ko')this.reset();}
+    update(dt){for(const i of this.impacts)i.age+=dt;this.impacts=this.impacts.filter(i=>i.age<.32);}
+    paint(ctx,name,frame,x,y,direction,scale,opacity,p){
+      const a=MitsosVFX.assets?.get(name),f=a?.frames[frame];if(!f||opacity<=0)return false;
+      const [rx,ry,rw,rh]=f.rect;
+      ctx.save();ctx.translate(Math.round(x*p.scale+p.offsetX),Math.round(y*p.scale+p.offsetY));ctx.scale(direction*scale*p.scale,scale*p.scale);
+      ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=opacity;ctx.drawImage(a.image,rx,ry,rw,rh,-f.pivot[0],-f.pivot[1],rw,rh);ctx.restore();return true;
+    }
+    charge(ctx,f,p,{reducedMotion=false,reducedFlash=false}={}){
+      if(f.body.character.id!=='mitsos'||f.attack?.phase!=='preparation')return false;
+      const q=clamp(1-f.attack.phaseRemaining/1.5,0,.999),frame=reducedMotion?0:Math.floor(q*8);
+      return this.paint(ctx,'mechanic-sparks',frame,f.body.x+f.attack.facing*54,f.body.y-137,f.attack.facing,1.15,(reducedFlash?.30:.85)*(.4+q*.6),p);
+    }
+    aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0}={}){
+      if(f.body.character.id!=='mitsos')return false;
+      const trans=f.ability?.transform,cast=f.ability?.cast,ret=f.ability?.returning;if(!trans&&!cast&&!ret)return false;
+      const fade=trans?1:cast?clamp((time-cast.start)/(cast.until-cast.start),0,1):clamp((ret.until-time)/(ret.until-ret.start),0,1);
+      const frame=reducedMotion?0:Math.floor(time*10)%8;
+      const b=f.animator.bounds(f.body.x,f.body.y,f.body.facing,f.body.character.scale,true);
+      // Aura and steam follow actual pose bounds and never affect physics.
+      this.paint(ctx,'dark-rage-aura',frame,f.body.x,f.body.y-104,1,1.8,(reducedFlash?.26:.78)*fade,p);
+      this.paint(ctx,'steam',frame,f.body.x+(b?clamp(b.x+b.w/2-f.body.x,-24,24):0),b?b.y-5:f.body.y-207,1,1.25,(reducedFlash?.32:.65)*fade,p);
+      return true;
+    }
+    projectiles(ctx,arena,p,{reducedMotion=false,reducedFlash=false}={}){
+      for(const item of arena.projectiles?.items||[]){
+        if(item.effect!=='wrench')continue;
+        const frame=reducedMotion?0:Math.floor(item.age*16)%8;
+        this.paint(ctx,'wrench-projectile',frame,item.x,item.y,item.direction,2,1,p);
+      }
+      for(const i of this.impacts){const q=clamp(i.age/.32,0,.9999);this.paint(ctx,'wrench-impact',reducedMotion?1:Math.floor(q*4),i.x,i.y,i.direction,1.7,(reducedFlash?.30:.9)*(1-q*.5),p);}
+    }
+  }
+  g.MitsosVFX=MitsosVFX;
+})(window);

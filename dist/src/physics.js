@@ -115,6 +115,7 @@
       if(!this.grounded){
         this.state=this.vy<0?'jump':'fall';
         const t=clamp(this.flightTime/this.flightDuration,0,.999);
+        if(form&&this.character.forms?.[form]?.authoredAir&&variant(this.state)){const id=this.state,count=this.character.forms[form].animations[id].frames.length;const progress=id==='jump'?Math.min(.999,t*2):Math.max(0,Math.min(.999,t*2-1));this.pose(id,Math.floor(progress*count),form);return;}
         if(variant('jump')){const count=this.character.forms[form].animations.jump.frames.length;this.pose('jump',Math.floor(t*count),form);return;}
         if(c.authoredAir&&a.has(this.state)){
           const id=this.state,count=this.character.animations[id].frames.length;

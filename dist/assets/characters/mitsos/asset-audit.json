@@ -1,0 +1,346 @@
+{
+  "source_sha256": "5d671d983c7718248f6f1c199e7afc450ea42d89817f9724d113875a387beece",
+  "sourceFrames": 154,
+  "sequences": {
+    "idle": {
+      "count": 8,
+      "ratio": 0.25,
+      "size": [
+        288,
+        226
+      ]
+    },
+    "walk": {
+      "count": 8,
+      "ratio": 0.26,
+      "size": [
+        308,
+        226
+      ]
+    },
+    "run": {
+      "count": 8,
+      "ratio": 0.25,
+      "size": [
+        352,
+        222
+      ]
+    },
+    "jump": {
+      "count": 8,
+      "ratio": 0.26,
+      "size": [
+        272,
+        212
+      ]
+    },
+    "fall": {
+      "count": 4,
+      "ratio": 0.26,
+      "size": [
+        256,
+        103
+      ]
+    },
+    "landing": {
+      "count": 4,
+      "ratio": 0.26,
+      "size": [
+        264,
+        106
+      ]
+    },
+    "crouch": {
+      "count": 4,
+      "ratio": 0.26,
+      "size": [
+        304,
+        111
+      ]
+    },
+    "block": {
+      "count": 4,
+      "ratio": 0.26,
+      "size": [
+        300,
+        112
+      ]
+    },
+    "punch": {
+      "count": 8,
+      "ratio": 0.26,
+      "size": [
+        332,
+        224
+      ]
+    },
+    "kick": {
+      "count": 8,
+      "ratio": 0.26,
+      "size": [
+        360,
+        222
+      ]
+    },
+    "airPunch": {
+      "count": 6,
+      "ratio": 0.33,
+      "size": [
+        424,
+        234
+      ]
+    },
+    "airKick": {
+      "count": 6,
+      "ratio": 0.33,
+      "size": [
+        432,
+        236
+      ]
+    },
+    "hit": {
+      "count": 4,
+      "ratio": 0.167,
+      "size": [
+        316,
+        111
+      ]
+    },
+    "victory": {
+      "count": 8,
+      "ratio": 0.27,
+      "size": [
+        292,
+        226
+      ]
+    },
+    "defeat": {
+      "count": 8,
+      "ratio": 0.25,
+      "size": [
+        384,
+        224
+      ]
+    },
+    "wrench-impact": {
+      "count": 4,
+      "ratio": 0.15,
+      "size": [
+        276,
+        65
+      ]
+    },
+    "special": {
+      "count": 8,
+      "ratio": 0.26,
+      "size": [
+        304,
+        222
+      ]
+    },
+    "wrench-projectile": {
+      "count": 8,
+      "ratio": 0.058,
+      "size": [
+        96,
+        48
+      ]
+    },
+    "mechanic-sparks": {
+      "count": 8,
+      "ratio": 0.15,
+      "size": [
+        244,
+        118
+      ]
+    },
+    "activation": {
+      "count": 8,
+      "ratio": 0.25,
+      "size": [
+        360,
+        224
+      ]
+    },
+    "dark-rage-aura": {
+      "count": 8,
+      "ratio": 0.34,
+      "size": [
+        532,
+        296
+      ]
+    },
+    "steam": {
+      "count": 8,
+      "ratio": 0.14,
+      "size": [
+        228,
+        128
+      ]
+    },
+    "return": {
+      "count": 6,
+      "ratio": 0.22,
+      "size": [
+        300,
+        224
+      ]
+    }
+  },
+  "eyePixels": {
+    "idle": [
+      4,
+      4,
+      5,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "walk": [
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      4,
+      3
+    ],
+    "run": [
+      4,
+      6,
+      4,
+      3,
+      4,
+      4,
+      3,
+      2
+    ],
+    "jump": [
+      6,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "fall": [
+      5,
+      7,
+      5,
+      4
+    ],
+    "landing": [
+      3,
+      4,
+      3,
+      3
+    ],
+    "crouch": [
+      4,
+      3,
+      4,
+      2
+    ],
+    "block": [
+      3,
+      2,
+      4,
+      4
+    ],
+    "punch": [
+      4,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4
+    ],
+    "kick": [
+      2,
+      3,
+      4,
+      4,
+      3,
+      4,
+      5,
+      6
+    ],
+    "airPunch": [
+      4,
+      6,
+      7,
+      8,
+      6,
+      6
+    ],
+    "airKick": [
+      6,
+      7,
+      5,
+      6,
+      9,
+      8
+    ],
+    "hit": [
+      3,
+      23,
+      4,
+      3
+    ],
+    "victory": [
+      3,
+      3,
+      1,
+      2,
+      2,
+      2,
+      5,
+      2
+    ],
+    "defeat": [
+      3,
+      2,
+      1,
+      1,
+      3,
+      2,
+      3,
+      6
+    ],
+    "special": [
+      5,
+      5,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4
+    ],
+    "activation": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "return": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

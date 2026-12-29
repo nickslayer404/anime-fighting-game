@@ -2,29 +2,29 @@
   "use strict";
   // Presentation only. No sprite is generated, recolored or substituted.
   class AbilityView {
-    constructor(ctx,width,height){this.ctx=ctx;this.width=width;this.height=height;this.charge=global.HeavyChargeView?new global.HeavyChargeView():null;this.nick=global.NickVFX?new global.NickVFX():null;this.reset();}
-    reset(){this.nick?.reset();this.clock=0;this.announcements=[];this.flash=0;this.flashColor='#e1f3ff';this.lastFlash=-10;}
+    constructor(ctx,width,height){this.ctx=ctx;this.width=width;this.height=height;this.charge=global.HeavyChargeView?new global.HeavyChargeView():null;this.nick=global.NickVFX?new global.NickVFX():null;this.mitsos=global.MitsosVFX?new global.MitsosVFX():null;this.reset();}
+    reset(){this.nick?.reset();this.mitsos?.reset();this.clock=0;this.announcements=[];this.flash=0;this.flashColor='#e1f3ff';this.lastFlash=-10;}
     event(e){
-      this.nick?.event(e);
+      this.nick?.event(e);this.mitsos?.event(e);
       if(e.kind==='ability'){
         this.announcements=this.announcements.filter(a=>a.player!==e.player);
         this.announcements.push({...e,age:0,life:e.slot==='ultimate'?1.5:1.05});
       }
       if((e.kind==='ability'&&e.slot==='ultimate'||e.kind==='hit'&&e.effect)&&this.clock-this.lastFlash>.35){
-        this.lastFlash=this.clock;this.flash=.13;this.flashColor=e.effect?.startsWith('monster')?'#8cffb0':e.effect==='steam'||e.effect==='elastic'?'#ffbd9d':'#bde7ff';
+        this.lastFlash=this.clock;this.flash=.13;this.flashColor=e.effect==='rage'||e.effect==='wrench'?'#ff8b67':e.effect?.startsWith('monster')?'#8cffb0':e.effect==='steam'||e.effect==='elastic'?'#ffbd9d':'#bde7ff';
       }
       if(e.kind==='transformEnd'||e.kind==='ko'){
         if(e.kind==='ko'){this.announcements=[];this.flash=0;}
       }
     }
-    update(dt){this.nick?.update(dt);this.clock+=dt;this.flash=Math.max(0,this.flash-dt);for(const a of this.announcements)a.age+=dt;this.announcements=this.announcements.filter(a=>a.age<a.life);}
+    update(dt){this.nick?.update(dt);this.mitsos?.update(dt);this.clock+=dt;this.flash=Math.max(0,this.flash-dt);for(const a of this.announcements)a.age+=dt;this.announcements=this.announcements.filter(a=>a.age<a.life);}
     // Stepped rectangular segments create a pixel-like electrical bolt.
     bolt(points,color,core=true){
       const c=this.ctx;c.save();c.lineJoin='miter';c.lineCap='square';c.beginPath();c.moveTo(Math.round(points[0][0]),Math.round(points[0][1]));for(const [x,y] of points.slice(1))c.lineTo(Math.round(x),Math.round(y));
       c.strokeStyle=color;c.lineWidth=5;c.globalAlpha=.5;c.stroke();if(core){c.strokeStyle='#d5f8ff';c.lineWidth=2;c.globalAlpha=.85;c.stroke();}c.restore();
     }
     aura(fighter,p,reducedMotion,reducedFlash=false,time=0){
-      const u=fighter.ability;if(!u?.transform&&!u?.cast)return;
+      const u=fighter.ability;if(fighter.body.character.id==='mitsos'){this.mitsos?.aura(this.ctx,fighter,p,{reducedMotion,reducedFlash,time});return;}if(!u?.transform&&!u?.cast)return;
       if(fighter.body.character.id==='nick-slayer'){this.nick?.aura(this.ctx,fighter,p,{reducedMotion,reducedFlash,time});return;}
       // Built-in steam/electricity on transformed frames replaces only this layer.
       const form=fighter.body.animator.form;
@@ -57,7 +57,7 @@
       for(const fighter of arena.fighters){
         const attack=fighter.attack;if(!attack?.ability)continue;const a=attack.ability,active=fighter.hitboxes(),x=sx(fighter.body.x),y=sy(fighter.body.y);
         if(attack.phase==='preparation'){
-          if(fighter.body.character.id==='nick-slayer')this.nick?.charge(c,fighter,p,{reducedMotion,reducedFlash});else this.charge?.draw(c,fighter,p,{reducedMotion,reducedFlash});
+          if(fighter.body.character.id==='mitsos')this.mitsos?.charge(c,fighter,p,{reducedMotion,reducedFlash});else if(fighter.body.character.id==='nick-slayer')this.nick?.charge(c,fighter,p,{reducedMotion,reducedFlash});else this.charge?.draw(c,fighter,p,{reducedMotion,reducedFlash});
           const top=sy(fighter.hurtbox().top)-26,progress=1-attack.phaseRemaining/attack.move.phases.preparation;
           c.save();c.fillStyle='#151321';c.fillRect(x-35,top,70,19);c.fillStyle='#f8ca77';c.font='bold 10px monospace';c.textAlign='center';c.fillText('SPECIAL',x,top+11);c.fillRect(x-33,top+14,66*progress,3);c.restore();
         }
@@ -80,7 +80,7 @@
           c.save();c.globalAlpha=.64;c.fillStyle='#ffe0a2';for(let i=0;i<6;i++){const len=16+i*7,xx=px-attack.facing*(12+i*13);c.fillRect(Math.round(xx-(attack.facing===1?len:0)),py-15+i*6,len,2);}c.restore();
         }
       }
-      this.nick?.projectiles(c,arena,p,{reducedMotion,reducedFlash});
+      this.nick?.projectiles(c,arena,p,{reducedMotion,reducedFlash});this.mitsos?.projectiles(c,arena,p,{reducedMotion,reducedFlash});
     }
     overlay({reducedMotion=false,reducedFlash=false,cinematic=true}={}){
       const c=this.ctx,w=this.width,h=this.height;
@@ -92,7 +92,7 @@
       const announcements=this.announcements;
       for(const [i,a] of announcements.entries()){
         const center=announcements.length>1?w*(a.player===0?.26:.74):w/2,y=161;
-        const color=a.effect?.startsWith('monster')?'#8cffb0':a.effect==='elastic'||a.effect==='steam'?'#ffd3a0':'#b0e8ff',size=announcements.length>1?18:a.slot==='ultimate'?24:21;
+        const color=a.effect==='rage'||a.effect==='wrench'?'#ff8b67':a.effect?.startsWith('monster')?'#8cffb0':a.effect==='elastic'||a.effect==='steam'?'#ffd3a0':'#b0e8ff',size=announcements.length>1?18:a.slot==='ultimate'?24:21;
         c.save();c.globalAlpha=reducedMotion?1:Math.min(1,(a.life-a.age)*4);c.textAlign='center';c.font='bold '+size+'px system-ui, sans-serif';
         const text=a.name,maxWidth=announcements.length>1?w*.47:w*.8,measured=Math.min(c.measureText(text).width,maxWidth),boxWidth=measured+24;
         c.fillStyle='#101522e8';c.fillRect(Math.round(center-boxWidth/2),y-23,Math.round(boxWidth),33);c.fillStyle=color;c.fillRect(Math.round(center-boxWidth/2),y+9,boxWidth,2);

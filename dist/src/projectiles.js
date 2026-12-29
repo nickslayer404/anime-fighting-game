@@ -12,7 +12,7 @@
         if(!cfg||attack?.key!=='special'||attack.phase!=='active'||attack.released||attack.clock.index!==cfg.spawnFrame)continue;
         attack.released=true;
         const direction=attack.facing,x=fighter.body.x+direction*cfg.offsetX,y=fighter.body.y+cfg.offsetY;
-        const projectile={owner:fighter.index,attack,direction,x,y,width:cfg.width,height:cfg.height,speed:cfg.speed,range:cfg.range,distance:0,age:0,
+        const projectile={owner:fighter.index,attack,effect:attack.ability.effect,direction,x,y,width:cfg.width,height:cfg.height,speed:cfg.speed,range:cfg.range,distance:0,age:0,
           damageMultiplier:fighter.ability.modifiers.damage,gaugeEligible:!fighter.ability.transform};
         this.items.push(projectile);
         arena.events.push({kind:'projectileRelease',player:fighter.index,x,y,direction,effect:attack.ability.effect});

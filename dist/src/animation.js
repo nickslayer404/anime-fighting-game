@@ -66,7 +66,9 @@
       if(!this.frame)return;
       const {bitmap,pivot}=this.frame,normalized=scale*this.scaleMultiplier;
       ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale((facing<0?-1:1)*normalized,normalized);
-      ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,-pivot[0],-pivot[1]);ctx.restore();
+      ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,-pivot[0],-pivot[1]);
+      if(this.form&&this.animation.eyeOverlay&&this.frame.rageEyes){ctx.fillStyle="#ee2835";for(const [ex,ey] of this.frame.rageEyes)ctx.fillRect(ex-pivot[0],ey-pivot[1],1,1);}
+      ctx.restore();
     }
   }
   global.Animator=Animator;

@@ -364,7 +364,7 @@
   }
   function updateReference(){
     const form=labForm&&mode==='testing'?character.forms[labForm]:null;
-    const source=form?(animator.animation?.cinematic?form.cinematicSource:animator.animation?.combat?form.combatSource:form.source):character.referencePerAnimation?animator.frame?.src||character.source:character.source;
+    const source=form?.referencePerAnimation?animator.frame?.src||form.source:form?(animator.animation?.cinematic?form.cinematicSource:animator.animation?.combat?form.combatSource:form.source):character.referencePerAnimation?animator.frame?.src||character.source:character.source;
     $('reference-title').textContent=character.name+(form?' · '+form.name:'')+' — Sprite sheet';
     $('reference-image').src=character.assetRoot+source;
     $('reference-image').alt='Το εγκεκριμένο sprite sheet του '+character.name;
@@ -514,6 +514,7 @@
       // A broken optional VFX asset must not prevent a match from starting.
       if(window.HeavyChargeView)await window.HeavyChargeView.load(loader).catch(error=>console.warn(error));
       if(window.NickVFX)await window.NickVFX.load(loader).catch(error=>console.warn(error));
+      if(window.MitsosVFX)await window.MitsosVFX.load(loader);
       const assets=registry.loaded;
       for(const entry of assets)loaded.set(entry.id,entry);
       buildRoster();const first=assets[0];if(!first)throw new Error('Δεν υπάρχει έγκυρο Idle.');

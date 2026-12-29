@@ -41,6 +41,7 @@
     }
     projectiles(ctx,arena,p,{reducedMotion=false,reducedFlash=false}={}){
       for(const item of arena.projectiles?.items||[]){
+        if(item.effect&&item.effect!=='monster')continue;
         const frame=reducedMotion?0:Math.floor(item.age*14)%4,scale=.99,a=NickVFX.assets?.get('MonsterProjectile'),f=a?.frames[frame];
         this.paint(ctx,'MonsterTrail',frame,item.x-item.direction*(f?.pivot[0]??12)*scale,item.y,item.direction,scale,reducedFlash?.35:.85,p);
         this.paint(ctx,'MonsterProjectile',frame,item.x,item.y,item.direction,scale,reducedFlash?.75:1,p);
