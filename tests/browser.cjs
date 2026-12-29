@@ -254,6 +254,7 @@ const {chromium}=require('playwright');
     assert(held.length&&held.every(c=>[2,3].includes(c.players[player].frame)&&(c.x-c.players[player].x)*dir<0),'sparks not on rear held wrench');
     assert(calls.some(c=>c.name==='wrench-impact'),'missing impact effect');
     console.log('PASS browser Wrench Visual V1 P'+(player+1)+' held anchor, 4x render scale (=2x previous), flight attachment and impact');
+    await page.locator('#reset').click();await ready(); // same spawn points and no residual hitstun for each facing
   }
 
   if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-normal.png')});
