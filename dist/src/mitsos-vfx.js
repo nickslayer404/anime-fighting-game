@@ -1,6 +1,10 @@
 (function(g){
   "use strict";
   const root='assets/vfx/mitsos/',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  // Local pixel coordinates of the visible metal wrench head in authored
+  // Special frames. The other preparation poses contain no visible wrench.
+  const wrenchAnchor={2:[28,58],3:[26,54]};
+  const projectileVisualScale=4; // Previous renderer was 2; twice both axes, never the collision box.
   class MitsosVFX{
     static async load(loader){
       const loaded=new Map();
@@ -23,8 +27,14 @@
     }
     charge(ctx,f,p,{reducedMotion=false,reducedFlash=false}={}){
       if(f.body.character.id!=='mitsos'||f.attack?.phase!=='preparation')return false;
-      const q=clamp(1-f.attack.phaseRemaining/1.5,0,.999),frame=reducedMotion?0:Math.floor(q*8);
-      return this.paint(ctx,'mechanic-sparks',frame,f.body.x+f.attack.facing*54,f.body.y-137,f.attack.facing,1.15,(reducedFlash?.30:.85)*(.4+q*.6),p);
+      const a=f.animator,point=wrenchAnchor[a.index];
+      if(!point||!a.frame)return false;
+      const q=clamp(1-f.attack.phaseRemaining/f.attack.move.phases.preparation,0,.999);
+      // Same sprite-local pivot, scale and facing as Animator.draw, also in Rage Mode.
+      const k=f.body.character.scale*a.scaleMultiplier,side=f.body.facing;
+      const x=f.body.x+side*(point[0]-a.frame.pivot[0])*k,y=f.body.y+(point[1]-a.frame.pivot[1])*k;
+      const frame=reducedMotion?0:Math.floor(clamp((q-.4)/.4,0,.999)*8);
+      return this.paint(ctx,'mechanic-sparks',frame,x,y,side,1.15,(reducedFlash?.30:.85)*(.4+q*.6),p);
     }
     aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0}={}){
       if(f.body.character.id!=='mitsos')return false;
@@ -41,7 +51,10 @@
       for(const item of arena.projectiles?.items||[]){
         if(item.effect!=='wrench')continue;
         const frame=reducedMotion?0:Math.floor(item.age*16)%8;
-        this.paint(ctx,'wrench-projectile',frame,item.x,item.y,item.direction,2,1,p);
+        // Draw the charge ring behind the rotating projectile; both share its
+        // live center and disappear together on impact, range expiry or reset.
+        this.paint(ctx,'mechanic-sparks',frame,item.x,item.y,item.direction,1.8,reducedFlash?.30:.85,p);
+        this.paint(ctx,'wrench-projectile',frame,item.x,item.y,item.direction,projectileVisualScale,1,p);
       }
       for(const i of this.impacts){const q=clamp(i.age/.32,0,.9999);this.paint(ctx,'wrench-impact',reducedMotion?1:Math.floor(q*4),i.x,i.y,i.direction,1.7,(reducedFlash?.30:.9)*(1-q*.5),p);}
     }

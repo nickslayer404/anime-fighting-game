@@ -60,6 +60,33 @@ async function checkSprites(){
   assert.equal(release,1);assert.equal(impact,1);assert.equal(5000-q.hp,transformed?276:230);assert.equal(f.ability.energy,transformed?0:10);assert(Math.abs(elapsedMax-2.25)<.01);
  }
  console.log('PASS 16 Wrench Toss match/form/direction cases; exact 2.25s phase, frame-6 release, hit and gauge');
+ // Visual-only renderer: verify every preparation pose, mirrored anchors, exact 2x
+ // relative sprite size, shared flight center, reduced flash and impact/reset lifecycle.
+ for(const reverse of [false,true])for(const transformed of [false,true]){
+  const a=arena(id,reverse),[f]=a.fighters,view=new MitsosVFX(),calls=[],seen=new Set(),projection={scale:.77,offsetX:23,offsetY:44};
+  if(transformed){f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);}
+  view.paint=(ctx,name,frame,x,y,direction,scale,opacity,p)=>{calls.push({name,frame,x,y,direction,scale,opacity,p});return true;};
+  tap(a,0,'heavy');let hit=false,flight=false;
+  for(let i=0;i<460;i++){
+   step(a);const events=a.drainEvents();for(const e of events){view.event(e);if(e.kind==='projectileImpact')hit=true;}
+   calls.length=0;view.charge(null,f,projection,{reducedFlash:true});
+   const pose=f.animator.index,side=reverse?-1:1,anchors={2:[28,58],3:[26,54]};
+   if(f.attack?.phase==='preparation'&&anchors[pose]){
+    seen.add(pose);assert.equal(calls.length,1);const c=calls[0],k=N.scale*f.animator.scaleMultiplier,[x,y]=anchors[pose];
+    assert.equal(c.name,'mechanic-sparks');assert.equal(c.direction,side);assert.equal(c.x,f.body.x+side*(x-f.animator.frame.pivot[0])*k);assert.equal(c.y,f.body.y+(y-f.animator.frame.pivot[1])*k);assert(c.opacity<=.30);
+   }else assert.equal(calls.length,0,'ghost sparks with no visible held wrench');
+   view.projectiles(null,a,projection,{reducedFlash:true});
+   for(const item of a.projectiles.items){
+    flight=true;const c=calls.find(x=>x.name==='wrench-projectile');const spark=calls.find(x=>x.name==='mechanic-sparks'&&x.x===item.x&&x.y===item.y);
+    assert(c&&spark);assert.equal(c.scale,4);assert.equal(c.x,item.x);assert.equal(c.y,item.y);assert.equal(c.direction,side);assert.equal(spark.direction,side);assert.equal(spark.frame,c.frame);assert.equal(spark.opacity,.30);
+    assert.equal(item.width,34);assert.equal(item.height,34);assert.equal(item.speed,500);assert.equal(item.range,600);
+   }
+   if(hit){assert(!calls.some(x=>x.name==='wrench-projectile'||x.name==='mechanic-sparks'));assert(calls.some(x=>x.name==='wrench-impact'));break;}
+  }
+  assert.equal(seen.size,2);assert(flight&&hit);view.reset();calls.length=0;view.projectiles(null,a,projection);assert.equal(calls.length,0);
+ }
+ console.log('PASS visual V1 exact 2x wrench dimensions, frame-local sparks both facings/base/Rage, projectile center, reduced flash, impact and reset');
+
  {const a=arena(id),[f,q]=a.fighters;a.input(1,'block',true);tap(a,0,'heavy');steps(a,360);assert.equal(q.hp,5000-Math.round(230*q.config.blockFactor));assert.equal(f.ability.energy,0);}
  {const a=arena(),[f,q]=a.fighters;place(a,120,1050);tap(a,0,'heavy');steps(a,420);assert.equal(q.hp,5000);assert.equal(f.ability.energy,0);}
  {const a=arena(id),[f,q]=a.fighters;place(a,500,595);tap(a,0,'heavy');steps(a,20);tap(a,1,'punch');until(a,()=>f.reaction);assert(!f.attack);steps(a,260);assert(!a.drainEvents().some(e=>e.kind==='projectileRelease'));}

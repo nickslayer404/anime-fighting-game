@@ -225,6 +225,38 @@ const {chromium}=require('playwright');
   await page.locator('#return-selection').click();await match('mitsos','mitsos',true,'dressrosa');
   await page.locator('#training-dummy').selectOption('manual');
   assert.equal(await page.locator('#special-name-1').textContent(),'Wrench Toss');
+  // Record actual render calls from the running game, not a synthetic scene.
+  await page.evaluate(()=>{
+    window.wrenchVisualAudit=[];const paint=MitsosVFX.prototype.paint;
+    MitsosVFX.prototype.paint=function(ctx,name,frame,x,y,direction,scale,opacity,p){
+      if(['mechanic-sparks','wrench-projectile','wrench-impact'].includes(name)){
+        const d=window.previewDiagnostics().combat;
+        window.wrenchVisualAudit.push({name,frame,x,y,direction,scale,opacity,players:d.players.map(f=>({x:f.x,y:f.y,frame:f.frame,facing:f.facing,heavyPhase:f.heavyPhase})),projectiles:d.projectiles});
+      }
+      return paint.apply(this,arguments);
+    };
+  });
+  for(const player of [0,1]){
+    await page.evaluate(()=>window.wrenchVisualAudit=[]);
+    await page.locator('#canvas').focus();await page.keyboard.press(player?'u':'r');
+    await page.waitForFunction(i=>window.previewDiagnostics().combat.players[i].logicFrame===2,player);
+    if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-v1-preparation-p'+(player+1)+'.png')});
+    await page.waitForFunction(i=>window.previewDiagnostics().combat.projectiles.some(p=>p.owner===i&&p.age>.10),player);
+    if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-v1-flight-p'+(player+1)+'.png')});
+    await page.waitForFunction(i=>!window.previewDiagnostics().combat.players[i].attack&&window.previewDiagnostics().combat.projectiles.length===0,player);
+    await page.waitForTimeout(100);
+    const calls=await page.evaluate(()=>window.wrenchVisualAudit),dir=player?-1:1;
+    const projectiles=calls.filter(c=>c.name==='wrench-projectile'),sparks=calls.filter(c=>c.name==='mechanic-sparks');
+    assert(projectiles.length&&sparks.length);
+    assert(projectiles.every(c=>c.scale===4&&c.direction===dir));
+    for(const c of projectiles){assert(sparks.some(s=>s.x===c.x&&s.y===c.y&&s.direction===dir&&s.frame===c.frame),'flight sparks not on projectile');}
+    const held=sparks.filter(c=>c.players[player].heavyPhase==='preparation');
+    assert(held.length&&held.every(c=>[2,3].includes(c.players[player].frame)&&(c.x-c.players[player].x)*dir<0),'sparks not on rear held wrench');
+    assert(calls.some(c=>c.name==='wrench-impact'),'missing impact effect');
+    console.log('PASS browser Wrench Visual V1 P'+(player+1)+' held anchor, 4x render scale (=2x previous), flight attachment and impact');
+    await page.locator('#reset').click();await ready(); // same spawn points and no residual hitstun for each facing
+  }
+
   if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-normal.png')});
   await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();
   await page.keyboard.press('t');await page.keyboard.press('i');
