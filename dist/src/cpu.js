@@ -60,9 +60,10 @@
       const d=this.tuning,p=this.profile;
       if(!other){this.hold([]);return;}
       const side=other.x>=self.x?1:-1,gap=Math.abs(other.x-self.x),vertical=Math.abs(other.y-self.y),threat=['light','heavy','airLight','airHeavy','special'].includes(other.state);
-      if(self.stunned||self.cast){if(this.guardUntil>0)this.guardAgain=t+.38;this.hold([]);this.dash=null;this.guardUntil=0;this.action=self.cast?'cast':'recover';return;}
+      if(self.stunned){if(this.guardUntil>0)this.guardAgain=t+.38;this.hold([]);this.dash=null;this.guardUntil=0;this.action=self.cast?'cast':'recover';return;}
+      if(self.cast){this.hold(gap>p.preferred?[direction(side)]:[]);this.dash=null;this.guardUntil=0;this.action='cast';return;}
       if(self.attack){
-        this.hold([]);this.dash=null;this.guardUntil=0;this.action='attacking';
+        this.hold(gap>p.preferred?[direction(side)]:[]);this.dash=null;this.guardUntil=0;this.action='attacking';
         const a=self.attack,token=a.key+':'+a.chain;
         if(token!==this.comboToken){this.comboToken=token;this.comboAttempted=false;}
         if(t+1e-8>=this.next&&a.confirmed&&!this.comboAttempted&&a.chain<Math.min(d.chain,self.maxChain)&&a.chains.length&&a.frame>=Math.max(0,a.window[0]-1)&&a.frame<=a.window[1]){
@@ -75,7 +76,7 @@
       this.comboToken=null;this.comboAttempted=false;
       if(this.dash){if(t>=this.dash.at){this.hold([this.dash.key]);this.dash=null;}return;}
       if(this.guardUntil>0){
-        if(t<this.guardUntil&&self.grounded){this.hold(['block']);return;}
+        if(t<this.guardUntil&&self.grounded){this.hold(['block',direction(-side)]);return;}
         this.hold([]);this.guardUntil=0;this.guardAgain=t+.38;this.next=Math.min(this.next,t);
       }
       if(t+1e-8<this.next)return;
@@ -85,10 +86,11 @@
       // opponent poses, never a future path, unprocessed input or live enemy state.
       const incoming=other.projectiles?.find(q=>q.direction*(self.x-q.x)>0&&Math.abs(self.x-q.x)<250&&Math.abs(self.y-q.y)<215);
       if(incoming&&self.grounded&&t>=this.guardAgain){
-        if(chance(this.rng,d.block)){this.guardUntil=t+Math.min(.62,.22+Math.abs(self.x-incoming.x)/550);this.hold(['block']);this.action='guard projectile';return;}
+        if(chance(this.rng,d.block)){this.guardUntil=t+Math.min(.62,.22+Math.abs(self.x-incoming.x)/550);this.hold(['block',direction(-side)]);this.action='guard projectile';return;}
         if(chance(this.rng,d.jump)){this.hold([]);this.pulse('jump');this.action='evade projectile';return;}
       }
       if(!self.grounded){
+        if(ready&&self.ability?.ultimate.ready&&chance(this.rng,d.ultimate)){this.hold([direction(side)]);this.pulse('ultimate');this.action='air ultimate';return;}
         this.hold(gap>p.punchRange*.68?[direction(side)]:[]);
         if(ready&&gap<p.kickRange&&vertical<135&&!other.invulnerable&&chance(this.rng,.78-d.mistake))this.pulse(chance(this.rng,.35)?'kick':'punch');
         this.action='air';return;
@@ -101,7 +103,7 @@
         this.hold([direction(-side)]);this.action='evade special';return;
       }
       if(threat&&other.heavyPhase!=='recovery'&&gap<(other.state==='special'?440:205)&&vertical<170&&t>=this.guardAgain&&chance(this.rng,d.block)){
-        this.guardUntil=t+(other.heavyPhase==='preparation'?other.heavyRemaining+.25:.15+this.rng()*.28);this.hold(['block']);this.action='guard';return;
+        this.guardUntil=t+(other.heavyPhase==='preparation'?other.heavyRemaining+.25:.15+this.rng()*.28);this.hold(['block',direction(-side)]);this.action='guard';return;
       }
       if(chance(this.rng,d.mistake)){this.dash=null;this.hold(chance(this.rng,.45)?['crouch']:[]);this.action='hesitate';return;}
       const ability=self.ability;

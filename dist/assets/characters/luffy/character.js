@@ -4,15 +4,18 @@ window.CHARACTERS.luffy = {
   "id": "luffy",
   "name": "Monkey D. Luffy",
   "role": "Straw Hat Pirate · Captain",
-  "selection": {"shortName": "Luffy", "fightingStyle": "Rubber brawler · Close-range combos"},
+  "selection": {
+    "shortName": "Luffy",
+    "fightingStyle": "Rubber brawler · Close-range combos"
+  },
   "assetRoot": "assets/characters/luffy/",
   "source": "sprites.webp",
   "sourceDimensions": [
     1536,
     1024
   ],
-  "scale": 2.3,
-  "shadowScale": 1.15,
+  "scale": 2.6579822616407984,
+  "shadowScale": 1.3289911308203992,
   "animations": {
     "idle": {
       "label": "Idle",
@@ -942,6 +945,7 @@ window.CHARACTERS.luffy = {
     }
   },
   "movement": {
+    "combatSpeed": {"light":0.9,"heavy":0.8,"airLight":0.9,"airHeavy":0.8,"special":0.5,"block":0.4,"ultimate":0.7},
     "walkSpeed": 250,
     "runSpeed": 490,
     "dashSpeed": 730,
@@ -956,9 +960,9 @@ window.CHARACTERS.luffy = {
     "gravity": 1700,
     "jumpBuffer": 0.11,
     "landingDuration": 0.055,
-    "pushWidth": 86,
-    "standingHeight": 162,
-    "crouchHeight": 104,
+    "pushWidth": 99.385,
+    "standingHeight": 187.214,
+    "crouchHeight": 120.187,
     "crouchPose": {
       "animation": "jump",
       "frame": 0
@@ -982,22 +986,22 @@ window.CHARACTERS.luffy = {
     "knockbackFriction": 1450,
     "hurtboxes": {
       "standing": {
-        "x": -37,
-        "y": -154,
-        "w": 74,
-        "h": 150
+        "x": -42.759,
+        "y": -177.969,
+        "w": 85.518,
+        "h": 173.347
       },
       "crouch": {
-        "x": -37,
-        "y": -100,
-        "w": 74,
-        "h": 96
+        "x": -42.759,
+        "y": -115.564,
+        "w": 85.518,
+        "h": 110.942
       },
       "air": {
-        "x": -35,
-        "y": -146,
-        "w": 70,
-        "h": 142
+        "x": -40.448,
+        "y": -168.724,
+        "w": 80.895,
+        "h": 164.102
       }
     },
     "reactionFrames": {
@@ -1025,10 +1029,10 @@ window.CHARACTERS.luffy = {
             "frame": 2,
             "boxes": [
               {
-                "x": 25,
-                "y": -136,
-                "w": 105,
-                "h": 56
+                "x": 28.891,
+                "y": -157.168,
+                "w": 121.343,
+                "h": 64.716
               }
             ]
           }
@@ -1059,10 +1063,10 @@ window.CHARACTERS.luffy = {
             "frame": 2,
             "boxes": [
               {
-                "x": 29,
-                "y": -143,
-                "w": 75,
-                "h": 65
+                "x": 33.514,
+                "y": -165.257,
+                "w": 86.673,
+                "h": 75.117
               }
             ]
           },
@@ -1070,10 +1074,10 @@ window.CHARACTERS.luffy = {
             "frame": 3,
             "boxes": [
               {
-                "x": 30,
-                "y": -158,
-                "w": 76,
-                "h": 80
+                "x": 34.669,
+                "y": -182.592,
+                "w": 87.829,
+                "h": 92.452
               }
             ]
           }
@@ -1101,10 +1105,10 @@ window.CHARACTERS.luffy = {
             "frame": 2,
             "boxes": [
               {
-                "x": 25,
-                "y": -136,
-                "w": 105,
-                "h": 56
+                "x": 28.891,
+                "y": -157.168,
+                "w": 121.343,
+                "h": 64.716
               }
             ]
           }
@@ -1135,10 +1139,10 @@ window.CHARACTERS.luffy = {
             "frame": 2,
             "boxes": [
               {
-                "x": 29,
-                "y": -143,
-                "w": 75,
-                "h": 65
+                "x": 33.514,
+                "y": -165.257,
+                "w": 86.673,
+                "h": 75.117
               }
             ]
           },
@@ -1146,10 +1150,10 @@ window.CHARACTERS.luffy = {
             "frame": 3,
             "boxes": [
               {
-                "x": 30,
-                "y": -158,
-                "w": 76,
-                "h": 80
+                "x": 34.669,
+                "y": -182.592,
+                "w": 87.829,
+                "h": 92.452
               }
             ]
           }
@@ -1168,5 +1172,6 @@ window.CHARACTERS.luffy = {
         "air": true
       }
     }
-  }
+  },
+  "visualScaleAdjustment": 1.155644461582956
 };

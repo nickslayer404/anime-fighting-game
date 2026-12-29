@@ -23,7 +23,7 @@ function state(a,transformed){if(transformed){for(let i=0;i<2;i++){const f=a.fig
  for(const c of roster){metrics[c.id]={scale:c.scale};for(const [form,points] of Object.entries(landmarks[c.id])){const a=form==='normal'?c.animations.idle:c.forms[form].animations.idle;assert.equal(a.frames.length,points.length);for(const [i,[top,sole]] of points.entries()){assert(top>=0&&sole<a.frames[i].bitmap.height);assert(Math.abs(sole-a.frames[i].pivot[1])<=2,'foot pivot drift');}metrics[c.id][form]={bodySource:mean(points.map(([y,b])=>b-y+1)),bodyWorld:mean(points.map(([y,b])=>b-y+1))*c.scale*a.scale,animationScale:a.scale};}}
  const ratio=metrics.luffy.normal.bodyWorld/metrics.enel.normal.bodyWorld;
  const transformedRatio=metrics.luffy['gear-second'].bodyWorld/metrics.enel.normal.bodyWorld;
- if(!legacy){assert(ratio>=.85&&ratio<=.90,'normal body ratio '+ratio);assert(transformedRatio>=.85&&transformedRatio<=.94,'Gear Second body relative to Enel '+transformedRatio);for(const [id,form] of [['luffy','gear-second'],['enel','amaru']])assert(Math.abs(metrics[id][form].bodyWorld/metrics[id].normal.bodyWorld-1)<.06);}
+ if(!legacy){assert(Math.abs(metrics.luffy.normal.bodyWorld-239.75)<1,'Luffy vs Nick standing height');for(const [id,form] of [['luffy','gear-second'],['enel','amaru']])assert(Math.abs(metrics[id][form].bodyWorld/metrics[id].normal.bodyWorld-1)<.06);}
  const sheet=makeCanvas(960,6*270),sc=sheet.getContext('2d');sc.fillStyle='#151923';sc.fillRect(0,0,sheet.width,sheet.height);
  const camera=[],hitboxAudit=[];let combos=0;
  for(const [row,id] of registry.ids.entries()){

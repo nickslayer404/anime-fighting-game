@@ -15,7 +15,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
 (async()=>{
  const loader=new window.CharacterAssets();const roster=await Promise.all(Object.values(window.CHARACTERS).map(c=>loader.load(c)));
  const registry=new window.ArenaRegistry(window.ARENAS,()=>new LocalImage());
- assert.equal(registry.ids.length,6);assert.equal(registry.random(()=>0),'skypiea');assert.equal(registry.random(()=>.999),'enies-lobby');
+ assert.equal(registry.ids.length,6);assert.equal(registry.random(()=>0),'skypiea');assert.equal(registry.random(()=>.999),'dressrosa');
  const ids=registry.ids,report=[],outdir=process.env.FRAME_CHECK_DIR;
  const composite=createCanvas(960,3*270),cc=composite.getContext('2d');cc.fillStyle='#141820';cc.fillRect(0,0,960,810);
  const close=a=>{const [p,q]=a.physics.players;p.x=600-(p.halfWidth+q.halfWidth)/2;q.x=600+(p.halfWidth+q.halfWidth)/2;a.physics.face();};

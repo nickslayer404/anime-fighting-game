@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true});
  try {
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
-  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(process.env.GAME_URL||pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
   await page.waitForFunction(()=>window.previewDiagnostics);
   const state=()=>page.evaluate(()=>window.previewDiagnostics());
@@ -42,10 +42,10 @@ const {chromium}=require('playwright');
   await page.keyboard.press('w');assert.equal((await state()).selection.players[0].form,null);assert.equal(await page.locator('#select-form-1').count(),0);
   await page.keyboard.press('f');await page.keyboard.press('g');assert(!(await state()).selection.players[0].confirmed);
   const pick=async (i,id)=>page.locator('#select-roster-'+i+' [data-pick="'+id+'"]').click();
-  async function match(a,b,training=false){
+  async function match(a,b,training=false,stage='wano'){
     await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
     await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena=wano]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
+    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
     await page.locator('#vs-skip').click();assert.equal((await state()).mode,'combat');assert.deepEqual((await state()).match,[a,b]);assert.equal((await state()).combat.matchState,'INTRO');await ready();
   }
   await match('luffy','luffy',true);
@@ -156,13 +156,60 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>window.previewDiagnostics().combat.projectiles.length>0);
   await page.locator('#reset').click();assert.equal((await state()).combat.projectiles.length,0);
   await page.locator('#mode-testing').click();await page.locator('[data-character="nick-slayer"]').click();
-  assert.equal(Object.values((await state()).counts).reduce((a,b)=>a+b),120);
+  assert.equal(Object.values((await state()).counts).reduce((a,b)=>a+b),124);
   for(const [id,n] of Object.entries((await state()).counts)){
     await page.locator('[data-animation="'+id+'"]').click();
     await page.locator('#frame-slider').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},n);
     assert.equal((await state()).frame,n-1);
   }
   console.log('PASS real browser Nick Slayer roster, activation, projectile and all animation timelines');
+  // V2 production validation: real keyboard input, live animation frames, camera and rAF.
+  for(const id of ['luffy','enel','nick-slayer']){
+    await page.locator('#return-selection').click();await match(id,id,true,'dressrosa');
+    assert.equal((await state()).stage,'dressrosa');
+    await page.locator('#training-dummy').selectOption('manual');
+    await page.locator('#unlimited-energy').check();
+    await page.locator('#canvas').focus();
+    for(const transformed of [false,true]){
+      if(transformed){
+        await page.keyboard.press('t');await page.keyboard.press('i');
+        await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));
+      }
+      for(const [key,attack] of [['f','light'],['g','heavy'],['r','special'],['h',null]]){
+        const before=(await state()).combat.players[0].x;
+        await page.keyboard.down('a');await page.keyboard.down(key);
+        await page.waitForFunction(({before,attack})=>{
+          const p=window.previewDiagnostics().combat.players[0];
+          return p.x<before-.1&&(attack?p.attack===attack:p.guarding);
+        },{before,attack},{timeout:5000});
+        await page.keyboard.up(key);await page.keyboard.up('a');
+        if(id==='nick-slayer'&&attack==='special'){
+          await page.waitForFunction(()=>{
+            const g=window.previewDiagnostics().combat,p=g.players[0];
+            return g.projectiles.some(x=>x.owner===0)&&p.logicFrame===8&&p.frame===8;
+          },null,{timeout:5000});
+        }
+        await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack,null,{timeout:5000});
+        // Return towards spawn so the next moving action cannot be pinned at a wall.
+        await page.keyboard.down('d');await page.waitForTimeout(140);await page.keyboard.up('d');
+      }
+    }
+    await page.keyboard.down('a');await page.keyboard.down('ArrowRight');await page.waitForTimeout(1450);
+    await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
+    const d=await state(),p=d.camera;assert(d.combat.players.every(f=>f.x*p.scale+p.offsetX>=-1&&f.x*p.scale+p.offsetX<=961));
+    const metrics=await page.evaluate(async()=>{
+      const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),samples=[];
+      let previous=performance.now();
+      await new Promise(resolve=>{function tick(now){samples.push(now-previous);previous=now;if(samples.length<90)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+      const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+      const opaque=rgba.every((x,i)=>i%4!==3||x===255);
+      samples.sort((a,b)=>a-b);return {medianMs:samples[45],p95Ms:samples[85],opaque};
+    });
+    assert(metrics.opaque,'blank/transparent stage pixels');assert(metrics.medianMs<100,'major browser frame slowdown');
+    console.log('PASS V2 browser',id,'normal/transformed moving attacks, block, ultimate and Dressrosa camera',JSON.stringify(metrics));
+    if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'v2-'+id+'-dressrosa.png')});
+  }
+
   assert.deepEqual(errors,[]);console.log('PASS real browser: energy, special/ultimate activation, accessibility preferences, UI, viewport, keyboard, timeline and state machine');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});

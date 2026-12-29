@@ -53,11 +53,11 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   const chooseArena=async(id='skypiea')=>{assert.equal(state().mode,'arena');$('arena-roster').children.find(e=>e.dataset.arena===id).emit('click');click('arena-confirm');await waitVS();};
   const match=async(a,b,training=false)=>{pick(1,a);pick(2,b);click(training?'select-training':'select-local');click('select-confirm-1');click('select-confirm-2');assert(state().selection.ready);click('select-start');await chooseArena();click('vs-skip');assert.equal(state().mode,'combat');assert(state().audio.active);assert.deepEqual(Array.from(state().match),[a,b]);};
   const savePreview=name=>{if(process.env.FRAME_CHECK_DIR){const composite=createCanvas(840,340),c=composite.getContext('2d');c.fillStyle='#191a27';c.fillRect(0,0,840,340);c.drawImage($('select-preview-1'),0,0);c.drawImage($('select-preview-2'),420,0);fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,name),composite.toBuffer('image/png'));}};
-  advance(160);assert(state().selectionPreviewFrames.some(n=>n>0));assert(Math.abs(state().selectionPreviewScales[0]/state().selectionPreviewScales[1]-1.15)<1e-8);savePreview('v08-normal-selection-canvases.png');
+  advance(160);assert(state().selectionPreviewFrames.some(n=>n>0));assert(Math.abs(state().selectionPreviewScales[0]/state().selectionPreviewScales[1]-1.15*1.155644461582956)<1e-8);savePreview('v08-normal-selection-canvases.png');
   press('w');press('ArrowUp');assert(state().selection.players.every(p=>p.form===null));
   press('f');press('d');assert.equal(state().selection.players[0].choice,'luffy');press('g');assert(!state().selection.players[0].confirmed);
   cue('navigation',()=>pick(1,'@random'));const samePick=request('navigation');pick(1,'@random');assert.equal(request('navigation'),samePick);cue('confirm',()=>press('f'));assert(['luffy','enel','nick-slayer'].includes(state().selection.players[0].resolved));press('j');assert(state().selection.ready);
-  cue('confirm',()=>press('Enter'));assert.equal(state().mode,'arena');cue('navigation',()=>press('ArrowRight'));assert.equal(state().arenaSelection.choice,'wano');await chooseArena('@random');assert(['skypiea','wano','thousand-sunny','marineford','alabasta','enies-lobby'].includes(state().selection.result.arena));cue('back',()=>press('Escape'));assert.equal(state().mode,'arena');cue('back',()=>press('Escape'));assert.equal(state().mode,'selection');cue('back',()=>press('g'));cue('back',()=>press('k'));assert(state().selection.players.every(p=>!p.confirmed));
+  cue('confirm',()=>press('Enter'));assert.equal(state().mode,'arena');cue('navigation',()=>press('ArrowRight'));assert.equal(state().arenaSelection.choice,'wano');await chooseArena('@random');assert(['skypiea','wano','thousand-sunny','marineford','alabasta','dressrosa'].includes(state().selection.result.arena));cue('back',()=>press('Escape'));assert.equal(state().mode,'arena');cue('back',()=>press('Escape'));assert.equal(state().mode,'selection');cue('back',()=>press('g'));cue('back',()=>press('k'));assert(state().selection.players.every(p=>!p.confirmed));
   $('select-reduced-motion').checked=true;$('select-reduced-motion').emit('change');$('select-reduced-flash').checked=true;$('select-reduced-flash').emit('change');
   const frozen=Array.from(state().selectionPreviewFrames);advance(240);assert.deepEqual(Array.from(state().selectionPreviewFrames),frozen);
   await match('luffy','luffy',true);
@@ -210,7 +210,7 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   click('pause');const pausedTime=state().combat.time;advance(240);assert.equal(state().combat.time,pausedTime);click('pause');
   click('change-arena');await chooseArena('alabasta');click('vs-skip');assert.equal(state().matchDifficulty,'hard');assert.equal(state().matchMode,'cpu');
   click('reset');assert.equal(state().controllers.difficulty,'hard');
-  await launch('spectate','expert','enies-lobby');assert.deepEqual(Array.from(state().controllers.types),['cpu','cpu']);advance(1600);assert(state().controllers.players.every(p=>Object.keys(p.stats).length));
+  await launch('spectate','expert','dressrosa');assert.deepEqual(Array.from(state().controllers.types),['cpu','cpu']);advance(1600);assert(state().controllers.players.every(p=>Object.keys(p.stats).length));
   if(process.env.FRAME_CHECK_DIR)fs.writeFileSync(path.join(process.env.FRAME_CHECK_DIR,'cpu-vs-cpu.png'),canvas.toBuffer('image/png'));
   await launch('training','normal','thousand-sunny','jump');assert(state().combat.training);assert.deepEqual(Array.from(state().controllers.types),['human','jump']);advance(200);assert(!state().combat.players[1].grounded);
   $('training-dummy').value='block';$('training-dummy').emit('change');advance(1300);assert(state().combat.players[1].guarding);
@@ -219,7 +219,7 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   $('unlimited-energy').checked=true;$('unlimited-energy').emit('change');assert(state().combat.unlimitedEnergy);
   click('mode-testing');assert.equal(state().mode,'testing');click('mode-combat');assert.equal(state().matchMode,'training');assert.equal(state().trainingDummy,'manual');
   click('mode-testing');clickCharacter('nick-slayer');assert.equal(state().character,'nick-slayer');
-  assert.equal(Object.values(state().counts).reduce((a,b)=>a+b),120);
+  assert.equal(Object.values(state().counts).reduce((a,b)=>a+b),124);
   for(const [id,n] of Object.entries(state().counts)){clickAnimation(id);$('frame-slider').value=String(n);$('frame-slider').emit('input');assert.equal(state().frame,n-1);}
   click('mode-combat');click('return-selection');await match('nick-slayer','enel',true);ready();
   assert.equal($('special-name-1').textContent,'Monster Toss');assert.equal($('ultimate-name-1').textContent,'Monster Power');
@@ -251,7 +251,7 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
    click('reset');ready();
   }
   console.log('PASS Nick mirror UI: both keyboard control sets, movement, jump, crouch, Punch/Kick, block, Special, Ultimate and reduced flash');
-  console.log('PASS Nick Slayer UI: roster, all 120 authored frames, Monster Toss, Monster Power, reset');
+  console.log('PASS Nick Slayer UI: roster, all 124 authored frames, Monster Toss, Monster Power, reset');
   console.log('PASS CPU UI: Player vs CPU, CPU vs CPU, difficulty, ownership, pause, rematch, arena switching, dummy changes, unlimited energy and Animation Lab');
   console.log('PASS: 2P movement UI, independent keys, dash, jump+ crouch, physics debug, pause/reset, mode switch; real Canvas render, 3-character roster, 247 source frames, frame playback, movement, facing, jumping, all actions, pause/reset, reference switch; Animation Lab, speed, loop, seek/step, pause, mirror bounds and training mode.');
 })().catch(err=>{console.error(err);process.exit(1)});

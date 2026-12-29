@@ -83,6 +83,8 @@
         else if(type==='waves')for(let i=0;i<14;i++){const x=.01+mod(i*.083+t*.023,.24),y=.467+(i%5)*.016,q=.15+.11*Math.sin(t*1.5+i);dot(x,y,7+i%5,1,'#d7f6ff',q);}
         else if(type==='atmosphere')for(let i=0;i<14;i++){const x=mod(i*.319+t*.018,1),y=.46+mod(i*.13-t*.008,.25);dot(x,y,2,2,'#e2ecff',.22);}
         else if(type==='sand')for(let i=0;i<28;i++){const x=mod(i*.219+t*(.046+(i%4)*.008),1),y=.65+(i%9)*.018+Math.sin(t*.8+i)*.006;dot(x,y,2+i%4,1,'#ffe0a2',.35);}
+        else if(type==='crowd')for(let i=0;i<34;i++){const x=.04+mod(i*.173,.92),y=.32+Math.sin(x*Math.PI)*.08;dot(x,y,1,2,i%2?'#f1d0a6':'#b4d7e8',.18+.08*Math.sin(t*2+i));}
+        else if(type==='banners')for(const [x,y] of [[.113,.49],[.366,.51],[.42,.48],[.59,.48],[.646,.51],[.895,.49]]){dot(x-.003,y+.03,3,8,'#ffc177',.11+.045*Math.sin(t*1.6+x*20));}
         else if(type==='waterfall')for(let i=0;i<36;i++){const band=[.166,.513,.675,.866][i%4],x=band+(i%7)*.006,y=.45+mod(i*.081+t*.26,.17);dot(x,y,1,6+i%4,'#c7f7ff',.24);}
         else if(type==='mist')for(let i=0;i<12;i++){const x=mod(i*.117+t*.012,1),y=.607+Math.sin(t*.5+i)*.013;dot(x,y,10+i%6,4,'#e6f4ff',.13);}
       }

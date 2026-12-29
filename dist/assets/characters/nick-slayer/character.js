@@ -6,7 +6,7 @@
   const mean=(get)=>baseline.reduce((n,c)=>n+get(c),0)/baseline.length;
   const midpoint=(section,key)=>mean(c=>c[section][key]);
   const movement=Object.fromEntries(['dashDuration','doubleTapWindow','acceleration','deceleration','airAcceleration','airDeceleration','jumpHeight','gravity','jumpBuffer','landingDuration'].map(k=>[k,midpoint('movement',k)]));
-  Object.assign(movement,{walkSpeed:257,runSpeed:504,dashSpeed:740,airSpeed:365,pushWidth:91,standingHeight:208,crouchHeight:166,landingDuration:.22,crouchPose:{animation:'jump',frame:1},landingPose:{animation:'landing',frame:0},dashAnimation:'run',authoredAir:true});
+  Object.assign(movement,{combatSpeed:{light:.9,heavy:.8,airLight:.9,airHeavy:.8,special:.5,block:.4,ultimate:.7},walkSpeed:257,runSpeed:504,dashSpeed:740,airSpeed:365,pushWidth:91,standingHeight:208,crouchHeight:166,landingDuration:.22,crouchPose:{animation:'crouch',frame:3},authoredCrouch:true,landingPose:{animation:'landing',frame:0},dashAnimation:'run',authoredAir:true});
   const combat=Object.fromEntries(['blockFactor','blockStun','recoveryInvulnerability','inputBuffer','comboWindow','comboScaleStep','comboMinScale','knockbackFriction'].map(k=>[k,midpoint('combat',k)]));
   const A=g.NICK_SLAYER_ART;
   // Align contact windows to the visible extended fist/foot, not preparation.

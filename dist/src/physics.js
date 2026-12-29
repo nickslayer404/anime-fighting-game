@@ -61,6 +61,7 @@
     integrate(dt,intent,policy={}){
       // Optional external control policy. Movement mode supplies none.
       if(policy.lockInput){intent={horizontal:0,crouch:false,jump:false,dash:0};this.jumpRemaining=0;this.runDirection=0;this.dashRemaining=0;}
+      if(policy.horizontalOnly){intent={...intent,crouch:false,jump:false,dash:0};this.jumpRemaining=0;this.runDirection=0;this.dashRemaining=0;}
       const c=this.config,w=this.world,h=intent.horizontal,speed=policy.speedScale??1,accel=policy.accelerationScale??1;
       this.previousX=this.x;this.previousY=this.y;this.blocked=false;this.lastHorizontal=h;
       this.landingRemaining=Math.max(0,this.landingRemaining-dt);
@@ -140,6 +141,7 @@
           if(a.current!=='crouch'||a.form!==form||a.index===last||a.finished)a.play('crouch',{form,restart:true,loop:false});
           a.setRate(1);if(a.index<hold)a.update(dt*1000);if(a.index>hold)a.seek(hold);return;
         }
+        if(c.authoredCrouch&&a.has('crouch')){if(a.current!=='crouch'||a.form!==null)a.play('crouch',{restart:true,loop:false});a.setRate(1);a.update(dt*1000);return;}
         this.pose(c.crouchPose.animation,c.crouchPose.frame);return;
       }
       // Finish authored landing / crouch-release only while stationary. New
@@ -148,6 +150,7 @@
         if(a.current==='landing'){this.state='idle';a.setRate(1);a.update(dt*1000);return;}
         if(a.current==='crouch'){this.state='idle';const last=a.animation.frames.length-1;if(a.index<last)a.seek(last);a.setRate(1);a.update(dt*1000);return;}
       }
+      if(c.authoredCrouch&&a.current==='crouch'&&!this.lastHorizontal&&Math.abs(this.vx)<=8&&a.position>dt*1000){this.state='idle';a.seekTime(a.position-dt*1000);return;}
       let id='idle',rate=1;
       if(this.dashRemaining>EPS){this.state='dash';id=c.dashAnimation;rate=1.65;}
       else if(Math.abs(this.vx)>8||this.lastHorizontal){

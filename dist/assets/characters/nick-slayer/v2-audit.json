@@ -1,0 +1,72 @@
+{
+  "sourceFrames": 40,
+  "derivedTrailFrames": 4,
+  "sequences": [
+    {
+      "sequence": "fall",
+      "frames": 4,
+      "atlas": [
+        232,
+        123
+      ]
+    },
+    {
+      "sequence": "crouch",
+      "frames": 4,
+      "atlas": [
+        324,
+        126
+      ]
+    },
+    {
+      "sequence": "special",
+      "frames": 16,
+      "atlas": [
+        412,
+        508
+      ]
+    },
+    {
+      "sequence": "MonsterAura",
+      "frames": 8,
+      "atlas": [
+        300,
+        200
+      ]
+    },
+    {
+      "sequence": "MonsterProjectile",
+      "frames": 4,
+      "atlas": [
+        184,
+        49
+      ]
+    },
+    {
+      "sequence": "MonsterTrail",
+      "frames": 4,
+      "atlas": [
+        108,
+        20
+      ]
+    },
+    {
+      "sequence": "MonsterImpact",
+      "frames": 4,
+      "atlas": [
+        256,
+        60
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "vfx/toxic_flame_aura.png": "cb5e76d5a4c9cb77c1b86a99abd6f866a505b3200d9a3c586cef07f194b2e6c0",
+    "character/fighter_fall.png": "4673c8f179b27041e8ab3976c73376d9c889820f829f140a9504dfe101cd194d",
+    "character/classic_crouch.png": "ade2150d9e974be736504e6d5d4ec8b7e8ce0672a7b3e856199bf3a34a0141f8",
+    "character/monster_toss_preparation.png": "be47a1acc27aa9ba19e32479a7668b80cf1d9c526c1d73f90a4bfe4de399d46c",
+    "character/monster_toss_release_recovery.png": "c32edb5ee4ddb55ad4aeba0b689e6cb201e44b59684a6dfe687a28ad471273d3",
+    "vfx/projectile_impact.png": "c74de0c866ef00d364c329baa9dee072ba78e21efd43512ebaa4afe08e07e953",
+    "reference/projectile_design.png": "a0febcf8c8d0bd5000e0ed9350a4182d484d20dc362c845b5312df2e0905cb52",
+    "reference/dynamic_throw_concept.png": "3037f8d5c0771349f3d78ab0376fe9c3fdb2685a33d9ab5b11ffe0faa9485ba9"
+  }
+}

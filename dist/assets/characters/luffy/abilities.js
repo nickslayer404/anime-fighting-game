@@ -20,4 +20,6 @@
       modifiers:{speed:1.25,acceleration:1.2,attackRate:1.22,damage:1.15,defense:.93}
     }
   };
+  const c=global.CHARACTERS.luffy,k=c.visualScaleAdjustment||1;
+  for(const entry of c.abilities.special.move.active)for(const b of entry.boxes)for(const key of ['x','y','w','h'])b[key]=Math.round(b[key]*k*1000)/1000;
 })(window);

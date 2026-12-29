@@ -954,6 +954,7 @@ window.CHARACTERS.enel = {
     }
   },
   "movement": {
+    "combatSpeed": {"light":0.9,"heavy":0.8,"airLight":0.9,"airHeavy":0.8,"special":0.5,"block":0.4,"ultimate":0.7},
     "walkSpeed": 240,
     "runSpeed": 470,
     "dashSpeed": 680,

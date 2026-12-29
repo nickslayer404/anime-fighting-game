@@ -13,6 +13,6 @@
     make('thousand-sunny','Thousand Sunny','Στο ξύλινο κατάστρωμα, με τον ωκεανό στον ορίζοντα.',746,['waves']),
     make('marineford','Marineford','Η μεγάλη πέτρινη πλατεία μπροστά στο φρούριο.',790,['clouds','atmosphere']),
     make('alabasta','Alabasta','Μια ηλιόλουστη αυλή με θέα το παλάτι της ερήμου.',744,['sand']),
-    make('enies-lobby','Enies Lobby','Η μαρμάρινη πλατεία μπροστά στους καταρράκτες.',803,['waterfall','mist'])
+    make('dressrosa','Dressrosa — Corrida Colosseum','Η μεγάλη αρένα του Corrida Colosseum.',790,['crowd','banners'])
   ];
 })(window);

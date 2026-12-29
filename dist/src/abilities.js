@@ -67,7 +67,7 @@
     attempt(time,arena,opponent){
       if(!this.config||!this.pending)return false;
       const slot=this.pending;this.pending=null;const o=this.owner,b=o.body,a=this.config[slot];
-      if(this.cast||o.attack||o.reaction||o.blockStun>EPS||o.blockHeld||!b.grounded||b.input.jump||time+EPS<o.cooldownUntil)return this.deny(slot,'busy',time);
+      if(this.cast||o.attack||o.reaction||o.blockStun>EPS||o.blockHeld||(slot==='special'&&(!b.grounded||b.input.jump))||time+EPS<o.cooldownUntil)return this.deny(slot,'busy',time);
       if(slot==='ultimate'&&this.transform)return this.deny(slot,'transformed',time);
       if(slot==='ultimate'&&this.energy+EPS<a.cost)return this.deny(slot,'energy',time);
       this.cancelReturn();if(slot==='ultimate')this.energy=0;this.feedback=null;
@@ -109,7 +109,7 @@
       const o=this.owner;
       const states=['special','ultimate'].map(slot=>{
         const a=this.config[slot];
-        const ready=(slot==='special'||this.energy+EPS>=a.cost)&&!(slot==='ultimate'&&this.transform)&&!this.cast&&!o.attack&&!o.reaction&&!o.blockHeld&&o.blockStun<=EPS&&o.body.grounded&&!o.body.input.jump&&time+EPS>=o.cooldownUntil&&!o.koState;
+        const ready=(slot==='special'||this.energy+EPS>=a.cost)&&!(slot==='ultimate'&&this.transform)&&!this.cast&&!o.attack&&!o.reaction&&!o.blockHeld&&o.blockStun<=EPS&&(slot==='ultimate'||(o.body.grounded&&!o.body.input.jump))&&time+EPS>=o.cooldownUntil&&!o.koState;
         return [slot,{name:a.name,ready}];
       });
       return {energy:this.energy,maxEnergy:this.config.energy.max,unlimited:this.unlimited,...Object.fromEntries(states),heavyPhase:o.attack?.phase??null,heavyRemaining:o.attack?.phaseRemaining??0,state:this.cast?'activating':o.attack?.key==='special'?'special':this.transform?'transformed':this.returning?'returning':'normal',returning:this.returning?{remaining:Math.max(0,this.returning.until-time)}:null,transform:this.transform?{...this.transform,remaining:Math.max(0,this.transform.until-time)}:null,cast:this.cast?Math.max(0,this.cast.until-time):0,feedback:this.feedback?.reason??null};

@@ -28,10 +28,8 @@
       ctx.drawImage(a.image,rx,ry,rw,rh,-f.pivot[0],-f.pivot[1],rw,rh);ctx.restore();return true;
     }
     charge(ctx,f,p,{reducedMotion=false,reducedFlash=false}={}){
-      const a=f.attack;if(f.body.character.id!=='nick-slayer'||a?.key!=='special'||a.phase!=='preparation'||f.reaction)return false;
-      const progress=clamp(1-a.phaseRemaining/a.move.phases.preparation,0,.99999),i=Math.min(7,Math.floor(progress*8)),[x,y]=hands[Math.min(7,a.clock.index)];
-      const side=a.facing,scale=f.body.character.scale;
-      return this.paint(ctx,'MonsterCharge',reducedMotion?3:i,f.body.x+side*x*scale,f.body.y+y*scale,side,1.3,reducedFlash?.15+.15*progress:.50+.40*progress,p);
+      // Capsule is already held in the authored preparation poses.
+      return false;
     }
     aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0}={}){
       if(f.body.character.id!=='nick-slayer')return false;
@@ -39,11 +37,13 @@
       if(!trans&&!cast)return false;
       const fade=trans?clamp((trans.until-time)/.35,0,1):clamp((time-cast.start)/(cast.until-cast.start),0,1);
       const frame=reducedMotion?0:Math.floor(time*12)%8;
-      return this.paint(ctx,'MonsterAura',frame,f.body.x,f.body.y-117,1,2.95,(reducedFlash?.24:.72)*fade,p);
+      return this.paint(ctx,'MonsterAura',frame,f.body.x,f.body.y-133,1,2.95,(reducedFlash?.24:.72)*fade,p);
     }
     projectiles(ctx,arena,p,{reducedMotion=false,reducedFlash=false}={}){
       for(const item of arena.projectiles?.items||[]){
-        this.paint(ctx,'MonsterProjectile',reducedMotion?0:Math.floor(item.age*14)%4,item.x,item.y,item.direction,.90,reducedFlash?.55:1,p);
+        const frame=reducedMotion?0:Math.floor(item.age*14)%4,scale=.99,a=NickVFX.assets?.get('MonsterProjectile'),f=a?.frames[frame];
+        this.paint(ctx,'MonsterTrail',frame,item.x-item.direction*(f?.pivot[0]??12)*scale,item.y,item.direction,scale,reducedFlash?.35:.85,p);
+        this.paint(ctx,'MonsterProjectile',frame,item.x,item.y,item.direction,scale,reducedFlash?.75:1,p);
       }
       for(const i of this.impacts){
         const q=clamp(i.age/.32,0,.9999);

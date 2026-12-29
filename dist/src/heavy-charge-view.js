@@ -32,7 +32,7 @@
       const x=Math.round(b.x*p.scale+p.offsetX)+side*(hand[0]-px+3)*spriteScale;
       const y=Math.round(b.y*p.scale+p.offsetY)+(hand[1]-py)*spriteScale;
       const frame=reducedMotion?3:Math.min(COUNT-1,Math.floor(progress*COUNT+1e-8));
-      return {row:cfg.row,frame,progress,x,y,side,scale:cfg.size*p.scale,
+      return {row:cfg.row,frame,progress,x,y,side,scale:cfg.size*p.scale*(b.character.visualScaleAdjustment||1),
         alpha:reducedFlash?.13+.17*progress:.50+.44*progress};
     }
     draw(ctx,fighter,p,options){

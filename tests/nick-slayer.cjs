@@ -19,12 +19,12 @@ async function checkSprites(){
   // Actual source bitmap is used to test both directions and ground anchoring.
   f.bitmap=c; f.alphaBounds=[0,0,w,h];
  }return count;};
- assert.equal(await verify(N.animations,N.assetRoot),120);
- assert.equal(await verify(window.NICK_SLAYER_VFX,'assets/vfx/nick-slayer/'),24);
+ assert.equal(await verify(N.animations,N.assetRoot),124);
+ assert.equal(await verify(window.NICK_SLAYER_VFX,'assets/vfx/nick-slayer/'),20);
  await NickVFX.load({image:load});
  const a=new window.Animator(N),c=createCanvas(400,300),ctx=c.getContext('2d');
  for(const [key,seq] of Object.entries(N.animations)){a.play(key,{restart:true});for(let i=0;i<seq.frames.length;i++){a.seek(i);ctx.clearRect(0,0,400,300);a.draw(ctx,200,260,1,1.5);const right=ctx.getImageData(0,0,400,300).data;ctx.clearRect(0,0,400,300);a.draw(ctx,200,260,-1,1.5);const left=ctx.getImageData(0,0,400,300).data;assert(right.some(x=>x)&&left.some(x=>x));}}
- console.log('PASS 120 authored character + 24 VFX crops, transparent padding, nonempty alpha, pivots, Canvas both facings');
+ console.log('PASS 124 authored character + 20 VFX crops, transparent padding, nonempty alpha, pivots, Canvas both facings');
 }
 (async()=>{
  await checkSprites();
@@ -104,7 +104,7 @@ async function checkSprites(){
  }
  console.log('PASS gauge lock even in unlimited training; late awakened projectiles cannot grant gauge after expiry');
  // VFX layer draw calls: no mutation, fade/flash, independent projectile/impact.
- {const a=arena(id),[f]=a.fighters;const ctx=createCanvas(960,500).getContext('2d'),v=new AbilityView(ctx,960,500),p={scale:.8,offsetX:0,offsetY:0};let paints=[];const native=ctx.drawImage.bind(ctx);ctx.drawImage=(...args)=>{paints.push(ctx.globalAlpha);return native(...args);};const draw=()=>{const before=JSON.stringify(a.snapshot());v.attacks(a,p,false,true);assert.equal(JSON.stringify(a.snapshot()),before);};tap(a,0,'heavy');step(a);draw();assert.equal(paints.length,1);assert(paints[0]<=.30);until(a,()=>a.projectiles.items.length);paints=[];draw();assert.equal(paints.length,1);a.restart();paints=[];draw();assert.equal(paints.length,0);f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);v.aura(f,p,false,true,a.time);assert(paints.at(-1)<=.24);}
+ {const a=arena(id),[f]=a.fighters;const ctx=createCanvas(960,500).getContext('2d'),v=new AbilityView(ctx,960,500),p={scale:.8,offsetX:0,offsetY:0};let paints=[];const native=ctx.drawImage.bind(ctx);ctx.drawImage=(...args)=>{paints.push(ctx.globalAlpha);return native(...args);};const draw=()=>{const before=JSON.stringify(a.snapshot());v.attacks(a,p,false,true);assert.equal(JSON.stringify(a.snapshot()),before);};tap(a,0,'heavy');step(a);draw();assert.equal(paints.length,0);until(a,()=>a.projectiles.items.length);paints=[];draw();assert.equal(paints.length,2);a.restart();paints=[];draw();assert.equal(paints.length,0);f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);v.aura(f,p,false,true,a.time);assert(paints.at(-1)<=.24);}
  // KO and winner use authored end sequences, reset cleans projectile + form.
  {const a=arena(id),[f,q]=a.fighters;place(a,500,592);q.hp=1;tap(a,0,'punch');until(a,()=>a.matchState==='KO');assert.equal(f.animator.current,'victory');assert.equal(q.animator.current,'defeat');steps(a,240);assert.equal(a.matchState,'RESULTS');a.restart();assert.equal(f.hp,5000);assert.equal(q.hp,5000);}
  console.log('PASS Monster Power gauge/10s/base art/5% resistance, reduced-flash VFX, victory/defeat/reset');

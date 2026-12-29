@@ -81,7 +81,7 @@
       this.attack={key,type,move,chain,ability,clock,hitTargets:new Set(),confirmed:false,facing:this.body.facing};
       if(move.phases){this.attack.phase='preparation';this.attack.phaseRemaining=move.phases.preparation;this.attack.elapsed=0;}
       this.guarding=false;this.queue=null;this.body.crouching=false;this.body.dashRemaining=0;this.body.runDirection=0;
-      if(this.body.grounded)this.body.vx=this.attack.facing*move.lunge;
+      if(this.body.grounded&&!this.body.input.held.has('left')&&!this.body.input.held.has('right'))this.body.vx=this.attack.facing*move.lunge;
       clock.play(move.animation,{restart:true,loop:false});clock.setRate(move.rate*(this.ability?.modifiers.attackRate??1));this.syncAttackPresentation();
     }
     prepare(dt,time,arena,opponent){
@@ -110,11 +110,14 @@
       if(this.guarding&&(this.animator.current!=='block'||this.animator.form!==this.combatForm('block')))this.playBlock(this.animator.current!=='block');
     }
     policy(){
-      if(this.ability?.cast)return {lockInput:true,skipAnimation:true,friction:4000,airFriction:900,facing:this.ability.cast.facing};
+      const m=this.ability?.modifiers, movement=this.body.character.movement.combatSpeed||{light:.9,heavy:.8,airLight:.9,airHeavy:.8,special:.5,block:.4,ultimate:.7};
+      const mobile=(key,facing)=>({horizontalOnly:true,skipAnimation:true,speedScale:movement[key]*(m?.speed??1),accelerationScale:m?.acceleration??1,facing});
+      if(this.ability?.cast)return mobile('ultimate',this.ability.cast.facing);
       if(this.reaction)return {lockInput:true,skipAnimation:true,friction:this.config.knockbackFriction,airFriction:300,facing:this.reaction.facing};
-      if(this.attack)return {lockInput:true,skipAnimation:true,friction:1800,airFriction:450,facing:this.attack.facing};
-      if(this.guarding||this.blockStun>EPS)return {lockInput:true,skipAnimation:true,friction:this.blockStun>EPS?1900:4800,airFriction:850};
-      const m=this.ability?.modifiers;return m?{speedScale:m.speed,accelerationScale:m.acceleration,form:this.ability.transform?this.ability.config.ultimate.form:null}:{};
+      if(this.attack)return mobile(this.attack.key,this.attack.facing);
+      if(this.blockStun>EPS)return {lockInput:true,skipAnimation:true,friction:1900,airFriction:850};
+      if(this.guarding)return mobile('block');
+      return m?{speedScale:m.speed,accelerationScale:m.acceleration,form:this.ability.transform?this.ability.config.ultimate.form:null}:{};
     }
     animate(dt,time){
       if(this.reaction){
@@ -158,6 +161,7 @@
       const {attacker,attack,blocked,damage,training,time}=result;
       if(!training)this.hp=blocked?Math.max(1,this.hp-damage):Math.max(0,this.hp-damage);
       this.lastHitBy=attacker.index;
+      if(this.ability?.cast&&this.hp>0)return; // Activation super armor: damage still applies.
       const sign=attack.facing;
       this.body.dashRemaining=0;this.body.runDirection=0;this.body.jumpRemaining=0;
       if(blocked){
