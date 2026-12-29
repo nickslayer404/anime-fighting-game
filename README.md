@@ -1,22 +1,30 @@
 # GRAND AWAKENING — v0.10.1
-Browser fighting game, με HTML5 Canvas, vanilla JavaScript και τα δύο sprite sheets του χρήστη.
+Browser fighting game, με HTML5 Canvas, vanilla JavaScript και τα εγκεκριμένα sprite packs του χρήστη.
 Το `dist/index.html` λειτουργεί ως στατικό site χωρίς runtime βιβλιοθήκες.
 
-## Current combat rules — Punch / Kick / Heavy / Ultimate
+## Current combat rules — Punch / Kick / Special Attack / Ultimate
 
-This section supersedes the older combat / ability balance notes further down (kept as historical release notes). Player 1: F Punch, G Kick, H Block, R Heavy, T Ultimate. Player 2: J Punch, K Kick, L Block, U Heavy, I Ultimate. Existing aerial attacks and Punch → Punch → Kick chains are unchanged.
+This section supersedes the older combat / ability balance notes further down (kept as historical release notes). Player 1: F Punch, G Kick, H Block, R Special Attack, T Ultimate. Player 2: J Punch, K Kick, L Block, U Special Attack, I Ultimate. The existing aerial attacks and Punch → Punch → Kick chains remain available.
 
-| Stat | Luffy | Enel |
-|---|---:|---:|
-| HP | 5000 | 5000 |
-| Punch damage | 64 | 68 |
-| Kick damage | 122 | 128 |
-| Heavy | Gum-Gum Pistol | El Thor |
-| Heavy damage | 200 | 250 |
-| Preparation / active / recovery (s) | 1.0 / 0.25 / 0.45 | 1.5 / 0.25 / 0.55 |
-| Ultimate duration (simulation seconds) | 10 | 10 |
+| Stat | Luffy | Enel | Nick Slayer |
+|---|---:|---:|---:|
+| HP | 5000 | 5000 | 5000 |
+| Punch damage | 64 | 68 | 66 |
+| Kick damage | 122 | 128 | 130 |
+| Special Attack | Gum-Gum Pistol | El Thor | Monster Toss |
+| Special damage | 200 | 250 | 200 |
+| Preparation / active / recovery (s) | 1.0 / 0.25 / 0.45 | 1.5 / 0.25 / 0.55 | 1.25 / 0.25 / 0.50 |
+| Ultimate duration (simulation seconds) | 10 | 10 | 10 |
 
-Ultimate Gauge starts at 0%, with no passive gain or reward for receiving or blocking attacks. A successful unblocked Punch (including aerial) gives 5%, Kick 7%, Heavy 10%, once per attack. All three are free. Ultimates require 100%, spend it on activation, and lock gauge gain until transformation ends; normal play returns to 0%. Unlimited Gauge training refills to 100% outside activation/transformation. No independent Heavy or Ultimate cooldown exists. Previous normal-attack cooldowns, damage modifiers, hit-stop, and cinematic rules remain intact. Timed Heavy phases are fixed even in transformed forms. The existing Heavy sprite sequences are retimed; no additional charge art was supplied. Legacy sprite/attack IDs light, heavy, special remain internal for compatibility; the public input interface and HUD use punch, kick, heavy. Heavy phases and telegraphs are visible in debug and play. CPU sees delayed opponent phase observations, not inputs.
+Ultimate Gauge starts at 0%, with no passive gain or reward for receiving or blocking attacks. A successful unblocked Punch (including aerial) gives 5%, Kick 7%, Special 10%, once per attack. All three are free. Ultimates require 100%, spend it on activation, and lock gauge gain until transformation ends; normal play returns to 0%. Unlimited Gauge training refills to 100% outside activation/transformation. No independent Special or Ultimate cooldown exists. Previous normal-attack cooldowns, damage modifiers, hit-stop, and cinematic rules for Luffy and Enel remain intact. Timed Special phases are fixed even in transformed forms. Legacy internal IDs light, heavy, special and the virtual heavy input are retained for compatibility; the player-facing UI uses Punch, Kick, Special Attack. CPU sees delayed opponent phase observations, not inputs.
+
+### Nick Slayer — official Character Update
+
+- Balanced combo fighter: walk 257, run 504, dash 740, air 365 world units/s. The basic attack durations target 10% faster execution than the mean authored Luffy/Enel basic attack durations. Combos are bounded to three hits, with no fixed cooldown. Derived aerial damage is 59/115 using the existing aerial-to-ground damage ratios; remaining unlisted movement/combat engine parameters use the Luffy/Enel midpoint, with art-derived hitboxes and 0.22 s authored landing playback.
+- Monster Toss: a single, independently simulated projectile released on authored frame 9 (index 8), 550 units/s, maximum distance 650 units, 200 HP damage before modifiers. Swept collision, block, dodge, one hit, interruption before release, and cleanup at round reset. No cost or cooldown; the fixed preparation/active/recovery phases cannot be accelerated by Monster Power.
+- Monster Power: 100% gauge, 0.60 s cinematic activation (12 authored frames), 10 s active transformation; +12% movement speed, +10% acceleration, +25% total basic/chain attack rate versus baseline (base 110%, transformed multiplier 125/110; not 1.25 × 1.10), +10% attack damage, 5% damage resistance (incoming damage multiplier 0.95). Normal character sprites remain in use; the separate green aura fades at expiration. Gauge rewards cannot accumulate for attacks launched during the transformation.
+- Assets: all 17 supplied image files checked against manifest hashes. 120 character frames in 16 sequences, 24 VFX frames in four sequences, plus reference image. Lossless WebP atlases, alpha-residue cleanup and per-frame ground/pose pivots. Source art is unchanged. For re-extraction consult `scripts/extract-nick-slayer.py`; a reproducible extraction audit is included. No dedicated crouch sequence was supplied: the existing jump frame 2 is reused as a crouch pose. Dedicated transformed sprites were not supplied or needed; normal sprites plus provided aura are intentional. No dedicated return animation: the aura fades.
+- Verification: the regression runner passed all 18 suites, including the new Nick suite (all 144 crops, both facings, 54 actual Canvas arena/matchup combinations, exact phase clocks, projectile collision, guard, interruption, mirrors, gauge, transformation, KO/reset and 216 short seeded CPU simulations). The previous 192 full-length CPU simulation reports are identical to the existing baseline. The DOM/Canvas UI harness has also checked character selection and training. The Playwright browser launch is blocked by a missing Chromium executable in this environment. The final release was approved by the owner; browser playtesting remains pending.
 
 ## Main Menu — Dark Kingdom
 - PLAY: Player vs CPU; VERSUS: local multiplayer; TRAINING: training mode.

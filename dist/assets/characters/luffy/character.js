@@ -634,7 +634,7 @@ window.CHARACTERS.luffy = {
       "playbackRate": 1
     },
     "special": {
-      "label": "Heavy Attack",
+      "label": "Special Attack",
       "key": "L",
       "loop": false,
       "frames": [

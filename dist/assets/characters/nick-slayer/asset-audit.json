@@ -1,0 +1,204 @@
+{
+  "sourcePack": "1.0-candidates",
+  "sequences": [
+    {
+      "sequence": "idle",
+      "frames": 8,
+      "atlas": [
+        328,
+        256
+      ],
+      "source": "character/idle.png"
+    },
+    {
+      "sequence": "walk",
+      "frames": 8,
+      "atlas": [
+        320,
+        260
+      ],
+      "source": "character/walk.png"
+    },
+    {
+      "sequence": "run",
+      "frames": 8,
+      "atlas": [
+        368,
+        254
+      ],
+      "source": "character/run.png"
+    },
+    {
+      "sequence": "jump",
+      "frames": 8,
+      "atlas": [
+        324,
+        252
+      ],
+      "source": "character/jump.png"
+    },
+    {
+      "sequence": "fall",
+      "frames": 4,
+      "atlas": [
+        316,
+        121
+      ],
+      "source": "character/fall_landing.png"
+    },
+    {
+      "sequence": "landing",
+      "frames": 4,
+      "atlas": [
+        308,
+        118
+      ],
+      "source": "character/fall_landing.png"
+    },
+    {
+      "sequence": "punch",
+      "frames": 8,
+      "atlas": [
+        400,
+        256
+      ],
+      "source": "character/punch.png"
+    },
+    {
+      "sequence": "kick",
+      "frames": 8,
+      "atlas": [
+        388,
+        252
+      ],
+      "source": "character/kick.png"
+    },
+    {
+      "sequence": "block",
+      "frames": 4,
+      "atlas": [
+        328,
+        129
+      ],
+      "source": "character/block_hit.png"
+    },
+    {
+      "sequence": "hit",
+      "frames": 4,
+      "atlas": [
+        340,
+        129
+      ],
+      "source": "character/block_hit.png"
+    },
+    {
+      "sequence": "airPunch",
+      "frames": 6,
+      "atlas": [
+        372,
+        236
+      ],
+      "source": "character/air_attacks.png"
+    },
+    {
+      "sequence": "airKick",
+      "frames": 6,
+      "atlas": [
+        376,
+        236
+      ],
+      "source": "character/air_attacks.png"
+    },
+    {
+      "sequence": "defeat",
+      "frames": 8,
+      "atlas": [
+        496,
+        256
+      ],
+      "source": "character/ko.png"
+    },
+    {
+      "sequence": "victory",
+      "frames": 8,
+      "atlas": [
+        324,
+        260
+      ],
+      "source": "character/victory.png"
+    },
+    {
+      "sequence": "special",
+      "frames": 16,
+      "atlas": [
+        412,
+        500
+      ],
+      "source": "character/monster_toss.png"
+    },
+    {
+      "sequence": "activation",
+      "frames": 12,
+      "atlas": [
+        348,
+        378
+      ],
+      "source": "character/monster_power_activation.png"
+    },
+    {
+      "sequence": "MonsterCharge",
+      "frames": 8,
+      "atlas": [
+        328,
+        160
+      ],
+      "source": "vfx/monster_charge.png"
+    },
+    {
+      "sequence": "MonsterProjectile",
+      "frames": 4,
+      "atlas": [
+        180,
+        46
+      ],
+      "source": "vfx/monster_projectile_impact.png"
+    },
+    {
+      "sequence": "MonsterImpact",
+      "frames": 4,
+      "atlas": [
+        232,
+        58
+      ],
+      "source": "vfx/monster_projectile_impact.png"
+    },
+    {
+      "sequence": "MonsterAura",
+      "frames": 8,
+      "atlas": [
+        296,
+        192
+      ],
+      "source": "vfx/monster_aura.png"
+    }
+  ],
+  "sourceHashes": {
+    "character/base.png": "2b23fcd8b1f02cd786e8375ae30e53dc65c62ac63a93c917854c8ca1755d3f18",
+    "character/idle.png": "bbf6fec43133bd9adfe1ba376c564841baa7d7db1f5e1cb61272ee6067ef3e2e",
+    "character/walk.png": "8910da50246d689af3d3e8db9559af4c8cc45ed8898937a2d5a464a16ed763dc",
+    "character/run.png": "81ee1de45c0eb98469dbdf726d3b0ed73759f1047a3269ec345d90a2afabf616",
+    "character/jump.png": "e2a5d36c685be61d7d19a81dd3587a489d0ab69537f5f31614b2fbf249d2509c",
+    "character/fall_landing.png": "7f42ba71d213daeb2456e3ac7de02f43467b294fff76dccc9a56cd8e0f4b6b8b",
+    "character/punch.png": "867aea1778bade09fdbf55328ff2a048eeb8ecc6a165a6d8611f954942278ec0",
+    "character/kick.png": "ab95c23953f73d9577f63475a98cab0c6e74a56fe881fbdbfc1ec012752a0343",
+    "character/block_hit.png": "c4bc261d983dd5f6c75acd57dda376d2c8513c03005179c2d1ed1274fd1c420e",
+    "character/air_attacks.png": "103af89a1e063129ccdeb3b265341bef030ace8aec2a862eac3ea585b55fef70",
+    "character/ko.png": "5725858f142acd06e2fe184a2e50098b2899040d9c2cf176de5bdb4a8afc6c07",
+    "character/victory.png": "28baa583b2324ba2d5393dfdea6234046c466c89001a3852451d28c62cd53aac",
+    "character/monster_toss.png": "b6491c6b505fc090607415ae98f0691c26deece90760a34555068e4c114877b1",
+    "character/monster_power_activation.png": "43fb4c76b73d0816e684c1fbdae0d390150ac6694df3dd589bc0dc76b6b5fa6f",
+    "vfx/monster_charge.png": "995acab560a47dd2dd682bc33639c9291a43cbbfd328311050cce26d831bc6ee",
+    "vfx/monster_projectile_impact.png": "7956907d459f9fa0bd524f70a2ff6ae90278065e926a4aafe2b2c7eb49926d79",
+    "vfx/monster_aura.png": "8d04db9a8dc02052a5805cb6a9ae6a631400ddfe6bad95e9df4480dcd3908573"
+  }
+}

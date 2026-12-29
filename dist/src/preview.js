@@ -96,7 +96,7 @@
     $('energy-text-'+n).textContent='ULTIMATE '+Math.floor(a.energy+1e-8)+'%';
     for(const slot of ['special','ultimate']){
       const info=a[slot],ready=info.ready&&phase==='fight',badge=$('ready-'+slot+'-'+n);
-      badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'HEAVY':'ULTIMATE')+(ready?' READY':'');
+      badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'SPECIAL':'ULTIMATE')+(ready?' READY':'');
       const detail=slot==='special'?(a.heavyPhase?a.heavyPhase.toUpperCase()+' · '+tenths(a.heavyRemaining)+'s':ready?'READY · No gauge cost':'Αναμονή'):(a.transform?'Ενεργή':ready?'ULTIMATE READY':a.energy<100?'Φόρτιση':'Αναμονή');
       $(''+slot+'-info-'+n).textContent=detail;
       const btn=$('preview-'+slot+'-'+n);btn.hidden=!training;btn.disabled=!ready||paused;
@@ -132,7 +132,7 @@
       $('combo-'+n).hidden=p.combo.count<2;
       $('combo-'+n).textContent=p.combo.count+' HIT COMBO · '+p.combo.damage+' DMG';
       abilityStatus(p,n,s.training,s.phase);
-      $('combat-state-'+n).textContent=({light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Heavy'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
+      $('combat-state-'+n).textContent=({light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Special Attack'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
     }
     $('unlimited-energy').checked=s.unlimitedEnergy;$('unlimited-energy').disabled=!s.training;$('training-hint').hidden=!s.training;$('open-form-lab').hidden=!s.training;
     $('round-number').textContent=String(s.round);$('training-label').hidden=!s.training;
@@ -205,7 +205,7 @@
       for(const prefix of ['health-name','combat-name','movement-name'])$(prefix+'-'+n).textContent=name;
       $('hp-'+n).setAttribute('aria-label','Player '+n+' · '+c.name+' HP');
       $('energy-'+n).setAttribute('aria-label','Player '+n+' · '+c.name+' Ultimate Gauge');
-      $('special-name-'+n).textContent=c.abilities?.special?.name||'Heavy';
+      $('special-name-'+n).textContent=c.abilities?.special?.name||'Special Attack';
       $('ultimate-name-'+n).textContent=c.abilities?.ultimate?.name||'Ultimate';
     }
     $('speed').value=String(labRate);$('speed-value').textContent=labRate.toFixed(2)+'×';$('loop-toggle').checked=labLoop;
@@ -364,7 +364,7 @@
   }
   function updateReference(){
     const form=labForm&&mode==='testing'?character.forms[labForm]:null;
-    const source=form?(animator.animation?.cinematic?form.cinematicSource:animator.animation?.combat?form.combatSource:form.source):character.source;
+    const source=form?(animator.animation?.cinematic?form.cinematicSource:animator.animation?.combat?form.combatSource:form.source):character.referencePerAnimation?animator.frame?.src||character.source:character.source;
     $('reference-title').textContent=character.name+(form?' · '+form.name:'')+' — Sprite sheet';
     $('reference-image').src=character.assetRoot+source;
     $('reference-image').alt='Το εγκεκριμένο sprite sheet του '+character.name;
@@ -513,6 +513,7 @@
       await registry.load(loader,c=>{new CombatArena([c,c]);});
       // A broken optional VFX asset must not prevent a match from starting.
       if(window.HeavyChargeView)await window.HeavyChargeView.load(loader).catch(error=>console.warn(error));
+      if(window.NickVFX)await window.NickVFX.load(loader).catch(error=>console.warn(error));
       const assets=registry.loaded;
       for(const entry of assets)loaded.set(entry.id,entry);
       buildRoster();const first=assets[0];if(!first)throw new Error('Δεν υπάρχει έγκυρο Idle.');

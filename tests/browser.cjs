@@ -144,6 +144,25 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[1].grounded);
   await page.locator('#training-dummy').selectOption('block');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[1].guarding);await page.locator('#training-dummy').selectOption('manual');
   assert.deepEqual((await state()).controllers.types,['human','human']);
+  // The new champion is exercised in the same actual browser flow.
+  await page.locator('#return-selection').click();await match('nick-slayer','enel',true);
+  assert.equal(await page.locator('#special-name-1').textContent(),'Monster Toss');
+  await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();
+  await page.keyboard.press('t');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.transform);
+  assert.equal((await state()).combat.players[0].form,null);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.heavyPhase==='preparation');
+  if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'nick-monster-charge.png')});
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.projectiles.length>0);
+  await page.locator('#reset').click();assert.equal((await state()).combat.projectiles.length,0);
+  await page.locator('#mode-testing').click();await page.locator('[data-character="nick-slayer"]').click();
+  assert.equal(Object.values((await state()).counts).reduce((a,b)=>a+b),120);
+  for(const [id,n] of Object.entries((await state()).counts)){
+    await page.locator('[data-animation="'+id+'"]').click();
+    await page.locator('#frame-slider').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},n);
+    assert.equal((await state()).frame,n-1);
+  }
+  console.log('PASS real browser Nick Slayer roster, activation, projectile and all animation timelines');
   assert.deepEqual(errors,[]);console.log('PASS real browser: energy, special/ultimate activation, accessibility preferences, UI, viewport, keyboard, timeline and state machine');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});

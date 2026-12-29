@@ -8,7 +8,7 @@
       this.abilityView.event(event);
       if(event.kind!=='hit'&&event.kind!=='block'){if(event.shake)this.shake=Math.max(this.shake,event.shake);return;}
       const blocked=event.kind==='block',colors=blocked?['#c5f5ff','#57cbff','#ffffff']:event.effect==='lightning'?['#c5f5ff','#57cbff','#377fe8']:['#fff2b6','#ffce60','#ff994a','#fffbea'];
-      this.impacts.push({...event,age:0,life:blocked?.14:.18});
+      if(event.effect!=='monster')this.impacts.push({...event,age:0,life:blocked?.14:.18});
       for(let i=0;i<(event.heavy?24:14);i++){
         const angle=(this.random()-.5)*Math.PI*1.65+(event.direction===1?0:Math.PI),speed=80+this.random()*300;
         this.particles.push({x:event.x,y:event.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:.17+this.random()*.23,size:2+Math.floor(this.random()*4),color:colors[i%colors.length]});
@@ -31,7 +31,7 @@
       const sx=x=>Math.round(x*k+p.offsetX),sy=y=>Math.round(y*k+p.offsetY);
       c.save();c.imageSmoothingEnabled=false;if(!this.stage){c.fillStyle='#151921';c.fillRect(0,0,this.width,this.height);}
       if(!reducedMotion)c.translate(Math.round(Math.sin(this.age*143)*this.shake*shakeStrength),Math.round(Math.cos(this.age*195)*this.shake*.62*shakeStrength));
-      if(!this.stage)c.drawImage(backdrop,0,0);for(const fighter of arena.fighters)this.abilityView.aura(fighter,p,reducedMotion);this.physicsView.draw(arena.physics,false,p);this.abilityView.attacks(arena,p,reducedMotion,reducedFlash);
+      if(!this.stage)c.drawImage(backdrop,0,0);for(const fighter of arena.fighters)this.abilityView.aura(fighter,p,reducedMotion,reducedFlash,arena.time);this.physicsView.draw(arena.physics,false,p);this.abilityView.attacks(arena,p,reducedMotion,reducedFlash);
       for(const impact of this.impacts){
         const {x,y,age,life,direction,heavy}=impact,q=age/life,px=sx(x),py=sy(y),block=impact.kind==='block';
         c.save();c.globalAlpha=1-q;c.fillStyle=block?'#a1eaff':'#fff0a5';
@@ -55,10 +55,11 @@
       if(debug){
         c.lineWidth=1.5;
         function box(b,fill,stroke,dash=[]){c.setLineDash(dash);c.fillStyle=fill;c.strokeStyle=stroke;const x=sx(b.left),y=sy(b.top),w=Math.round((b.right-b.left)*k),h=Math.round((b.bottom-b.top)*k);c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);}
+        for(const projectile of arena.projectiles?.items||[])box(arena.projectiles.box(projectile),'#72ff8833','#72ff88');
         for(const fighter of arena.fighters){
           box(fighter.hurtbox(),fighter.invulnerable?'#b8c5df10':'#66f3bb20',fighter.invulnerable?'#d7e2fc':'#66f3bb',fighter.invulnerable?[3,3]:[]);
           for(const b of fighter.hitboxes())box(b,'#ff836b33','#ff836b');
-          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+(fighter.attack?.phase?'HEAVY '+fighter.attack.phase.toUpperCase()+' '+fighter.attack.phaseRemaining.toFixed(2)+'s':({light:'PUNCH',heavy:'KICK',airLight:'AIR PUNCH',airHeavy:'AIR KICK'}[fighter.stateName]||fighter.stateName.toUpperCase()))+' #'+(fighter.animator.index+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
+          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+(fighter.attack?.phase?'SPECIAL '+fighter.attack.phase.toUpperCase()+' '+fighter.attack.phaseRemaining.toFixed(2)+'s':({light:'PUNCH',heavy:'KICK',special:'SPECIAL',airLight:'AIR PUNCH',airHeavy:'AIR KICK'}[fighter.stateName]||fighter.stateName.toUpperCase()))+' #'+(fighter.animator.index+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
         }
       }
       c.restore();

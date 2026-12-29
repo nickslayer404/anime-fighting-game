@@ -81,6 +81,13 @@
       if(t+1e-8<this.next)return;
       this.wait(t);
       const ready=self.cooldown<=1e-8;
+      // React only to projectiles in the same delayed observation history as
+      // opponent poses, never a future path, unprocessed input or live enemy state.
+      const incoming=other.projectiles?.find(q=>q.direction*(self.x-q.x)>0&&Math.abs(self.x-q.x)<250&&Math.abs(self.y-q.y)<215);
+      if(incoming&&self.grounded&&t>=this.guardAgain){
+        if(chance(this.rng,d.block)){this.guardUntil=t+Math.min(.62,.22+Math.abs(self.x-incoming.x)/550);this.hold(['block']);this.action='guard projectile';return;}
+        if(chance(this.rng,d.jump)){this.hold([]);this.pulse('jump');this.action='evade projectile';return;}
+      }
       if(!self.grounded){
         this.hold(gap>p.punchRange*.68?[direction(side)]:[]);
         if(ready&&gap<p.kickRange&&vertical<135&&!other.invulnerable&&chance(this.rng,.78-d.mistake))this.pulse(chance(this.rng,.35)?'kick':'punch');
@@ -91,7 +98,7 @@
         this.hold([]);this.pulse('punch');this.action='interrupt';return;
       }
       if(other.heavyPhase==='preparation'&&gap>p.punchRange&&gap<420&&chance(this.rng,d.dash*.55)){
-        this.hold([direction(-side)]);this.action='evade heavy';return;
+        this.hold([direction(-side)]);this.action='evade special';return;
       }
       if(threat&&other.heavyPhase!=='recovery'&&gap<(other.state==='special'?440:205)&&vertical<170&&t>=this.guardAgain&&chance(this.rng,d.block)){
         this.guardUntil=t+(other.heavyPhase==='preparation'?other.heavyRemaining+.25:.15+this.rng()*.28);this.hold(['block']);this.action='guard';return;
@@ -158,6 +165,7 @@
     step(t){
       if(!this.controllers.some(Boolean))return;
       const fighters=this.arena.fighters,views=fighters.map(visible),own=fighters.map(f=>ownState(f,t));
+      for(const q of this.arena.projectiles?.snapshot()||[])(views[q.owner].projectiles??=[]).push(q);
       this.history.push({time:t,views});
       while(this.history.length>1&&this.history[1].time<t-.45)this.history.shift();
       for(const [i,c] of this.controllers.entries()){

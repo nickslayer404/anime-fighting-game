@@ -13,9 +13,10 @@
     // 'special' is the legacy sprite/attack ID for the new Heavy.
     const s=c.special,m=s.move,u=c.ultimate;
     if(!m||!['damage','rate','hitStun','knockback','lift','hitStop','shake','lunge','cooldown'].every(k=>valid(m[k]))||m.rate<=0||!['preparation','active','recovery'].every(k=>valid(m.phases?.[k],.01))||!Array.isArray(m.active)||!m.active.length||!Array.isArray(m.chains)||!Array.isArray(m.cancelFrames))throw new Error('Invalid special move: '+character.id);
-    for(const a of m.active)if(sourceFrame(character,m.animation,a.frame)<0||!a.boxes?.length||a.boxes.some(b=>![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0))throw new Error('Missing/invalid special frame: '+character.id+' #'+a.frame);
+    for(const a of m.active)if(sourceFrame(character,m.animation,a.frame)<0||(!s.projectile&&!a.boxes?.length)||!Array.isArray(a.boxes)||a.boxes.some(b=>![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0))throw new Error('Missing/invalid special frame: '+character.id+' #'+a.frame);
     const frames=character.animations[m.animation].frames,indices=m.active.map(a=>sourceFrame(character,m.animation,a.frame));
     if(Math.min(...indices)<1||Math.max(...indices)>=frames.length-1)throw new Error('Heavy needs authored preparation and recovery frames: '+character.id);
+    if(s.projectile&&(!['speed','range','width','height'].every(k=>valid(s.projectile[k],1))||!['offsetX','offsetY'].every(k=>Number.isFinite(s.projectile[k]))||s.projectile.spawnFrame!==Math.min(...indices)||s.targeting))throw new Error('Invalid projectile: '+character.id);
     if(s.targeting&&(!['minRange','maxRange','width'].every(k=>valid(s.targeting[k],1))||s.targeting.maxRange<s.targeting.minRange))throw new Error('Invalid targeting: '+character.id);
     if(!valid(u.activation,.05)||!valid(u.duration,.05)||!u.pose?.frames?.length||u.pose.frames.some(i=>sourceFrame(character,u.pose.animation,i)<0)||!Object.keys(neutral).every(k=>valid(u.modifiers?.[k],.05)))throw new Error('Invalid ultimate/pose: '+character.id);
     return c;

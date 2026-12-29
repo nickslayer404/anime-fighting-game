@@ -614,7 +614,7 @@
       ]
     },
     "special": {
-      "label": "Heavy Attack",
+      "label": "Special Attack",
       "loop": false,
       "scale": 0.82,
       "playbackRate": 1,

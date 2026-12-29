@@ -68,7 +68,7 @@
     }
     playBlock(restart=false){
       const a=this.animator,form=this.combatForm('block');
-      a.play('block',{form,restart,preservePhase:!restart&&a.current==='block',loop:true});
+      a.play('block',{form,restart,preservePhase:!restart&&a.current==='block',loop:!this.config.holdGuard});
     }
     playReaction(){
       const r=this.reaction,a=this.animator,form=this.combatForm('hit'),progress=clamp(r.elapsed/r.duration,0,.999);
@@ -178,10 +178,10 @@
   class CombatArena{
     constructor(characters,options={}){
       this.physics=new global.PhysicsArena(characters,options.world||{});this.world=this.physics.world;this.spawns=options.spawnPositions||[this.world.width*.35,this.world.width*.65];
-      this.presentation=options.presentation!==false;this.fighters=this.physics.players.map(b=>new Combatant(b));this.training=false;this.unlimitedEnergy=false;this.round=0;this.restart();
+      this.presentation=options.presentation!==false;this.projectiles=global.ProjectileSystem?new global.ProjectileSystem():null;this.fighters=this.physics.players.map(b=>new Combatant(b));this.training=false;this.unlimitedEnergy=false;this.round=0;this.restart();
     }
     restart({fresh=false}={}){
-      this.round=fresh?1:this.round+1;this.physics.reset();this.physics.players[0].x=this.spawns[0];this.physics.players[1].x=this.spawns[1];this.physics.face();
+      this.round=fresh?1:this.round+1;this.projectiles?.reset();this.physics.reset();this.physics.players[0].x=this.spawns[0];this.physics.players[1].x=this.spawns[1];this.physics.face();
       for(const c of this.fighters)c.reset(this.unlimitedEnergy);
       this.time=0;this.accumulator=0;this.hitStop=0;this.matchState=this.presentation?INTRO:FIGHTING;this.stateTime=0;this.preheld=[new Set(),new Set()];this.winner=null;this.koTime=0;this.events=[];this.inputDriver?.reset();
     }
@@ -231,26 +231,33 @@
       this.physics.step(dt,this.fighters.map(c=>c.policy()));
       for(const c of this.fighters)c.animate(dt,this.time);
       const results=[];
-      // Collect both contacts before applying either, allowing simultaneous trades.
+      // Same resolution for melee, targeted specials and independent projectiles.
+      const collect=({attacker,defender,attack,hurt,box,projectile=null,sourceX=attacker.body.x})=>{
+        const inFront=projectile?defender.body.facing===-attack.facing:(sourceX-defender.body.x)*defender.body.facing>=-EPS;
+        const blocked=defender.guarding&&defender.body.grounded&&inFront;
+        const continued=!blocked&&attacker.combo.expires>=this.time&&attacker.combo.count>0&&!!defender.reaction&&defender.lastHitBy===attacker.index;
+        // Nick's faster recovery must not allow wall-pinned endless hitstun.
+        // After the configured 3-hit chain, require the normal recovery window.
+        if(continued&&attacker.config.boundedCombo&&attacker.combo.count>=attacker.config.maxChain)return;
+        const count=blocked?0:continued?attacker.combo.count+1:1;
+        const scale=blocked?defender.config.blockFactor:Math.max(attacker.config.comboMinScale,1-(count-1)*attacker.config.comboScaleStep);
+        const damage=Math.max(1,Math.round(attack.move.damage*scale*(projectile?.damageMultiplier??attacker.ability?.modifiers.damage??1)*(defender.ability?.modifiers.defense??1)));
+        results.push({attacker,defender,attack,blocked,count,damage,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,continued,projectile,
+          x:(Math.max(box.left,hurt.left)+Math.min(box.right,hurt.right))/2,y:(Math.max(box.top,hurt.top)+Math.min(box.bottom,hurt.bottom))/2});
+      };
+      // Collect contacts before applying either, allowing simultaneous trades.
       for(const attacker of this.fighters){
         const defender=this.fighters[1-attacker.index],attack=attacker.attack;
         if(!attack||attack.hitTargets.has(defender.index)||defender.invulnerable>EPS||defender.hp<=0)continue;
         const hurt=defender.hurtbox(),box=attacker.hitboxes().find(b=>overlap(hurt,b));
-        if(!box)continue;
-        const inFront=(attacker.body.x-defender.body.x)*defender.body.facing>=-EPS;
-        const blocked=defender.guarding&&defender.body.grounded&&inFront;
-        const continued=!blocked&&attacker.combo.expires>=this.time&&attacker.combo.count>0&&!!defender.reaction&&defender.lastHitBy===attacker.index;
-        const count=blocked?0:continued?attacker.combo.count+1:1;
-        const scale=blocked?defender.config.blockFactor:Math.max(attacker.config.comboMinScale,1-(count-1)*attacker.config.comboScaleStep);
-        const damage=Math.max(1,Math.round(attack.move.damage*scale*(attacker.ability?.modifiers.damage??1)*(defender.ability?.modifiers.defense??1)));
-        results.push({attacker,defender,attack,blocked,count,damage,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,continued,
-          x:(Math.max(box.left,hurt.left)+Math.min(box.right,hurt.right))/2,y:(Math.max(box.top,hurt.top)+Math.min(box.bottom,hurt.bottom))/2});
+        if(box)collect({attacker,defender,attack,hurt,box});
       }
+      for(const contact of this.projectiles?.advance(dt,this)||[])collect(contact);
       for(const result of results){
         const {attacker,defender,attack,blocked,count,damage,continued,x,y}=result;
         attack.hitTargets.add(defender.index);attack.confirmed=!blocked;
         attacker.combo=blocked?{count:0,damage:0,expires:0}:{count,damage:(continued?attacker.combo.damage:0)+damage,expires:this.time+attacker.config.comboWindow};
-        defender.receive(result);attacker.ability?.reward(result,true);defender.ability?.reward(result,false);
+        defender.receive(result);if(result.projectile?.gaugeEligible!==false)attacker.ability?.reward(result,true);defender.ability?.reward(result,false);
         this.hitStop=Math.max(this.hitStop,attack.move.hitStop*(blocked?.55:1));
         this.events.push({kind:blocked?'block':'hit',x,y,damage,attacker:attacker.index,defender:defender.index,direction:attack.facing,heavy:attack.type==='heavy',shake:attack.move.shake*(blocked?.5:1),combo:count,effect:attack.ability?.effect??null});
       }
@@ -259,17 +266,17 @@
     endRound(){
       if(this.matchState!==FIGHTING||this.training)return;
       const alive=this.fighters.filter(c=>c.hp>0);
-      this.winner=alive.length===1?alive[0].index:null;this.matchState=KO;this.stateTime=0;this.koTime=0;this.hitStop=0;this.clearInputs();
+      this.winner=alive.length===1?alive[0].index:null;this.projectiles?.reset();this.matchState=KO;this.stateTime=0;this.koTime=0;this.hitStop=0;this.clearInputs();
       for(const c of this.fighters){
         c.koState=c.index===this.winner?'victory':'defeat';
         const form=c.ability?.transform?c.ability.cinematicForm(c.koState):null;
         c.ability?.finish();c.attack=null;c.reaction=null;c.guarding=false;c.invulnerable=0;
-        c.animator.play(form?c.koState:c.koState==='victory'?'victory':'hit',{form,restart:true,loop:false});c.animator.setRate(1);
+        c.animator.play(form?c.koState:c.koState==='victory'?'victory':c.animator.has('defeat')?'defeat':'hit',{form,restart:true,loop:false});c.animator.setRate(1);
       }
       this.events.push({kind:'ko',winner:this.winner});
     }
     drainEvents(){const out=this.events;this.events=[];return out;}
-    snapshot(){return {phase:this.phase,matchState:this.matchState,stateTime:this.stateTime,countdown:this.countdown,announcement:this.announcement,winner:this.winner,round:this.round,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,hitStop:this.hitStop,koTime:this.koTime,players:this.fighters.map(c=>c.snapshot(this.time))};}
+    snapshot(){return {phase:this.phase,matchState:this.matchState,stateTime:this.stateTime,countdown:this.countdown,announcement:this.announcement,winner:this.winner,round:this.round,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,hitStop:this.hitStop,koTime:this.koTime,players:this.fighters.map(c=>c.snapshot(this.time)),...(this.projectiles?{projectiles:this.projectiles.snapshot()}:{})};}
   }
   global.MATCH_STATES=MATCH_STATES;global.DEFAULT_MAX_HEALTH=DEFAULT_MAX_HEALTH;global.CombatArena=CombatArena;global.Combatant=Combatant;global.CombatGeometry={rect,overlap};
 })(window);

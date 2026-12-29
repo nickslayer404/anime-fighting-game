@@ -115,6 +115,11 @@
         this.state=this.vy<0?'jump':'fall';
         const t=clamp(this.flightTime/this.flightDuration,0,.999);
         if(variant('jump')){const count=this.character.forms[form].animations.jump.frames.length;this.pose('jump',Math.floor(t*count),form);return;}
+        if(c.authoredAir&&a.has(this.state)){
+          const id=this.state,count=this.character.animations[id].frames.length;
+          const progress=id==='jump'?Math.min(.999,t*2):Math.max(0,Math.min(.999,t*2-1));
+          this.pose(id,Math.floor(progress*count));return;
+        }
         const count=this.character.animations.jump.frames.length;
         const first=count>2?1:0,last=count>2?count-2:count-1;
         this.pose('jump',first+Math.min(last-first,Math.floor(t*(last-first+1))));return;
@@ -122,6 +127,10 @@
       if(this.landingRemaining>EPS){
         this.state='landing';
         if(variant('landing')){if(a.current!=='landing'||a.form!==form)a.play('landing',{form,restart:true,loop:false});a.setRate(1);a.update(dt*1000);return;}
+        if(c.authoredAir&&a.has('landing')){
+          if(a.current!=='landing')a.play('landing',{restart:true,loop:false});
+          a.setRate(1);a.update(dt*1000);return;
+        }
         this.pose(c.landingPose.animation,c.landingPose.frame);return;
       }
       if(this.crouching){
