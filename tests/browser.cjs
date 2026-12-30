@@ -42,7 +42,7 @@ const {chromium}=require('playwright');
   await page.keyboard.press('w');assert.equal((await state()).selection.players[0].form,null);assert.equal(await page.locator('#select-form-1').count(),0);
   await page.keyboard.press('f');await page.keyboard.press('g');assert(!(await state()).selection.players[0].confirmed);
   const pick=async (i,id)=>page.locator('#select-roster-'+i+' [data-pick="'+id+'"]').click();
-  async function match(a,b,training=false,stage='wano'){
+  async function match(a,b,training=false,stage='onigashima'){
     await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
     await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
     await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
@@ -222,7 +222,50 @@ const {chromium}=require('playwright');
     if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'v2-'+id+'-dressrosa.png')});
   }
 
-  await page.locator('#return-selection').click();await match('mitsos','mitsos',true,'dressrosa');
+  // Official arena expansion: browser navigation, native PNG dimensions, both forms, actual inputs,
+  // independent stage effects, responsive roster and sustained frames.
+  for(const [stage,pairs,dimensions] of [
+    ['onigashima',[['luffy','enel'],['nick-slayer','mitsos']],[1913,822]],
+    ['baratie',[['enel','mitsos'],['luffy','nick-slayer']],[1912,823]],
+    ['thriller_bark',[['mitsos','nick-slayer'],['enel','luffy']],[1913,822]]
+  ]){
+    for(const pair of pairs){
+      await page.locator('#return-selection').click();await match(pair[0],pair[1],true,stage);
+      assert.equal((await state()).stage,stage);
+      await page.locator('#reduced-motion').uncheck();
+      await page.locator('#training-dummy').selectOption('manual');
+      await page.locator('#unlimited-energy').check();
+      await page.locator('#canvas').focus();
+      if(process.env.FRAME_CHECK_DIR)await page.locator('#canvas').screenshot({path:path.join(process.env.FRAME_CHECK_DIR,stage+'-'+pair.join('-')+'-normal.png')});
+      await page.keyboard.press('t');await page.keyboard.press('i');
+      await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));
+      if(process.env.FRAME_CHECK_DIR)await page.locator('#canvas').screenshot({path:path.join(process.env.FRAME_CHECK_DIR,stage+'-'+pair.join('-')+'-ultimates.png')});
+      await page.keyboard.press('w');await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].grounded);
+      await page.keyboard.press('f');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].attack==='airLight');
+      await page.keyboard.down('a');await page.keyboard.down('ArrowRight');await page.waitForTimeout(1200);await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
+      const d=await state(),p=d.camera;assert(d.combat.players.every(f=>f.x*p.scale+p.offsetX>=-1&&f.x*p.scale+p.offsetX<=961));
+      await page.locator('#reduced-flash').check();await page.locator('#environment-toggle').uncheck();assert(!(await state()).environment);
+      await page.locator('#environment-toggle').check();await page.locator('#reduced-flash').uncheck();
+      const metrics=await page.evaluate(async({stage,dimensions})=>{
+        const config=window.ARENAS.find(c=>c.id===stage),image=new Image();image.src=config.background;await image.decode();
+        const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),samples=[];let old=performance.now();
+        await new Promise(resolve=>{function tick(now){samples.push(now-old);old=now;if(samples.length<45)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+        const data=ctx.getImageData(0,0,c.width,c.height).data;samples.sort((a,b)=>a-b);
+        return {size:[image.naturalWidth,image.naturalHeight],median:samples[22],opaque:data.every((v,i)=>i%4!==3||v===255)};
+      },{stage,dimensions});
+      assert.deepEqual(metrics.size,dimensions);assert(metrics.opaque&&metrics.median<100);
+      console.log('PASS browser arena expansion',stage,pair.join(' vs '),JSON.stringify(metrics));
+    }
+  }
+  await page.locator('#change-arena').click();assert.equal(await page.locator('#arena-roster .arena-tile').count(),9);assert.equal(await page.locator('[data-arena=wano]').count(),0);
+  for(const size of [{width:1440,height:1000},{width:768,height:600},{width:390,height:844},{width:320,height:568}]){
+    await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'arena menu horizontal overflow');
+    assert(await page.locator('[data-arena=thriller_bark]').isVisible());
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('#arena-cancel').click();
+  await page.locator('#select-cancel-1').click();await page.locator('#select-cancel-2').click();
+  await match('mitsos','mitsos',true,'dressrosa');
   await page.locator('#training-dummy').selectOption('manual');
   assert.equal(await page.locator('#special-name-1').textContent(),'Wrench Toss');
   // Record actual render calls from the running game, not a synthetic scene.

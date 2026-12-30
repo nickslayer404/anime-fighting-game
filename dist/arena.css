@@ -15,6 +15,6 @@
 #battle-stage-name{font-size:11px;color:#f0c77d;overflow-wrap:anywhere;letter-spacing:0}
 .stage-card.has-stage .canvas-wrap:after{content:"";position:absolute;inset:0 0 auto;height:29%;background:linear-gradient(#0b101ccc,transparent);pointer-events:none;z-index:0}.stage-card.has-stage .combat-hud,.stage-card.has-stage .hud,.stage-card.has-stage .hud-right,.stage-card.has-stage .ko-overlay,.stage-card.has-stage .toast{z-index:1}.stage-card.has-stage .canvas-wrap canvas{z-index:0}
 .reduce-motion .arena-tile.picked{animation:none}
-@media(max-width:850px){.arena-layout{grid-template-columns:1fr;padding:12px;gap:12px}#arena-roster{grid-template-columns:repeat(3,minmax(0,1fr))}.arena-tile:last-child{grid-column:1/-1}.arena-caption{padding:12px}.arena-select .selection-top{gap:10px}.arena-confirm-bar .primary-vs{max-width:400px;align-self:center}}
+@media(max-width:850px){.arena-layout{grid-template-columns:1fr;padding:12px;gap:12px}#arena-roster{grid-template-columns:repeat(4,minmax(0,1fr))}.arena-tile:last-child{grid-column:1/-1}.arena-caption{padding:12px}.arena-select .selection-top{gap:10px}.arena-confirm-bar .primary-vs{max-width:400px;align-self:center}}
 @media(max-width:480px){.arena-layout{padding:8px}#arena-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-tile span{font-size:12px}.arena-caption p{font-size:13px}.arena-confirm-bar .primary-vs{font-size:13px}.game-nav{max-width:45%}.game-nav button{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.arena-tile.picked{animation:none}}

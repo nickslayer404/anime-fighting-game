@@ -27,10 +27,10 @@ const settle=()=>new Promise(r=>setImmediate(r));
   // Uniform selection without immediate repetition across arbitrary arena choices.
   const counts={a:0,c:0,d:0}, transitions={a:{c:0,d:0},c:{a:0,d:0},d:{a:0,c:0}};
   const chooser=new window.GameAudio({uiAssets:{},menuPlaylist:[],rng});
-  const arenaCounts=Array.from({length:6},()=>({a:0,c:0,d:0}));
-  for(let i=0;i<18000;i++){const id=chooser.pick().id,prev=chooser.lastTrack;assert.notEqual(id,prev);counts[id]++;arenaCounts[i%6][id]++;if(prev)transitions[prev][id]++;chooser.lastTrack=id;}
+  const arenaCounts=Array.from({length:8},()=>({a:0,c:0,d:0}));
+  for(let i=0;i<18000;i++){const id=chooser.pick().id,prev=chooser.lastTrack;assert.notEqual(id,prev);counts[id]++;arenaCounts[i%8][id]++;if(prev)transitions[prev][id]++;chooser.lastTrack=id;}
   for(const n of Object.values(counts))assert(Math.abs(n-6000)<300);
-  for(const list of arenaCounts)for(const n of Object.values(list))assert(Math.abs(n-1000)<150);
+  for(const list of arenaCounts)for(const n of Object.values(list))assert(Math.abs(n-750)<150);
   for(const row of Object.values(transitions)){const [a,b]=Object.values(row);assert(Math.abs(a-b)<250);}
   // The theme is selected once, independently of battle choices.
   const menuCounts={sails:0,golden:0};
@@ -69,5 +69,5 @@ const settle=()=>new Promise(r=>setImmediate(r));
   missing.unlock();await settle();assert.equal(missing.uiBuffers.size,0);assert(!missing.ui('confirm'));missing.stop();assert(!missing.uiPending);
   console.log('PASS UI SFX: asset preload/decode, one voice, rapid-repeat suppression, navigation priority, gains/mute, uninterrupted main theme, scene transitions, missing assets and cleanup');
   console.log('PASS menu: 10,000 random selections, same theme across navigation, mute, serial fade, exact offset, KO/results, rematch and interrupted transition',menuCounts);
-  console.log('PASS audio: 18,000 random picks, all six arenas, non-repeat, equal eligible odds, preloading, FIGHT gate, Web Audio loop, master/music/SFX, mute continuity, KO fade, rematch, stop, stale load protection, persistence, missing audio',counts);
+  console.log('PASS audio: 18,000 random picks, all eight arenas, non-repeat, equal eligible odds, preloading, FIGHT gate, Web Audio loop, master/music/SFX, mute continuity, KO fade, rematch, stop, stale load protection, persistence, missing audio',counts);
 })().catch(err=>{console.error(err);process.exitCode=1;});

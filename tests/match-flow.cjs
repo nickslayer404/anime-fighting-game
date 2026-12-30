@@ -69,7 +69,7 @@ const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&
      const reduced=new window.StageCamera(asset.config,960,500);assert.equal(reduced.update(a.physics,16,{reducedMotion:true,introFocus:1,maxZoom:1}).zoom,reduced.update(a.physics,16,{reducedMotion:true,introFocus:0,maxZoom:1}).zoom);
    }
  }
- console.log('PASS cinematic camera for all 24 arena/matchups, no clipping or empty art, reduced motion and return to normal zoom');
+ console.log('PASS cinematic camera for all 32 arena/matchups, no clipping or empty art, reduced motion and return to normal zoom');
  // Fixed-step flow at different frame cadences (avoid gameplay advancement beyond boundary).
  for(const hz of [30,60,120,144,240]){
    const a=new window.CombatArena(roster);for(let n=0;n<7*hz;n++)a.advance(1000/hz);state(a,'FIGHTING');assert.equal(a.time,0);

@@ -75,9 +75,42 @@
       if(!paused)this.time+=Math.max(0,Math.min(250,ms))/1000;const t=this.time;
       const px=x=>Math.round(r.x+x*r.w),py=y=>Math.round(r.y+y*r.h),unit=Math.max(1,r.w/960);
       const dot=(x,y,w,h,color,alpha)=>{ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fillRect(px(x),py(y),Math.max(1,Math.round(w*unit)),Math.max(1,Math.round(h*unit)));};
+      // Separate, depth-offset decorative overlays on the original flattened PNGs.
+      // All coordinates are normalized to the registered art; no gameplay coordinates
+      // or collision state are modified. Only independently drawn sky elements parallax.
+      const far=clamp((ctx.canvas.width/2-(r.x+r.w/2))/r.w*.14,-.045,.045);
+      const line=(points,color,alpha,width=1)=>{ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,width*unit);ctx.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];if(i)ctx.lineTo(px(x),py(y));else ctx.moveTo(px(x),py(y));}ctx.stroke();};
+      const glow=(x,y,radius,color,alpha)=>{ctx.globalAlpha=alpha;const size=radius*unit;const gx=px(x),gy=py(y),g=ctx.createRadialGradient(gx,gy,0,gx,gy,size);g.addColorStop(0,color);g.addColorStop(1,'#00000000');ctx.fillStyle=g;ctx.fillRect(gx-size,gy-size,size*2,size*2);};
+      const cloud=(x,y,w,alpha,color)=>{for(let j=0;j<7;j++)dot(x+j*w/7,y+Math.abs(j-3)*.008,w*r.w/7/unit,4+Math.sin(j*.7)*3,color,alpha);};
+      const flight=(x,y,i,bat)=>{const a=Math.sin(t*(bat?5:3.3)+i*2),d=bat?.007:.009;line([[x-d,y+a*.008],[x-.003,y-.003],[x,y+.002],[x+.003,y-.003],[x+d,y+a*.008]],bat?'#161c36':'#eaf6ff',bat?.7:.7,1.5);if(bat)dot(x-.001,y,2,3,'#151a2e',.7);};
       ctx.save();
       for(const type of this.config.effects){
-        if(type==='clouds')for(let i=0;i<5;i++){const x=mod(i*.24+t*.009,1.18)-.08,y=.13+(i%3)*.10;for(let j=0;j<4;j++)dot(x+j*.015,y+Math.abs(j-1.5)*.006,16,5,'#e1f4ff',.13);}
+        if(type==='onigashima'){
+          // Slow local pulse only; no full-screen flashes. Artwork's original bolts remain.
+          const charge=reducedFlash?0:.055+.075*Math.pow((1+Math.sin(t*.72))/2,4);
+          if(charge>0){line([[.295,.00],[.321,.05],[.346,.065],[.359,.12],[.343,.185],[.350,.245],[.348,.37]],'#c08bff',charge,5);line([[.83,.01],[.862,.06],[.883,.07],[.867,.13],[.861,.21],[.878,.34]],'#d9b8ff',charge,5);}
+          for(let i=0;i<8;i++){const x=.22+mod(i*.149+t*.006,.64)+far,y=.16+(i%4)*.068+Math.sin(t*.55+i)*.012;dot(x,y,4+i%3,6,'#202440',.75);dot(x+.001,y+.002,2,4,'#62679d',.5);}
+          for(let i=0;i<18;i++){const x=mod(i*.219+t*.019+Math.sin(t*.9+i)*.018,1),y=mod(i*.117+t*(.034+(i%4)*.007),.77);dot(x,y,3+i%2,2,i%2?'#ffc9ef':'#e899d7',.65);}
+          for(const [x,y] of [[.052,.26],[.15,.38],[.181,.43],[.197,.46],[.924,.39],[.953,.34],[.993,.37],[.083,.61],[.916,.62]]){glow(x,y,21,'#ffa54e',reducedFlash?.09:.09+.035*Math.sin(t*1.6+x*13));}
+          for(let i=0;i<12;i++){const x=(i%2?.083:.916)+Math.sin(i*17+t)*.007,y=.623-mod(i*.018+t*.04,.075);dot(x,y,2,2,'#ffd77c',.48*(1-(.623-y)/.08));}
+          for(let i=0;i<5;i++)cloud(mod(.07+i*.21+t*.009+far,1.15)-.07,.15+(i%3)*.09,.1,.07,'#b3b0ed');
+        }else if(type==='baratie'){
+          // Waves and foam confined to the open water on either side of the ship.
+          for(let i=0;i<24;i++){const right=i%2,x=(right?.846:.032)+mod(i*.067+t*.025,.12),y=.553+(i%4)*.011+Math.sin(t*1.7+i)*.004;dot(x,y,8+i%6,1,'#b6f5ff',.22+.12*Math.sin(t*1.4+i));dot(x+.004,y-.006,2,2,'#efffff',.45);}
+          for(let i=0;i<12;i++){const x=(i%2?.866:.069)+mod(i*.043+t*.021,.085),y=.576+Math.sin(t*1.2+i)*.011;dot(x,y,7,2,'#f8fdff',.16+.1*Math.sin(t*1.5+i));}
+          for(let i=0;i<5;i++){const right=i%2,x=(right?.815:.035)+mod(i*.071+t*.015+far,.14),y=.14+(i%3)*.075;flight(x,y,i,false);}
+          for(let i=0;i<4;i++){const right=i%2,x=(right?.82:.015)+mod(i*.055+t*.006+far,.12);cloud(x,.13+(i%2)*.08,.085,.12,'#e6f4ff');}
+          // Light ripples gently travel over the existing sails, not image deformation.
+          for(const [x,y] of [[.235,.154],[.31,.076],[.758,.102],[.818,.047]])glow(x+Math.sin(t*.7+x*5)*.006,y,18,'#fff6d8',.11);
+        }else if(type==='thriller-bark'){
+          // Fog is limited to the scenery above the floor; opaque art stays intact.
+          for(let i=0;i<9;i++){const x=mod(i*.139+t*(.008+i%2*.005),1.16)-.08,y=.70+(i%3)*.027+Math.sin(t*.45+i)*.009;glow(x,y,55+i%3*13,'#6de9b3',.13);}
+          for(let i=0;i<5;i++){const x=mod(i*.193+t*.035+far,1.12)-.06,y=.17+(i%3)*.083+Math.sin(t*.9+i)*.022;flight(x,y,i,true);}
+          for(let i=0;i<5;i++)cloud(mod(i*.203+t*.006+far,1.17)-.08,.12+(i%3)*.11,.12,.08,'#9b95d0');
+          for(const [x,y] of [[.558,.35],[.562,.51],[.556,.25],[.529,.285],[.589,.28],[.503,.395],[.610,.386]])glow(x,y,19,'#dc8aff',reducedFlash?.09:.09+.035*Math.sin(t*.77+x*22));
+          // Gentle shadows remain at the distant edges, not over playable fighters.
+          for(let i=0;i<4;i++)glow(i%2?.92:.08,.58+(i%2)*.04+Math.sin(t*.4+i)*.01,65,'#13162d',.09);
+        }else if(type==='clouds')for(let i=0;i<5;i++){const x=mod(i*.24+t*.009,1.18)-.08,y=.13+(i%3)*.10;for(let j=0;j<4;j++)dot(x+j*.015,y+Math.abs(j-1.5)*.006,16,5,'#e1f4ff',.13);}
         else if(type==='petals')for(let i=0;i<27;i++){const y=mod(i*.137+t*(.034+(i%4)*.009),.91),x=mod(i*.271+t*.012+Math.sin(t*.8+i)*.027,1);dot(x,y,3+i%3,2,i%2?'#ffc6eb':'#ef83cb',.62);dot(x+.002,y+.003,2,2,'#f8acd6',.4);}
         else if(type==='lanterns'){for(const [x,y] of [[.107,.443],[.157,.464],[.189,.48],[.254,.58],[.498,.58],[.861,.58]]){const a=reducedFlash?.07:.07+.025*Math.sin(t*.9+x*8);dot(x-.01,y-.015,18,24,'#ffd267',a);dot(x-.005,y-.01,9,16,'#ffe9a4',a);}}
         else if(type==='waves')for(let i=0;i<14;i++){const x=.01+mod(i*.083+t*.023,.24),y=.467+(i%5)*.016,q=.15+.11*Math.sin(t*1.5+i);dot(x,y,7+i%5,1,'#d7f6ff',q);}

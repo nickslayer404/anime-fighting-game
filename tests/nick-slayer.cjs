@@ -108,8 +108,8 @@ async function checkSprites(){
  // KO and winner use authored end sequences, reset cleans projectile + form.
  {const a=arena(id),[f,q]=a.fighters;place(a,500,592);q.hp=1;tap(a,0,'punch');until(a,()=>a.matchState==='KO');assert.equal(f.animator.current,'victory');assert.equal(q.animator.current,'defeat');steps(a,240);assert.equal(a.matchState,'RESULTS');a.restart();assert.equal(f.hp,5000);assert.equal(q.hp,5000);}
  console.log('PASS Monster Power gauge/10s/base art/5% resistance, reduced-flash VFX, victory/defeat/reset');
- // All six arenas, all nine ordered pairings, all four CPU difficulty settings.
- const stages=window.ARENAS;assert.equal(stages.length,6);
+ // All eight arenas, all nine ordered pairings, all four CPU difficulty settings.
+ const stages=window.ARENAS;assert.equal(stages.length,8);
  // Draw every ordered pairing over the supplied arena backgrounds, not mock art.
  for(const id of ['luffy','enel']){
   const c=CHARACTERS[id],image=await loadImage(path.join(root,c.assetRoot,c.source));
@@ -131,7 +131,7 @@ async function checkSprites(){
    for(const f of a.physics.players){assert.equal(f.y,stage.world.ground);assert(f.x*p.scale+p.offsetX>=0&&f.x*p.scale+p.offsetX<=960);assert(f.y*p.scale+p.offsetY>=0&&f.y*p.scale+p.offsetY<=500);}
   }
  }
- console.log('PASS 54 actual Canvas arena/character combinations, grounded sprites and complete background coverage');
+ console.log('PASS 72 actual Canvas arena/character combinations, grounded sprites and complete background coverage');
  const difficulties=['easy','normal','hard','expert'];
  for(const stage of stages)for(const level of difficulties)for(const aId of ids)for(const bId of ids){
   const a=new CombatArena([CHARACTERS[aId],CHARACTERS[bId]],{presentation:false,world:stage.world,spawnPositions:stage.spawns.combat});
@@ -139,5 +139,5 @@ async function checkSprites(){
   // 12 seconds, legal virtual inputs and fixed timestep; full legacy suite tests long duration.
   for(let i=0;i<1440;i++){step(a);if(a.matchState==='RESULTS')a.restart();assert(a.fighters.every(f=>f.hp>=0&&f.hp<=5000&&f.ability.energy>=0&&f.ability.energy<=100));}
  }
- console.log('PASS 216 CPU simulations (all six stages, 3×3 pairings, four difficulties)');
+ console.log('PASS 288 CPU simulations (all eight stages, 3×3 pairings, four difficulties)');
 })().catch(err=>{console.error(err);process.exitCode=1;});

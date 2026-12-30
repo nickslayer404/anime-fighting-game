@@ -34,7 +34,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  assert(s.choose(0,'luffy'));assert.equal(typeof s.toggleForm,'undefined');assert.equal(s.players[0].form,null);assert.equal(s.players[1].form,null);
  assert(s.confirm(0));assert(s.confirm(1));assert(s.ready);assert(s.start());assert.equal(s.phase,'arena');assert(s.confirmArena('skypiea'));assert.equal(s.phase,'vs');assert(s.players.every(p=>p.form===null));assert.equal(s.advance(400),null);
  assert(s.back());assert.equal(s.phase,'arena');assert(s.cancelArena());assert(s.players.every(p=>p.confirmed));assert.equal(s.phase,'selection');
- s.setMode('training');s.start();s.confirmArena('wano');assert.equal(s.advance(0,true).mode,'training');assert.equal(s.advance(1000,true),null);
+ s.setMode('training');s.start();s.confirmArena('onigashima');assert.equal(s.advance(0,true).mode,'training');assert.equal(s.advance(1000,true),null);
  s.open(['enel','luffy'],'local');assert.equal(s.mode,'local');assert(s.move(0,1));assert.equal(s.players[0].choice,'@random');assert(s.move(0,1));assert.equal(s.players[0].choice,'luffy');
  console.log('PASS registry registration, validation, expansion, one-character mirror defaults, deterministic random, independent picks, normal-only previews, lock/cancel, VS skip/back and once-only start');
  // Use real approved art for every selection preview, every idle frame and form.

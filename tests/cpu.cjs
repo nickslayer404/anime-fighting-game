@@ -103,11 +103,11 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
      check(a);for(const c of a.inputDriver.snapshot().players)if(c)for(const [k,n] of Object.entries(c.stats))accumulate(summary.actions,k,n);
      summary.matches++;summary.byMode[mode]++;totalGames++;
    }
-   assert.equal(summary.matches,48);assert(summary.specials>0&&summary.ultimates>0&&summary.combos>0);
+   assert.equal(summary.matches,64);assert(summary.specials>0&&summary.ultimates>0&&summary.combos>0);
    assert(summary.actions.dash>0&&summary.actions.jump>0&&summary.actions.block>0);
    out[level]=summary;console.log('PASS',level,JSON.stringify(summary));
  }
- assert.equal(totalGames,192);console.log('PASS',totalGames,'matches;',totalTicks,'fixed simulation ticks;',Math.round(totalTicks/120),'simulated seconds');
+ assert.equal(totalGames,256);console.log('PASS',totalGames,'matches;',totalTicks,'fixed simulation ticks;',Math.round(totalTicks/120),'simulated seconds');
  const soak={};
  for(const level of levels){
    const a=make(roster,'spectate',level,stage,'manual',91027);a.setTraining(true);let hits=0,transforms=0,ko=0;
