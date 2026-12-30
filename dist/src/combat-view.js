@@ -31,7 +31,7 @@
       const sx=x=>Math.round(x*k+p.offsetX),sy=y=>Math.round(y*k+p.offsetY);
       c.save();c.imageSmoothingEnabled=false;if(!this.stage){c.fillStyle='#151921';c.fillRect(0,0,this.width,this.height);}
       if(!reducedMotion)c.translate(Math.round(Math.sin(this.age*143)*this.shake*shakeStrength),Math.round(Math.cos(this.age*195)*this.shake*.62*shakeStrength));
-      if(!this.stage)c.drawImage(backdrop,0,0);for(const fighter of arena.fighters)this.abilityView.aura(fighter,p,reducedMotion,reducedFlash,arena.time);this.physicsView.draw(arena.physics,false,p);this.abilityView.attacks(arena,p,reducedMotion,reducedFlash);
+      if(!this.stage)c.drawImage(backdrop,0,0);for(const fighter of arena.fighters)this.abilityView.aura(fighter,p,reducedMotion,reducedFlash,arena.time);this.physicsView.draw(arena.physics,false,p);for(const fighter of arena.fighters)this.abilityView.auraFront(fighter,p,reducedMotion,reducedFlash,arena.time);this.abilityView.attacks(arena,p,reducedMotion,reducedFlash);
       for(const impact of this.impacts){
         const {x,y,age,life,direction,heavy}=impact,q=age/life,px=sx(x),py=sy(y),block=impact.kind==='block';
         c.save();c.globalAlpha=1-q;c.fillStyle=block?'#a1eaff':'#fff0a5';

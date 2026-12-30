@@ -13,7 +13,7 @@
         if(image.naturalWidth!==seq.size[0]||image.naturalHeight!==seq.size[1])throw new Error('Invalid Nick VFX dimensions: '+name);
         loaded.set(name,{...seq,image});
       }
-      if(loaded.size!==4)throw new Error('Missing Nick VFX sequences');
+      if(loaded.size!==5)throw new Error('Missing Nick VFX sequences');
       NickVFX.assets=loaded;
     }
     constructor(){this.reset();}
@@ -31,13 +31,17 @@
       // Capsule is already held in the authored preparation poses.
       return false;
     }
-    aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0}={}){
-      if(f.body.character.id!=='nick-slayer')return false;
+    aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0,front=false}={}){
+      if(f.body.character.id!=='nick-slayer'||f.koState)return false;
       const u=f.ability,trans=u?.transform,cast=u?.cast;
       if(!trans&&!cast)return false;
+      const start=trans?trans.until-trans.duration:cast.start;
       const fade=trans?clamp((trans.until-time)/.35,0,1):clamp((time-cast.start)/(cast.until-cast.start),0,1);
-      const frame=reducedMotion?0:Math.floor(time*12)%8;
-      return this.paint(ctx,'MonsterAura',frame,f.body.x,f.body.y-133,1,2.95,(reducedFlash?.24:.72)*fade,p);
+      const frame=reducedMotion?0:Math.floor(Math.max(0,time-start)*12)%8;
+      // Both layers have an identical source-space root and baseline. Only the
+      // thin foreground sweep is drawn above the character.
+      return this.paint(ctx,front?'ThunderVortexFront':'ThunderVortexBack',frame,
+        f.body.x,f.body.y,f.body.facing,2.25,(reducedFlash?.24:1)*fade,p);
     }
     projectiles(ctx,arena,p,{reducedMotion=false,reducedFlash=false}={}){
       for(const item of arena.projectiles?.items||[]){
