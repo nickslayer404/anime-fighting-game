@@ -20,7 +20,7 @@ const {pathToFileURL}=require('node:url');
     const step=window.CombatArena.prototype.step;
     window.__koTest={request:null,holdAt:null};
     window.CombatArena.prototype.step=function(dt){
-      const f=window.__koTest;
+      const f=window.__koTest;window.__hudArena=this;
       if(f.request&&this.matchState==='FIGHTING'){
         const {winner}=f.request;f.request=null;
         for(const c of this.fighters)c.hp=c.index===winner?c.hp:0;
@@ -51,6 +51,29 @@ const {pathToFileURL}=require('node:url');
    await openMatch(stage,a,b,mode);
    await page.locator('#reduced-motion').setChecked(motion);
    await page.locator('#reduced-flash').setChecked(flash);
+   if(stage==='onigashima'||stage==='dressrosa'){
+    await page.waitForFunction(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).dataset.form==='normal'));
+    assert(await page.evaluate(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).getContext('2d').getImageData(0,0,72,72).data.some((v,i)=>i%4===3&&v>0))));
+    if(stage==='onigashima')await save('hud-v2-01-normal');
+    await page.evaluate(()=>{window.__hudArena.fighters[0].ability.energy=47;window.__hudArena.fighters[1].hp=900;});
+    await page.waitForFunction(()=>document.querySelector('#energy-text-1').textContent==='ULTIMATE 47%'&&document.querySelector('#hp-2').classList.contains('low'));
+    assert(Math.abs(parseFloat(await page.locator('#energy-segment-1-4').evaluate(e=>e.style.backgroundSize))-70)<.01);
+    await page.evaluate(()=>window.__hudArena.fighters.forEach(f=>f.ability.energy=100));
+    await page.waitForFunction(()=>window.previewDiagnostics().hud.readySounds===2);
+    assert(await page.locator('#energy-1').evaluate(e=>e.classList.contains('charged')));
+    await page.waitForTimeout(300);assert.equal((await state()).hud.readySounds,2);
+    if(stage==='onigashima')await save('hud-v2-02-awakening-ready');
+    await page.locator('#canvas').focus();
+    await page.keyboard.press('t');await page.keyboard.press('i');
+    await page.waitForFunction(()=>window.previewDiagnostics().hud.players.every(p=>p.announcement));
+    assert(await page.locator('#awakening-announcements').evaluate(e=>e.classList.contains('simultaneous')));
+    await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.ability.transform));
+    await page.waitForFunction(()=>[1,2].every(n=>document.querySelector('#energy-text-'+n).textContent.startsWith('AWAKENING')));
+    assert(await page.evaluate(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).dataset.form!=='normal')));
+    await save(stage==='onigashima'?'hud-v2-03-active-ultimate':'hud-v2-06-nick-mitsos-active');
+    await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>!p.ability.transform));
+    await page.waitForFunction(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).dataset.form==='normal'));
+   }
    await page.evaluate(winner=>{window.__koTest.holdAt=.32;window.__koTest.request={winner};},winner);
    await page.waitForFunction(()=>{const s=window.previewDiagnostics().combat;return s.matchState==='KO'&&s.koTime>=.32;});
    let s=await state();
@@ -62,6 +85,7 @@ const {pathToFileURL}=require('node:url');
    const css=await page.locator('#ko-emblem').evaluate(el=>({animation:getComputedStyle(el).animationName,opacity:Number(getComputedStyle(el).opacity)}));
    assert.equal(css.animation,motion?'none':'ko-entrance');assert(css.opacity>.95);
    if(['onigashima','skypiea','marineford'].includes(stage))await save(stage+'-knockout');
+   if(stage==='onigashima')await save('hud-v2-04-knockout');
    // After 1.82 seconds the graphic has substantially faded, with no navigation yet.
    await page.evaluate(()=>window.__koTest.holdAt=1.82);
    await page.waitForFunction(()=>window.previewDiagnostics().combat.koTime>=1.82);
@@ -77,9 +101,10 @@ const {pathToFileURL}=require('node:url');
     const buttons=[...document.querySelectorAll('#ko-overlay button')].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom};});
     return {arenaBottom:arena.bottom,navTop:nav.top,bannerTop:banner.top,buttons,overflow:document.documentElement.scrollWidth>innerWidth};
    });
-   assert(layout.bannerTop>=layout.arenaBottom-.5&&layout.navTop>=layout.arenaBottom-.5&&!layout.overflow);
+   assert(layout.bannerTop<layout.arenaBottom&&layout.navTop>=layout.arenaBottom-.5&&!layout.overflow);
    assert.equal(layout.buttons.length,4);assert(layout.buttons.every(b=>Math.abs(b.y-layout.buttons[0].y)<1));
    if(['onigashima','baratie','thriller_bark','dressrosa','skypiea'].includes(stage))await save(stage+'-results');
+   if(stage==='onigashima'){assert.equal(await page.locator('#report-ultimates-1').textContent(),'1');assert.equal(await page.locator('#report-ultimates-2').textContent(),'1');await save('hud-v2-05-victory');}
    if(stage==='onigashima'){
     await page.locator('#global-mute').click();assert(await page.locator('#master-volume-panel').isVisible());
     await page.locator('#quick-master-volume').fill('64');assert.equal((await state()).audio.master,.64);

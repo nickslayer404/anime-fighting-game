@@ -269,9 +269,11 @@
         const {attacker,defender,attack,blocked,count,damage,continued,x,y}=result;
         attack.hitTargets.add(defender.index);attack.confirmed=!blocked;
         attacker.combo=blocked?{count:0,damage:0,expires:0}:{count,damage:(continued?attacker.combo.damage:0)+damage,expires:this.time+attacker.config.comboWindow};
+        const previousHP=defender.hp,wasFull=attacker.ability?.energy>=attacker.ability?.config?.energy.max;
+        const awakened=result.projectile?result.projectile.gaugeEligible===false:!!attacker.ability?.transform;
         defender.receive(result);if(result.projectile?.gaugeEligible!==false)attacker.ability?.reward(result,true);defender.ability?.reward(result,false);
         this.hitStop=Math.max(this.hitStop,attack.move.hitStop*(blocked?.55:1));
-        this.events.push({kind:blocked?'block':'hit',x,y,damage,attacker:attacker.index,defender:defender.index,direction:attack.facing,heavy:attack.type==='heavy',shake:attack.move.shake*(blocked?.5:1),combo:count,effect:attack.ability?.effect??null});
+        this.events.push({kind:blocked?'block':'hit',x,y,damage,actualDamage:previousHP-defender.hp,attackKey:attack.key,character:attacker.body.character.id,awakened,gaugeReady:!wasFull&&attacker.ability?.energy>=attacker.ability?.config?.energy.max,attacker:attacker.index,defender:defender.index,direction:attack.facing,heavy:attack.type==='heavy',shake:attack.move.shake*(blocked?.5:1),combo:count,effect:attack.ability?.effect??null});
       }
       if(this.fighters.some(c=>c.hp<=0))this.endRound();
     }
