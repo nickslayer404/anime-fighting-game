@@ -120,8 +120,27 @@
     $('dummy-controls').hidden=matchMode!=='training';$('training-dummy').value=trainingDummy;
     $('unlimited-health').disabled=matchMode==='cpu'||matchMode==='spectate';
   }
+  // The visual timeline follows the same simulation clock as the two-second KO.
+  // Animations pause with the match and reset on rematch; no extra timers.
+  function syncRoundPresentation(){
+    const phase=mode==='combat'?combat?.matchState:null;
+    const ko=phase==='KO',results=phase==='RESULTS',ended=ko||results;
+    for(const [id,hidden] of [['ko-graphic',!ko],['match-result',!ended],['ko-overlay',!results]]){const el=$(id);if(el.hidden!==hidden)el.hidden=hidden;}
+    if(!ended)return;
+    const draw=combat.winner===null;
+    const delay='-'+Math.min(2,combat.koTime)+'s';
+    // Each CSS animation is paused and sampled at the simulation time.
+    for(const id of ['ko-emblem','ko-impact','victory-banner']){const el=$(id);if(el.style.animationDelay!==delay)el.style.animationDelay=delay;}
+    $('ko-prefix').hidden=!draw;
+    $('match-result').setAttribute('data-outcome',draw?'draw':'winner');
+    const title=draw?'DOUBLE K.O.':'VICTORY';
+    const detail=draw?'Ισοπαλία':'P'+(combat.winner+1)+' · '+matchChars[combat.winner].name+' — Νικητής';
+    if($('ko-title').textContent!==title)$('ko-title').textContent=title;
+    if($('ko-detail').textContent!==detail)$('ko-detail').textContent=detail;
+  }
   function combatStatus(){
     if(!combat)return;
+    syncRoundPresentation();
     const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,p.ability.heavyPhase,tenths(p.ability.heavyRemaining),p.ability.ultimate.ready,tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
     if(signature===lastStatus)return;lastStatus=signature;syncControllerUI();
     for(const [i,p] of s.players.entries()){
@@ -138,8 +157,6 @@
     $('round-number').textContent=String(s.round);$('training-label').hidden=!s.training;
     const label=$('match-announcement');label.hidden=!s.announcement;if(label.textContent!==s.announcement)label.textContent=s.announcement;label.setAttribute('data-state',s.matchState);
     const secs=Math.floor(s.time+1e-8);$('round-time').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
-    $('ko-overlay').hidden=s.matchState!=='RESULTS';$('ko-overlay').classList.toggle('cinematic-result',s.matchState==='RESULTS'&&s.players.some(p=>p.form));$('ko-title').textContent=s.winner===null?'DOUBLE KO!':'K.O.!';
-    $('ko-detail').textContent=s.winner===null?'Ισοπαλία':'P'+(s.winner+1)+' · '+shortName(matchChars[s.winner])+' — Νικητής';
     $('combat-legend').hidden=!combatDebug;
     $('pause-text').textContent=paused?'Αναπαραγωγή':'Παύση';$('pause-icon').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-pressed',String(paused));
   }
@@ -187,11 +204,11 @@
       $(id).classList.toggle('selected',mode===name);$(id).setAttribute('aria-pressed',String(mode===name));
     }
     $('lab-controls').hidden=!lab;$('lab-form-control').hidden=!lab;$('movement-card').hidden=!duel;$('combat-card').hidden=!fight;$('anim-card').hidden=multi;
-    $('combat-hud').hidden=!fight;$('combat-options').hidden=!fight;$('single-hud').hidden=fight;$('single-hud-right').hidden=fight;$('ko-overlay').hidden=!fight||combat?.matchState!=='RESULTS';$('match-announcement').hidden=!fight||!combat?.announcement;
+    $('combat-hud').hidden=!fight;$('combat-options').hidden=!fight;$('single-hud').hidden=fight;$('single-hud-right').hidden=fight;syncRoundPresentation();$('match-announcement').hidden=!fight||!combat?.announcement;
     $('roster-section').hidden=multi;$('reference').hidden=multi;$('single-bottom').hidden=multi;
     for(const id of ['single-direction','single-divider','sprite-boundary-control','zoom-control'])$(id).hidden=multi;
     $('physics-boundary-control').hidden=!duel;$('right-frame-status').hidden=!duel;
-    $('stage-card').classList.toggle('has-stage',multi&&!!currentStage);$('battle-stage-name').textContent=multi&&currentStage?currentStage.config.name:'';$('change-arena').hidden=!hasStartedMatch||!currentStage;$('environment-toggle').checked=environment;$('camera-zoom').value=String(cameraZoom);$('camera-value').textContent=Math.round(cameraZoom*100)+'%';$('stage-card').classList.toggle('duel-active',multi);$('stage-card').classList.toggle('combat-active',fight);$('stage-card').classList.toggle('reduce-motion',reducedMotion);
+    $('stage-card').classList.toggle('has-stage',multi&&!!currentStage);$('battle-stage-name').textContent=multi&&currentStage?currentStage.config.name:'';$('change-arena').hidden=!hasStartedMatch||!currentStage;$('environment-toggle').checked=environment;$('camera-zoom').value=String(cameraZoom);$('camera-value').textContent=Math.round(cameraZoom*100)+'%';$('stage-card').classList.toggle('duel-active',multi);$('stage-card').classList.toggle('combat-active',fight);$('stage-card').classList.toggle('reduce-motion',reducedMotion);$('stage-card').classList.toggle('reduce-flash',reducedFlash);
     $('intro-label').textContent=fight?'ARCADE COMBAT · v0.10.1':duel?'MOVEMENT & PHYSICS':'CHARACTER PREVIEW';
     $('character-name').textContent=multi?matchChars.map(shortName).join(' vs '):character.name;
     $('character-role').textContent=fight?(window.GAME_MODES[matchMode]+(window.controllerTypes(matchMode,trainingDummy).includes('cpu')?' · '+matchDifficulty.toUpperCase():'')):duel?'Local two-player · Movement & Physics':character.role;
@@ -235,7 +252,7 @@
     if(name==='reducedMotion')reducedMotion=!!value;
     if(name==='reducedFlash')reducedFlash=!!value;
     $('reduced-motion').checked=reducedMotion;$('reduced-flash').checked=reducedFlash;
-    $('stage-card').classList.toggle('reduce-motion',reducedMotion);
+    $('stage-card').classList.toggle('reduce-motion',reducedMotion);$('stage-card').classList.toggle('reduce-flash',reducedFlash);
     menu?.sync();
     try{window.localStorage?.setItem('grand-awakening.graphics',JSON.stringify(preferences()));}catch{}
   }
@@ -438,6 +455,12 @@
     if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select')||$('concept-dialog').open)return;
     const key=mode==='combat'&&/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();
     if(mode==='combat'){
+      if(combat?.matchState==='RESULTS'&&['ArrowLeft','ArrowRight'].includes(e.key)&&e.target.closest?.('#ko-overlay')){
+        e.preventDefault();if(e.repeat)return;
+        const buttons=['round-restart','ko-select','ko-arena','ko-main'];const i=buttons.indexOf(e.target.id);
+        if(i!==-1){$(buttons[(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length]).focus({preventScroll:true});uiSound('navigation');}
+        return;
+      }
       const action=combatKeys[key]||duelKeys[key];
       if(action){e.preventDefault();if(!paused&&!e.repeat)combat?.input(...action,true);}
       else if(key==='enter'&&combat?.matchState==='RESULTS'&&!e.target.matches('button')){e.preventDefault();if(!e.repeat){uiSound('confirm');reset();}}
@@ -481,6 +504,7 @@
   $('open-form-lab').addEventListener('click',()=>{if(!combat?.training)return;setMode('testing');selectCharacter(matchChars[0].id);setLabForm(character.abilities?.ultimate.form,'light');});
   for(const id of ['return-selection','ko-select'])$(id).addEventListener('click',()=>{uiSound('back');showSelection();});
   for(const id of ['change-arena','ko-arena'])$(id).addEventListener('click',()=>{uiSound('back');changeArena();});
+  $('ko-main').addEventListener('click',()=>{uiSound('back');showMainMenu();});
   $('round-restart').addEventListener('click',()=>{uiSound('confirm');reset();canvas.focus({preventScroll:true});});
   $('combat-debug').addEventListener('change',e=>{combatDebug=e.target.checked;lastStatus='';status();canvas.focus({preventScroll:true});});
   $('unlimited-health').addEventListener('change',e=>{

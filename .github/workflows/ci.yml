@@ -28,4 +28,12 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/anime-fighting-game/ > /dev/null; then break; fi
             sleep 1
           done
-          GAME_URL=http://127.0.0.1:4173/anime-fighting-game/ npm run test:browser
+          KO_FRAME_DIR=/tmp/ko-previews GAME_URL=http://127.0.0.1:4173/anime-fighting-game/ npm run test:browser
+
+      - name: Upload cinematic K.O. visual checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-ko-previews
+          path: /tmp/ko-previews/
+          if-no-files-found: ignore

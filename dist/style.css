@@ -96,11 +96,6 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 .combo{margin-top:7px;display:inline-block;font-size:clamp(10px,1.6vw,15px);font-weight:900;color:#ffdd85;text-shadow:1px 2px #121520;letter-spacing:.04em}
 .health-p2{text-align:right}
 .health-p2 .combo{color:#9fe9ff}
-.ko-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.ko-panel{padding:10px 24px 16px;text-align:center;pointer-events:auto;background:#151824df;border:1px solid #c7a86a;border-radius:8px;box-shadow:0 12px 40px #0008}
-.ko-panel p{margin:0;color:#ffce70;line-height:1;font-size:clamp(32px,7vw,74px);font-weight:1000;font-style:italic;letter-spacing:-.06em;text-shadow:3px 4px #7f4528}
-.ko-panel strong{display:block;color:#f8ecd5;margin:6px 0 12px;font-size:14px}
-.round-restart{padding:8px 14px;border:1px solid #bca166;background:#ebc77f;border-radius:5px;color:#1b1b24;font-weight:800;cursor:pointer}
 .combat-keys{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding-top:10px}
 .combat-keys div{display:flex;align-items:center;gap:3px;white-space:nowrap}
 .combat-keys span{font-size:11px;color:#b4bdcc;margin-left:3px}
@@ -114,7 +109,7 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 .hit-key{color:#ff836b;background:#ff836b33}
 .hurt-key{color:#66f3bb;background:#66f3bb22}
 .reserved-label{font-size:10px;line-height:1.7;color:#9ba5b6;margin:0}
-@media(max-width:520px){.combat-hud{inset:7px 8px auto;gap:6px;grid-template-columns:minmax(0,1fr) 41px minmax(0,1fr)}.round-badge strong{font-size:17px}.round-badge span{font-size:7px}.round-badge #training-label{font-size:6px}.health-name{margin-bottom:3px}.ko-panel{padding:6px 12px 9px}.ko-panel strong{font-size:12px;margin:4px 0 6px}.round-restart{font-size:11px;padding:5px 8px}}
+@media(max-width:520px){.combat-hud{inset:7px 8px auto;gap:6px;grid-template-columns:minmax(0,1fr) 41px minmax(0,1fr)}.round-badge strong{font-size:17px}.round-badge span{font-size:7px}.round-badge #training-label{font-size:6px}.health-name{margin-bottom:3px}}
 @media(max-width:600px){.mode-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* v0.6: keep the complete arena visible even with additional controls. */
@@ -162,20 +157,11 @@ dialog{background:#171922;color:#eee;border:1px solid #555967;border-radius:12px
 .lab-form-control select{appearance:none;min-width:0;max-width:70%;padding:8px 26px 8px 10px;background:#1a1d29 linear-gradient(45deg,transparent 50%,#a7acbb 50%) calc(100% - 13px) 50%/5px 5px no-repeat;border:1px solid #4f5565;border-radius:6px;color:#f4f4f6;font:inherit}
 .form-lab-link{margin-top:8px;text-align:left;width:100%}
 
-/* Keep authored KO art visible below the compact round-result notice. */
-.ko-overlay.cinematic-result{place-items:start center;padding-top:clamp(54px,12%,102px)}
-.cinematic-result .ko-panel{padding:7px 16px;gap:4px}
-.cinematic-result .ko-panel p{font-size:clamp(18px,3vw,34px);line-height:1}
 
 /* v0.10.1: fixed HUD, restrained announcements, unobscured KO presentation. */
 .match-announcement{position:absolute;inset:30% 0 auto;z-index:2;pointer-events:none;text-align:center;color:#fff4d2;font-size:clamp(38px,9vw,108px);font-weight:1000;font-style:italic;line-height:1;letter-spacing:-.05em;-webkit-text-stroke:1px #321a1b;text-shadow:0 3px #8e3d25,0 6px 12px #08080b;filter:drop-shadow(0 0 7px #0009)}
 .match-announcement[data-state="INTRO"]{inset:25% 0 auto;font-size:clamp(22px,5vw,58px);letter-spacing:.04em}
 .match-announcement[data-state="FIGHTING"]{color:#ffdc81}
-.match-announcement[data-state="KO"]{inset:20% 0 auto;font-size:clamp(32px,7vw,80px);color:#ffd47c}
-.ko-overlay{z-index:3}
-.ko-overlay:not([hidden]) .ko-panel{animation:results-in .28s ease-out both}
-@keyframes results-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.reduce-motion .ko-overlay:not([hidden]) .ko-panel{animation:none}
 .match-announcement[hidden]{display:none}
 #round-time{font-variant-numeric:tabular-nums;letter-spacing:0}
 
