@@ -52,6 +52,11 @@
       }
       c.restore();
     }
+    auraFront(fighter,p,reducedMotion,reducedFlash=false,time=0){
+      const id=fighter.body.character.id,opts={reducedMotion,reducedFlash,time,front:true};
+      if(id==='nick-slayer')this.nick?.aura(this.ctx,fighter,p,opts);
+      else if(id==='mitsos')this.mitsos?.aura(this.ctx,fighter,p,opts);
+    }
     attacks(arena,p,reducedMotion,reducedFlash=false){
       const c=this.ctx,k=p.scale,sx=x=>Math.round(x*k+p.offsetX),sy=y=>Math.round(y*k+p.offsetY);
       for(const fighter of arena.fighters){

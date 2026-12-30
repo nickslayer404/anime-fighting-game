@@ -1,0 +1,643 @@
+{
+  "ThunderVortexBack": {
+    "sourceDimensions": [
+      1774,
+      887
+    ],
+    "atlasDimensions": [
+      584,
+      292
+    ],
+    "frames": [
+      {
+        "source": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "visible": [
+          57,
+          8,
+          384,
+          430
+        ],
+        "removedPixels": 56367,
+        "visiblePixels": 54362
+      },
+      {
+        "source": [
+          444,
+          0,
+          887,
+          444
+        ],
+        "visible": [
+          58,
+          9,
+          387,
+          432
+        ],
+        "removedPixels": 65773,
+        "visiblePixels": 55300
+      },
+      {
+        "source": [
+          887,
+          0,
+          1330,
+          444
+        ],
+        "visible": [
+          55,
+          9,
+          382,
+          430
+        ],
+        "removedPixels": 63609,
+        "visiblePixels": 54828
+      },
+      {
+        "source": [
+          1330,
+          0,
+          1774,
+          444
+        ],
+        "visible": [
+          59,
+          9,
+          385,
+          428
+        ],
+        "removedPixels": 65141,
+        "visiblePixels": 54368
+      },
+      {
+        "source": [
+          0,
+          444,
+          444,
+          887
+        ],
+        "visible": [
+          58,
+          9,
+          387,
+          427
+        ],
+        "removedPixels": 58561,
+        "visiblePixels": 55694
+      },
+      {
+        "source": [
+          444,
+          444,
+          887,
+          887
+        ],
+        "visible": [
+          58,
+          10,
+          382,
+          427
+        ],
+        "removedPixels": 66392,
+        "visiblePixels": 56861
+      },
+      {
+        "source": [
+          887,
+          444,
+          1330,
+          887
+        ],
+        "visible": [
+          56,
+          9,
+          392,
+          427
+        ],
+        "removedPixels": 61254,
+        "visiblePixels": 55197
+      },
+      {
+        "source": [
+          1330,
+          444,
+          1774,
+          887
+        ],
+        "visible": [
+          51,
+          9,
+          386,
+          427
+        ],
+        "removedPixels": 61650,
+        "visiblePixels": 55295
+      }
+    ],
+    "scale": 0.3
+  },
+  "ThunderVortexFront": {
+    "sourceDimensions": [
+      1774,
+      887
+    ],
+    "atlasDimensions": [
+      584,
+      292
+    ],
+    "frames": [
+      {
+        "source": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "visible": [
+          80,
+          258,
+          375,
+          396
+        ],
+        "removedPixels": 17231,
+        "visiblePixels": 8524
+      },
+      {
+        "source": [
+          444,
+          0,
+          887,
+          444
+        ],
+        "visible": [
+          65,
+          240,
+          379,
+          396
+        ],
+        "removedPixels": 20927,
+        "visiblePixels": 10593
+      },
+      {
+        "source": [
+          887,
+          0,
+          1330,
+          444
+        ],
+        "visible": [
+          63,
+          218,
+          375,
+          393
+        ],
+        "removedPixels": 22077,
+        "visiblePixels": 11696
+      },
+      {
+        "source": [
+          1330,
+          0,
+          1774,
+          444
+        ],
+        "visible": [
+          57,
+          198,
+          384,
+          383
+        ],
+        "removedPixels": 19965,
+        "visiblePixels": 11163
+      },
+      {
+        "source": [
+          0,
+          444,
+          444,
+          887
+        ],
+        "visible": [
+          64,
+          193,
+          382,
+          380
+        ],
+        "removedPixels": 18662,
+        "visiblePixels": 11953
+      },
+      {
+        "source": [
+          444,
+          444,
+          887,
+          887
+        ],
+        "visible": [
+          65,
+          216,
+          382,
+          379
+        ],
+        "removedPixels": 25379,
+        "visiblePixels": 10284
+      },
+      {
+        "source": [
+          887,
+          444,
+          1330,
+          887
+        ],
+        "visible": [
+          62,
+          241,
+          372,
+          392
+        ],
+        "removedPixels": 31659,
+        "visiblePixels": 9177
+      },
+      {
+        "source": [
+          1330,
+          444,
+          1774,
+          887
+        ],
+        "visible": [
+          71,
+          255,
+          373,
+          397
+        ],
+        "removedPixels": 32357,
+        "visiblePixels": 8910
+      }
+    ],
+    "scale": 0.3
+  },
+  "rage-lightning": {
+    "sourceDimensions": [
+      1774,
+      887
+    ],
+    "atlasDimensions": [
+      584,
+      292
+    ],
+    "frames": [
+      {
+        "source": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "visible": [
+          47,
+          17,
+          392,
+          415
+        ],
+        "removedPixels": 23704,
+        "visiblePixels": 46324
+      },
+      {
+        "source": [
+          444,
+          0,
+          887,
+          444
+        ],
+        "visible": [
+          35,
+          12,
+          398,
+          415
+        ],
+        "removedPixels": 23541,
+        "visiblePixels": 46768
+      },
+      {
+        "source": [
+          887,
+          0,
+          1330,
+          444
+        ],
+        "visible": [
+          38,
+          11,
+          407,
+          415
+        ],
+        "removedPixels": 25037,
+        "visiblePixels": 50759
+      },
+      {
+        "source": [
+          1330,
+          0,
+          1774,
+          444
+        ],
+        "visible": [
+          45,
+          15,
+          405,
+          415
+        ],
+        "removedPixels": 26480,
+        "visiblePixels": 47203
+      },
+      {
+        "source": [
+          0,
+          444,
+          444,
+          887
+        ],
+        "visible": [
+          49,
+          10,
+          404,
+          414
+        ],
+        "removedPixels": 25810,
+        "visiblePixels": 45961
+      },
+      {
+        "source": [
+          444,
+          444,
+          887,
+          887
+        ],
+        "visible": [
+          46,
+          10,
+          392,
+          414
+        ],
+        "removedPixels": 27486,
+        "visiblePixels": 47579
+      },
+      {
+        "source": [
+          887,
+          444,
+          1330,
+          887
+        ],
+        "visible": [
+          50,
+          22,
+          406,
+          414
+        ],
+        "removedPixels": 25231,
+        "visiblePixels": 44807
+      },
+      {
+        "source": [
+          1330,
+          444,
+          1774,
+          887
+        ],
+        "visible": [
+          49,
+          10,
+          396,
+          414
+        ],
+        "removedPixels": 27428,
+        "visiblePixels": 47473
+      }
+    ],
+    "scale": 0.3
+  },
+  "ear-steam": {
+    "sourceDimensions": [
+      1774,
+      887
+    ],
+    "atlasDimensions": [
+      312,
+      124
+    ],
+    "frames": [
+      {
+        "source": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "visible": [
+          173,
+          179,
+          379,
+          308
+        ],
+        "removedPixels": 35331,
+        "visiblePixels": 16909
+      },
+      {
+        "source": [
+          444,
+          0,
+          887,
+          444
+        ],
+        "visible": [
+          121,
+          148,
+          382,
+          330
+        ],
+        "removedPixels": 29596,
+        "visiblePixels": 28834
+      },
+      {
+        "source": [
+          887,
+          0,
+          1330,
+          444
+        ],
+        "visible": [
+          77,
+          115,
+          391,
+          351
+        ],
+        "removedPixels": 25679,
+        "visiblePixels": 44994
+      },
+      {
+        "source": [
+          1330,
+          0,
+          1774,
+          444
+        ],
+        "visible": [
+          33,
+          78,
+          399,
+          354
+        ],
+        "removedPixels": 41144,
+        "visiblePixels": 63043
+      },
+      {
+        "source": [
+          0,
+          444,
+          444,
+          887
+        ],
+        "visible": [
+          63,
+          83,
+          399,
+          338
+        ],
+        "removedPixels": 53945,
+        "visiblePixels": 53333
+      },
+      {
+        "source": [
+          444,
+          444,
+          887,
+          887
+        ],
+        "visible": [
+          98,
+          121,
+          393,
+          338
+        ],
+        "removedPixels": 48875,
+        "visiblePixels": 39011
+      },
+      {
+        "source": [
+          887,
+          444,
+          1330,
+          887
+        ],
+        "visible": [
+          118,
+          151,
+          376,
+          322
+        ],
+        "removedPixels": 40092,
+        "visiblePixels": 26181
+      },
+      {
+        "source": [
+          1330,
+          444,
+          1774,
+          887
+        ],
+        "visible": [
+          159,
+          172,
+          378,
+          306
+        ],
+        "removedPixels": 35728,
+        "visiblePixels": 17834
+      }
+    ],
+    "scale": 0.18
+  },
+  "anger-mark": {
+    "sourceDimensions": [
+      2172,
+      724
+    ],
+    "atlasDimensions": [
+      132,
+      33
+    ],
+    "frames": [
+      {
+        "source": [
+          0,
+          0,
+          543,
+          724
+        ],
+        "visible": [
+          143,
+          221,
+          425,
+          496
+        ],
+        "removedPixels": 6449,
+        "visiblePixels": 29842
+      },
+      {
+        "source": [
+          543,
+          0,
+          1086,
+          724
+        ],
+        "visible": [
+          105,
+          188,
+          438,
+          520
+        ],
+        "removedPixels": 10365,
+        "visiblePixels": 43825
+      },
+      {
+        "source": [
+          1086,
+          0,
+          1629,
+          724
+        ],
+        "visible": [
+          71,
+          153,
+          470,
+          558
+        ],
+        "removedPixels": 12272,
+        "visiblePixels": 66279
+      },
+      {
+        "source": [
+          1629,
+          0,
+          2172,
+          724
+        ],
+        "visible": [
+          102,
+          193,
+          430,
+          516
+        ],
+        "removedPixels": 8350,
+        "visiblePixels": 42976
+      }
+    ],
+    "scale": 0.052
+  }
+}

@@ -20,11 +20,11 @@ async function checkSprites(){
   f.bitmap=c; f.alphaBounds=[0,0,w,h];
  }return count;};
  assert.equal(await verify(N.animations,N.assetRoot),118);
- assert.equal(await verify(window.MITSOS_VFX,'assets/vfx/mitsos/'),36);
+ assert.equal(await verify(window.MITSOS_VFX,'assets/vfx/mitsos/'),40);
  await MitsosVFX.load({image:load});
  const a=new window.Animator(N),c=createCanvas(400,300),ctx=c.getContext('2d');
  for(const [key,seq] of Object.entries(N.animations)){a.play(key,{restart:true});for(let i=0;i<seq.frames.length;i++){a.seek(i);ctx.clearRect(0,0,400,300);a.draw(ctx,200,260,1,1.5);const right=ctx.getImageData(0,0,400,300).data;ctx.clearRect(0,0,400,300);a.draw(ctx,200,260,-1,1.5);const left=ctx.getImageData(0,0,400,300).data;assert(right.some(x=>x)&&left.some(x=>x));}}
- console.log('PASS 118 authored character + 36 VFX crops, transparent padding, nonempty alpha, pivots, Canvas both facings');
+ console.log('PASS 118 authored character + 40 VFX crops, transparent padding, nonempty alpha, pivots, Canvas both facings');
 }
 (async()=>{
  await checkSprites();
