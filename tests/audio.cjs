@@ -5,7 +5,7 @@ class Node{constructor(){this.gain=new Param();this.frequency=new Param();this.s
 const context={state:'suspended',currentTime:10,destination:{},sources:[],oscillators:[],createGain:()=>new Node(),createBufferSource(){const n=new Node();this.sources.push(n);return n},createOscillator(){const n=new Node();this.oscillators.push(n);return n},async resume(){this.state='running'},async decodeAudioData(){return {duration:88}}};
 const storage={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32};
-const audio=new window.GameAudio({uiAssets:{},menuPlaylist:[],rng,storage,contextFactory:()=>context,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
+const audio=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuPlaylist:[],rng,storage,contextFactory:()=>context,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
 const settle=()=>new Promise(r=>setImmediate(r));
 (async()=>{
   assert.equal(audio.settings.master,1);assert.equal(audio.settings.music,.4);
@@ -19,14 +19,14 @@ const settle=()=>new Promise(r=>setImmediate(r));
   audio.knockout();assert(audio.fading);assert.deepEqual(env.gain.calls.at(-1),['ramp',0,12]);assert.equal(old.stops.at(-1),12);
   audio.set('music',.5);assert.deepEqual(env.gain.calls.at(-1),['ramp',0,12]);audio.startRound();assert(old.disconnected);assert.notEqual(audio.track.id,selected);assert(!audio.source);await settle();audio.fight();assert(audio.source);assert.notEqual(audio.source,old);
   const second=audio.track.id;audio.stop();assert(!audio.source&&!audio.active);audio.startRound();assert.notEqual(audio.track.id,second);await settle();audio.fight();assert(audio.source);audio.stop();
-  const next=new window.GameAudio({uiAssets:{},menuPlaylist:[],storage,contextFactory:()=>context,fetcher:async()=>({ok:false})});assert.equal(next.settings.master,.7);assert.equal(next.settings.music,.5);assert.equal(next.settings.sfx,.8);assert.equal(next.settings.muted,false);
+  const next=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuPlaylist:[],storage,contextFactory:()=>context,fetcher:async()=>({ok:false})});assert.equal(next.settings.master,.7);assert.equal(next.settings.music,.5);assert.equal(next.settings.sfx,.8);assert.equal(next.settings.muted,false);
   next.startRound();next.unlock();next.fight();await settle();assert.equal(next.status,'unavailable');assert(!next.source);
   // Cancel an outstanding decode; it cannot start the stale source on another screen.
-  let resolve;const late=new window.GameAudio({uiAssets:{},menuPlaylist:[],contextFactory:()=>context,fetcher:()=>new Promise(r=>resolve=r)});
+  let resolve;const late=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuPlaylist:[],contextFactory:()=>context,fetcher:()=>new Promise(r=>resolve=r)});
   late.startRound();late.unlock();late.fight();await settle();late.stop();resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)});await settle();assert(!late.source);assert.equal(late.status,'idle');
   // Uniform selection without immediate repetition across arbitrary arena choices.
   const counts={a:0,c:0,d:0}, transitions={a:{c:0,d:0},c:{a:0,d:0},d:{a:0,c:0}};
-  const chooser=new window.GameAudio({uiAssets:{},menuPlaylist:[],rng});
+  const chooser=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuPlaylist:[],rng});
   const arenaCounts=Array.from({length:8},()=>({a:0,c:0,d:0}));
   for(let i=0;i<18000;i++){const id=chooser.pick().id,prev=chooser.lastTrack;assert.notEqual(id,prev);counts[id]++;arenaCounts[i%8][id]++;if(prev)transitions[prev][id]++;chooser.lastTrack=id;}
   for(const n of Object.values(counts))assert(Math.abs(n-6000)<300);
@@ -34,9 +34,9 @@ const settle=()=>new Promise(r=>setImmediate(r));
   for(const row of Object.values(transitions)){const [a,b]=Object.values(row);assert(Math.abs(a-b)<250);}
   // The theme is selected once, independently of battle choices.
   const menuCounts={sails:0,golden:0};
-  for(let i=0;i<10000;i++){const m=new window.GameAudio({uiAssets:{},menuRng:rng});menuCounts[m.menuTrack.id]++;}
+  for(let i=0;i<10000;i++){const m=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuRng:rng});menuCounts[m.menuTrack.id]++;}
   assert(Math.abs(menuCounts.sails-5000)<250);
-  const m=new window.GameAudio({uiAssets:{},menuRng:()=>.9,rng,contextFactory:()=>context,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
+  const m=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuRng:()=>.9,rng,contextFactory:()=>context,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
   context.currentTime=20;m.unlock();await settle();
   assert.equal(m.menuTrack.id,'golden');assert(m.menuSource.loop);assert.equal(m.menuSource.loopEnd,88);
   const theme=m.menuSource;context.currentTime=32;
@@ -52,7 +52,7 @@ const settle=()=>new Promise(r=>setImmediate(r));
   m.stop();assert(!m.menuSource&&!m.source&&!m.menuWanted);
   // Real asset URLs decoded through the existing SFX gain, never the music gain.
   const calls=[];const uiContext={...context,state:'suspended',currentTime:100,sources:[],async decodeAudioData(bytes){return {duration:.6,bytes}}};
-  const u=new window.GameAudio({menuRng:()=>0,contextFactory:()=>uiContext,fetcher:async url=>{calls.push(url);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}}});
+  const u=new window.GameAudio({ultimateAssets:{},menuRng:()=>0,contextFactory:()=>uiContext,fetcher:async url=>{calls.push(url);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}}});
   u.unlock();await settle();assert.equal(u.uiBuffers.size,3);assert.equal(calls.filter(s=>s.includes('/sfx/ui/')).length,3);
   const originalTheme=u.menuSource;assert(originalTheme);
   assert(u.ui('navigation'));const nav=u.uiVoice;assert.equal(nav.connectedTo,u.sfxGain);assert(!nav.loop);assert(!u.ui('navigation'));assert.equal(u.uiVoice,nav);
@@ -65,7 +65,7 @@ const settle=()=>new Promise(r=>setImmediate(r));
   uiContext.currentTime+=.5;assert(u.ui('navigation'));u.uiVoice.onended();assert(!u.uiVoice);
   assert.equal(u.snapshot().ui.plays.navigation,2);assert.equal(u.snapshot().ui.plays.confirm,1);assert.equal(u.snapshot().ui.plays.back,1);
   u.stop();assert(!u.uiPending&&!u.uiVoice&&!u.menuSource);
-  const missing=new window.GameAudio({menuPlaylist:[],contextFactory:()=>uiContext,fetcher:async()=>({ok:false})});
+  const missing=new window.GameAudio({ultimateAssets:{},menuPlaylist:[],contextFactory:()=>uiContext,fetcher:async()=>({ok:false})});
   missing.unlock();await settle();assert.equal(missing.uiBuffers.size,0);assert(!missing.ui('confirm'));missing.stop();assert(!missing.uiPending);
   console.log('PASS UI SFX: asset preload/decode, one voice, rapid-repeat suppression, navigation priority, gains/mute, uninterrupted main theme, scene transitions, missing assets and cleanup');
   console.log('PASS menu: 10,000 random selections, same theme across navigation, mute, serial fade, exact offset, KO/results, rematch and interrupted transition',menuCounts);

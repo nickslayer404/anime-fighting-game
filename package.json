@@ -5,7 +5,7 @@
   "description": "HTML5 Canvas anime pixel art arcade fighting game",
   "scripts": {
     "test": "node scripts/test-all.cjs",
-    "test:browser": "node tests/aura-browser.cjs && node tests/polish-browser.cjs && node tests/browser.cjs && node tests/audio-browser.cjs && node tests/ko-browser.cjs",
+    "test:browser": "node tests/aura-browser.cjs && node tests/polish-browser.cjs && node tests/browser.cjs && node tests/audio-browser.cjs && node tests/ko-browser.cjs && node tests/ultimate-audio-browser.cjs",
     "serve": "node scripts/serve-project.cjs",
     "prepare:audio": "node scripts/prepare-audio.cjs",
     "pretest": "npm run prepare:audio",
