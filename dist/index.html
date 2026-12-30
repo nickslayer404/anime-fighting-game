@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GRAND AWAKENING</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=cinematic-ko">
   <link rel="stylesheet" href="selection.css">
   <link rel="stylesheet" href="arena.css?v=arena-expansion">
   <link rel="stylesheet" href="main-menu.css?v=grand-awakening-3">
+  <link rel="stylesheet" href="match-results.css?v=1">
   <script defer src="assets/characters/luffy/character.js"></script>
   <script defer src="assets/characters/enel/character.js"></script>
   <script defer src="assets/characters/nick-slayer/frames.js"></script>
@@ -49,7 +50,7 @@
   <script defer src="src/arena-selection.js?v=ui-sfx-1"></script>
   <script defer src="src/audio.js?v=ui-sfx-1"></script>
   <script defer src="src/main-menu.js?v=ui-sfx-1"></script>
-  <script defer src="src/preview.js?v=mitsos-v2"></script>
+  <script defer src="src/preview.js?v=cinematic-ko"></script>
 </head>
 <body class="menu-landing">
   <button id="global-mute" class="global-mute" type="button" aria-label="Mute all audio" aria-pressed="false" title="Mute all audio"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
@@ -156,9 +157,22 @@
             <div class="health-side health-p2"><div class="health-name"><strong id="health-name-2">Player 2</strong><span id="hud-controller-2" class="cpu-label" hidden>CPU</span><span id="hp-text-2">5000 / 5000</span></div><div class="health-track" id="hp-2" role="progressbar" aria-label="Player 2 HP" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="5000"><div id="hp-trail-2" class="health-trail"></div><div id="hp-fill-2" class="health-fill"></div></div><div class="energy-row"><div class="energy-track" id="energy-2" role="progressbar" aria-label="Player 2 Ultimate Gauge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="energy-fill" id="energy-fill-2"></div></div><span id="energy-text-2">ULTIMATE 0%</span></div><div class="readiness"><span id="ready-special-2">U SPECIAL</span><span id="ready-ultimate-2">I ULTIMATE</span></div><div class="transform-meter" id="transform-2" hidden><span id="transform-text-2"></span><div class="transform-track"><div id="transform-fill-2"></div></div></div><div class="combo" id="combo-2" hidden></div></div>
           </div>
           <div id="match-announcement" class="match-announcement" role="status" aria-live="polite" hidden></div>
-          <div id="ko-overlay" class="ko-overlay" hidden><div class="ko-panel"><p id="ko-title">KO!</p><strong id="ko-detail"></strong><button id="round-restart" class="round-restart" type="button">Rematch ↵</button><button id="ko-arena" class="round-restart" type="button">Change Arena</button><button id="ko-select" class="round-restart" type="button">Character Select</button></div></div>
+          <div id="ko-graphic" class="ko-graphic" aria-hidden="true" hidden>
+            <div id="ko-emblem" class="ko-emblem"><span id="ko-impact" class="ko-impact"></span><span id="ko-prefix" class="ko-prefix" hidden>DOUBLE</span><span class="ko-word" data-text="K.O.">K.O.</span></div>
+          </div>
           <div id="toast" class="toast" role="status" hidden></div>
         </div>
+        <section id="match-result" class="match-result" aria-label="Match result" hidden>
+          <div id="victory-banner" class="victory-banner" role="status" aria-live="polite">
+            <span id="ko-title" class="victory-tag">VICTORY</span><strong id="ko-detail"></strong>
+          </div>
+          <nav id="ko-overlay" class="result-actions" aria-label="Post-match navigation" hidden>
+            <button id="round-restart" class="result-button result-primary" type="button">Rematch <kbd>↵</kbd></button>
+            <button id="ko-select" class="result-button" type="button">Character Select</button>
+            <button id="ko-arena" class="result-button" type="button">Change Arena</button>
+            <button id="ko-main" class="result-button" type="button">Main Menu</button>
+          </nav>
+        </section>
         <div class="stage-controls">
           <div id="single-direction" class="group" hidden aria-label="Κατεύθυνση">
             <button id="left" data-facing="-1" aria-label="Αριστερά" title="Αριστερά">←</button>

@@ -1,0 +1,106 @@
+/* Original arcade knockout artwork. No new sprites or gameplay effects. */
+.match-announcement[data-state="KO"] {
+  /* Keep the semantic announcement while the decorative graphic is visible. */
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}
+.ko-graphic {
+  position:absolute; z-index:3; inset:24% 0 auto; display:grid;
+  place-items:center; pointer-events:none; isolation:isolate;
+}
+.ko-emblem {
+  position:relative; display:grid; justify-items:center; align-items:center;
+  width: min(68%, 530px); padding: 2% 5% 3%;
+  animation:ko-entrance 2s linear both paused;
+  transform-origin:center;
+}
+.ko-impact {
+  position:absolute; inset:0 -8%; z-index:-1;
+  background:linear-gradient(100deg, transparent 2%, #b9221680 20%, #5f140e 49%, #df5c1880 78%, transparent 98%);
+  clip-path:polygon(0 61%,24% 45%,12% 27%,36% 31%,29% 7%,49% 20%,68% 0,65% 24%,91% 13%,83% 40%,100% 44%,81% 58%,95% 74%,73% 71%,82% 95%,50% 80%,24% 100%,29% 74%,4% 86%,18% 63%);
+  animation:ko-impact 2s linear both paused;
+}
+.ko-word {
+  position:relative; display:block; font-family:Impact, "Arial Black", system-ui, sans-serif;
+  font-weight:1000; font-style:italic; font-size:clamp(44px, 11vw, 130px);
+  letter-spacing:-.08em; line-height:.94; padding:0 .13em .1em .02em;
+  color:#ffb039; transform:skewX(-9deg);
+  -webkit-text-stroke:clamp(2px,.55vw,7px) #381017;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 2px 0 #f7b648) drop-shadow(0 5px 0 #721d19) drop-shadow(0 7px 5px #09060ad9);
+}
+.ko-word::after {
+  content:attr(data-text); position:absolute; inset:0; padding:inherit;
+  background:linear-gradient(180deg,#fff1ad 1%,#ffd465 27%,#ff9434 47%,#f44224 73%,#9f181d 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  -webkit-text-stroke:0; pointer-events:none;
+}
+.ko-prefix {
+  color:#f8d575; font:900 italic clamp(14px,3.8vw,40px)/1 system-ui,sans-serif;
+  letter-spacing:.16em; text-shadow:2px 2px #4c171b,0 0 5px #120a0b;
+  transform:skewX(-9deg); margin-bottom:.12em;
+}
+@keyframes ko-entrance {
+  0% { opacity:0; transform:scale(.62) rotate(-5deg) }
+  9% { opacity:1; transform:scale(1.09) rotate(-2deg) }
+  18%,60% { opacity:1; transform:scale(1) rotate(-2deg) }
+  100% { opacity:0; transform:scale(.96) rotate(-2deg) }
+}
+@keyframes ko-impact {
+  0% { opacity:0; transform:scale(.68) }
+  12% { opacity:.9; transform:scale(1.12) }
+  30% { opacity:.55; transform:scale(1) }
+  70%,100% { opacity:0; transform:scale(1.05) }
+}
+.match-result {
+  flex:none; display:grid; padding:10px 12px 12px; gap:9px;
+  background:linear-gradient(115deg,#231927,#151724 60%,#272020);
+  border-top:1px solid #ac7c42;
+}
+.victory-banner {
+  position:relative; isolation:isolate; overflow:hidden; display:flex;
+  align-items:center; justify-content:center; gap:12px; min-height:42px;
+  padding:7px 22px; color:#ffe9ac; text-align:center;
+  background:linear-gradient(100deg,transparent 1%,#5e3c21 18%,#28202a 49%,#50321f 82%,transparent 99%);
+  animation:victory-arrive 2s linear both paused;
+}
+.victory-banner:before,.victory-banner:after {
+  content:""; position:absolute; pointer-events:none; left:7%;right:7%; height:1px;
+  background:linear-gradient(90deg,transparent,#e6ad58,transparent);
+}
+.victory-banner:before{top:0}.victory-banner:after{bottom:0}
+.victory-tag {
+  flex:none; font-size:clamp(11px,1.8vw,19px); letter-spacing:.13em; font-weight:950;
+  font-style:italic; color:#ffd377; transform:skewX(-6deg);
+}
+.victory-banner strong { font-size:clamp(13px,2.1vw,22px); font-weight:850; line-height:1.15; overflow-wrap:anywhere; }
+.match-result[data-outcome="draw"] .victory-tag {color:#ffd9aa}
+@keyframes victory-arrive {
+  0%,24% { opacity:0; transform:translateX(-22px) }
+  48%,100% { opacity:1; transform:translateX(0) }
+}
+.result-actions {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.result-button {
+  min-height:38px; border:1px solid #8b6b43; border-radius:4px; background:#242131;
+  padding:7px 5px; font-size:clamp(11px,1.25vw,14px); font-weight:750;
+  color:#f7e3b8; line-height:1.2; text-align:center; cursor:pointer;
+}
+.result-primary {background:linear-gradient(180deg,#fbd994,#c18b3b); color:#21151c; border-color:#fcde9b; box-shadow:inset 0 0 0 1px #deaa64}
+.result-primary kbd { background:#5b3e20; border-color:#956a36; color:#fff1cf; font-size:10px; padding:1px 5px; margin-left:3px; }
+.result-button:hover,.result-button:focus-visible {border-color:#9ce7ef; outline:2px solid #9ce7ef; outline-offset:1px}
+.reduce-flash .ko-impact,.reduce-motion .ko-impact {display:none}
+.reduce-motion .ko-emblem,.reduce-motion .victory-banner {animation:none;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce) {
+  .ko-emblem,.victory-banner {animation:none;opacity:1;transform:none}
+  .ko-impact {display:none}
+}
+@media (max-width:520px) {
+  .ko-graphic {inset:30% 0 auto}
+  .ko-emblem{width:63%; padding:0 3% 2%}
+  .ko-word{font-size:clamp(40px,14vw,72px);filter:drop-shadow(0 2px 0 #f7b648) drop-shadow(0 3px 0 #721d19)}
+  .match-result{padding:7px 8px 8px;gap:7px}
+  .victory-banner{gap:7px;padding:5px 10px;min-height:34px}
+  .result-actions{gap:4px}
+  .result-button{font-size:11px;min-height:42px;padding:4px 3px;overflow-wrap:anywhere}
+  .result-primary kbd{display:none}
+}
