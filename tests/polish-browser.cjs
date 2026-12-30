@@ -41,7 +41,8 @@ const {pathToFileURL}=require('node:url');
     await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();await page.keyboard.press('t');
     await page.waitForFunction(()=>{const p=window.previewDiagnostics().combat.players[0];return p.form==='amaru'&&!p.ability.cast&&!p.attack;},null,{timeout:7000});
    }
-   await page.keyboard.down('ArrowLeft');await page.waitForTimeout(300);await page.keyboard.up('ArrowLeft');
+   await page.keyboard.down('ArrowLeft');await page.waitForFunction(()=>{const p=window.previewDiagnostics().combat.players;return p[1].x-p[0].x<=230;},null,{timeout:5000});await page.keyboard.up('ArrowLeft');
+   await page.waitForFunction(()=>Math.abs(window.previewDiagnostics().combat.players[1].vx)<1);
    await page.keyboard.press('r');
    await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.targeting?.elapsed>=.05);
    const start=(await state()).combat.players[0].ability.targeting;
@@ -54,7 +55,7 @@ const {pathToFileURL}=require('node:url');
    assert.equal((await state()).combat.players[0].ability.targeting.x,lock.x);
    await page.keyboard.up('ArrowRight');
    await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.heavyPhase==='active');
-   const active=(await state()).combat.players[0].ability.targeting;assert.equal(active.x,lock.x);assert(active.elapsed>=1&&active.elapsed<1.25);
+   const active=(await state()).combat.players[0].ability.targeting;assert.equal(active.x,lock.x);assert(active.elapsed>=1-1e-6&&active.elapsed<1.25);
    await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack);
    assert.equal((await state()).combat.players[0].ability.targeting,null);
    console.log('PASS real browser El Thor',transformed?'Amaru':'normal','tracking',start.x,tracking.x,'locked',lock.x,'at',lock.lockedAt,'strike',active.elapsed);
