@@ -108,5 +108,5 @@ async function checkSprites(){
    a.restart();
   }
  }
- console.log('PASS 96 ordered arena matchups, simultaneous ultimates, 384 CPU runs and rematches');
+ console.log('PASS 128 ordered arena matchups, simultaneous ultimates, 512 CPU runs and rematches');
 })().catch(err=>{console.error(err);process.exitCode=1;});

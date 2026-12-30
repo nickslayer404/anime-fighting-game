@@ -27,6 +27,6 @@ for(const id of ids){
  {const a=arena(id),[f]=a.fighters;f.ability.energy=100;tap(a,'jump');step(a,8);assert(!f.body.grounded);const y=f.body.y;tap(a,'ultimate');a.input(0,'right',true);step(a);assert(f.ability.cast&&!f.body.grounded);step(a,6);assert(f.body.y<y&&f.body.x>300);step(a,150);assert(f.ability.transform&&f.body.grounded);}
  console.log('PASS',id,'moving attacks/block/ultimate both directions, recovery lock, armor damage + KO, airborne cast, phase events');
 }
-assert.equal(window.ARENAS.length,6);assert(!window.ARENAS.some(a=>a.id==='enies-lobby'));assert(window.ARENAS.some(a=>a.id==='dressrosa'));
+assert.equal(window.ARENAS.length,8);assert(!window.ARENAS.some(a=>a.id==='enies-lobby'));assert(window.ARENAS.some(a=>a.id==='dressrosa'));
 const a=arena('nick-slayer'),[f]=a.fighters;a.input(0,'crouch',true);step(a,50);assert.equal(f.animator.current,'crouch');assert.equal(f.animator.index,3);a.input(0,'crouch',false);step(a,10);assert(f.animator.index<3);step(a,50);assert.equal(f.animator.current,'idle');
-console.log('PASS crouch transition, hold and reverse; exactly six stages');
+console.log('PASS crouch transition, hold and reverse; exactly eight stages');

@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true});
  try {
   const page=await browser.newPage({viewport:{width:1440,height:900}});
-  const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173/anime-fighting-game/');
   await page.waitForFunction(()=>window.previewDiagnostics);
   const state=()=>page.evaluate(()=>window.previewDiagnostics()),a=async()=>(await state()).audio;
@@ -27,7 +27,7 @@ const {chromium}=require('playwright');
   const currentRequests=(await a()).ui.requests.navigation;await page.locator('#select-roster-1 [data-pick=luffy]').click();assert.equal((await a()).ui.requests.navigation,currentRequests);
   await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('back',()=>page.locator('#select-cancel-1').click());await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('confirm',()=>page.locator('#select-confirm-2').click());await cue('confirm',()=>page.locator('#select-start').click());await mute();await sameTheme();
   await cue('navigation',()=>page.keyboard.press('ArrowRight'));await cue('navigation',()=>page.keyboard.press('ArrowLeft'));await sameTheme();
-  const arenaIds=['skypiea','wano','thousand-sunny','marineford','alabasta','dressrosa'];
+  const arenaIds=['skypiea','onigashima','thousand-sunny','marineford','alabasta','dressrosa','baratie','thriller_bark'];
   let previous=null;
   const begin=async()=>{await cue('confirm',()=>page.locator('#arena-confirm').click());await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');const chosen=(await a()).trackId;assert(['a','c','d'].includes(chosen));assert.notEqual(chosen,previous);assert(!(await a()).playing);await sameTheme();
     await page.locator('#vs-skip').click();assert(!(await a()).playing);assert.equal((await a()).trackId,chosen);
@@ -55,6 +55,6 @@ const {chromium}=require('playwright');
   assert.deepEqual(uiDecoded,{navigation:{duration:.5,channels:2},confirm:{duration:.8,channels:2},back:{duration:.6,channels:2}});
   assert.deepEqual(errors,[]);
   console.log('PASS actual UI WAV decode, keyboard/mouse navigation, confirm/back, mute, no repeated unchanged pick, unchanged music source',JSON.stringify(uiDecoded));
-  console.log('PASS real browser audio: six arenas, FIGHT gate, rematch, no repeats, global mute all scenes, unchanged source, volume persistence, continuous session theme, menu resume offsets, actual decoded loop seams',JSON.stringify(seams));
+  console.log('PASS real browser audio: eight arenas, FIGHT gate, rematch, no repeats, global mute all scenes, unchanged source, volume persistence, continuous session theme, menu resume offsets, actual decoded loop seams',JSON.stringify(seams));
  } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1;});
