@@ -63,8 +63,8 @@
         }
         if(Number.isFinite(a.targetX)&&attack.phase!=='recovery'){
           const tx=sx(a.targetX),gy=sy(arena.world.ground),width=Math.round(a.targetWidth*k);
-          c.save();c.strokeStyle='#7ed6ff';c.lineWidth=2;c.globalAlpha=active.length?.75:.62;c.strokeRect(tx-width/2,gy-7,width,10);
-          c.fillStyle='#55b7fd';c.globalAlpha=active.length?.22:.1;c.fillRect(tx-width/2,Math.max(0,sy(arena.world.ground-520)),width,gy-Math.max(0,sy(arena.world.ground-520)));
+          c.save();c.strokeStyle=a.targetLocked?'#ffd482':'#7ed6ff';c.lineWidth=a.targetLocked?3:2;c.globalAlpha=active.length?.75:.72;c.strokeRect(tx-width/2,gy-7,width,10);
+          c.fillStyle=a.targetLocked&&!active.length?'#e4b75c':'#55b7fd';c.globalAlpha=active.length?.22:.1;c.fillRect(tx-width/2,Math.max(0,sy(arena.world.ground-520)),width,gy-Math.max(0,sy(arena.world.ground-520)));
           c.restore();
           if(active.length){
             const top=Math.max(0,sy(arena.world.ground-520)),d=(gy-top)/10,j=reducedMotion?0:Math.sin(this.clock*9)*7;
@@ -72,7 +72,7 @@
             this.bolt([[tx+24,top],[tx+8,top+d*3.2],[tx+27,top+d*6.2],[tx+11,gy]],'#3e84df');
             c.save();c.fillStyle='#a8e7ff';c.globalAlpha=.55;for(let i=0;i<8;i++)c.fillRect(tx-31+i*9,gy-3-(i%3)*7,4,3);c.restore();
           }else{
-            c.save();c.fillStyle='#a6dcff';c.font='bold 11px monospace';c.textAlign='center';c.fillText('TARGET',tx,gy-12);c.restore();
+            c.save();c.fillStyle=a.targetLocked?'#ffe6a1':'#a6dcff';c.font='bold 11px monospace';c.textAlign='center';c.fillText(a.targetLocked?'LOCKED':'TRACKING',tx,gy-12);c.restore();
           }
         }else if(active.length&&!reducedMotion&&!fighter.body.animator.form){
           // Speed lines follow the actual stretched artwork; never draw a replacement limb.

@@ -61,7 +61,14 @@
       if(clock===a)return;
       const form=this.combatForm(attack.key);
       a.play(form?attack.key:attack.move.animation,{form,loop:false});
-      if(form)a.seekTime(clock.progress*a.duration);
+      const phases=attack.move.phases,presentation=this.ability?.config?.special?.presentation;
+      if(form&&phases&&presentation){
+        // Phase partition matches authored transformed poses rather than
+        // normal-sheet duration ratios. Collision still uses the normal clock.
+        const list=presentation[attack.phase],frames=a.animation.frames;
+        const q=clamp(1-attack.phaseRemaining/phases[attack.phase],0,.999999),pos=q*list.length;
+        const i=list[Math.floor(pos)];a.seek(i,(pos%1)*frames[i].duration);
+      }else if(form)a.seekTime(clock.progress*a.duration);
       else a.seek(clock.index,clock.elapsed);
       a.setRate(clock.rate);
       if(clock.finished){a.finished=true;a.elapsed=a.frame.duration;}
@@ -234,6 +241,7 @@
       for(const c of this.fighters)c.prepare(dt,this.time,this,this.fighters[1-c.index]);
       this.physics.step(dt,this.fighters.map(c=>c.policy()));
       for(const c of this.fighters)c.animate(dt,this.time);
+      for(const c of this.fighters)c.ability?.trackSpecial(this,this.fighters[1-c.index]);
       const results=[];
       // Same resolution for melee, targeted specials and independent projectiles.
       const collect=({attacker,defender,attack,hurt,box,projectile=null,sourceX=attacker.body.x})=>{

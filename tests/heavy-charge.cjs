@@ -61,7 +61,7 @@ function charge(f,p=projection,opt={}){return Charge.sample(f,p,opt);}
      step(a);assert(++ticking<350);
    }
    for(let i=0;i<2;i++){
-     assert.equal(seen[i].size,8);const duration=ids[i]==='luffy'?1:1.5;
+     assert.equal(seen[i].size,8);const duration=ids[i]==='luffy'?.65:1;
      for(const n of counts[i])assert(Math.abs(n-duration*120/8)<=1,'frame held for equal share of preparation');
      assert(phases[i].has('active')&&phases[i].has('recovery'));
    }

@@ -4,8 +4,8 @@
   // attacking-hand centers in the original preparation sprites (facing right).
   const URL='assets/vfx/heavy-charge/atlas.webp',W=256,H=320,PX=128,PY=168,COUNT=8;
   const config={
-    luffy:{row:0,size:.50,hands:{normal:[[55,41],[75,33]],'gear-second':[[99,62],[90,60]]}},
-    enel:{row:1,size:.54,hands:{normal:[[77,59],[79,55],[97,51]],amaru:[[95,82],[85,77],[96,43],[94,43]]}}
+    luffy:{row:0,size:.50,hands:{normal:[[55,41],[75,33]],'gear-second':[[99,62],[90,60],[49,40]]}},
+    enel:{row:1,size:.54,hands:{normal:[[77,59],[79,55],[97,51]],amaru:[[95,82],[85,77],[96,43],[94,43],[109,61]]}}
   };
   class HeavyChargeView{
     static async load(loader){

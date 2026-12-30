@@ -6,7 +6,7 @@
     special:{
       name:'Monster Toss',effect:'monster',
       projectile:{speed:550,range:650,spawnFrame:8,offsetX:96,offsetY:-150,width:30,height:30},
-      move:{animation:'special',rate:1,damage:200,hitStun:.50,knockback:312.5,lift:92.5,hitStop:.0825,shake:7.5,lunge:0,cooldown:0,phases:{preparation:1.25,active:.25,recovery:.50},chains:[],cancelFrames:[0,0],active:[{frame:8,boxes:[]},{frame:9,boxes:[]}]}
+      move:{animation:'special',rate:1,damage:200,hitStun:.50,knockback:312.5,lift:92.5,hitStop:.0825,shake:7.5,lunge:0,cooldown:0,phases:{preparation:0.85,active:.25,recovery:.50},chains:[],cancelFrames:[0,0],active:[{frame:8,boxes:[]},{frame:9,boxes:[]}]}
     },
     ultimate:{
       name:'Monster Power',cost:100,activation:.60,duration:10,effect:'monster-aura',

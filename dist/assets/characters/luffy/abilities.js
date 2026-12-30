@@ -4,8 +4,9 @@
   global.CHARACTERS.luffy.abilities={
     energy:{max:100,initial:0,rewards:{light:5,heavy:7,airLight:5,airHeavy:7,special:10}},
     special:{
+      presentation:{preparation:[0,1,2],active:[3,4,5,6],recovery:[7,8,9]},
       name:'Gum-Gum Pistol',effect:'elastic',
-      move:{animation:'special',rate:2.1,damage:200,hitStun:.48,knockback:325,lift:75,hitStop:.08,shake:7,lunge:0,cooldown:0,phases:{preparation:1,active:.25,recovery:0.45},chains:[],cancelFrames:[0,0],
+      move:{animation:'special',rate:2.1,damage:200,hitStun:.48,knockback:325,lift:75,hitStop:.08,shake:7,lunge:0,cooldown:0,phases:{preparation:0.65,active:.25,recovery:0.45},chains:[],cancelFrames:[0,0],
         active:[
           {frame:2,boxes:[{x:32,y:-135,w:82,h:38}]},
           {frame:3,boxes:[{x:32,y:-135,w:162,h:38}]},
