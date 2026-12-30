@@ -957,3 +957,6 @@ rate are preserved. If the browser disallows audio or a clip fails to preload,
 the activation still proceeds and the voice is not replayed late.
 `tests/ultimate-audio.cjs` checks asset hashes and fixed-step routing;
 `tests/ultimate-audio-browser.cjs` checks actual Web Audio starts and lifecycle.
+
+### Quick Master Volume
+The persistent speaker opens a nonmodal volume panel with an immediate 0–100% master gain, percentage display and independent mute toggle. Mute preserves the selected master level. The panel and Settings share the existing persisted audio preferences and Web Audio buses; no music source is restarted. Escape or an outside click dismisses the panel without activating the underlying game control. The match simulation continues while the panel is open.

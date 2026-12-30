@@ -81,6 +81,12 @@ const {pathToFileURL}=require('node:url');
    assert.equal(layout.buttons.length,4);assert(layout.buttons.every(b=>Math.abs(b.y-layout.buttons[0].y)<1));
    if(['onigashima','baratie','thriller_bark','dressrosa','skypiea'].includes(stage))await save(stage+'-results');
    if(stage==='onigashima'){
+    await page.locator('#global-mute').click();assert(await page.locator('#master-volume-panel').isVisible());
+    await page.locator('#quick-master-volume').fill('64');assert.equal((await state()).audio.master,.64);
+    await page.locator('#round-restart').click();assert.equal((await state()).combat.matchState,'RESULTS');assert(!(await page.locator('#master-volume-panel').isVisible()));
+    await page.locator('#global-mute').click();await page.locator('#quick-mute').click();assert((await state()).audio.muted);
+    await page.locator('#quick-mute').click();assert(!(await state()).audio.muted);await page.keyboard.press('Escape');assert.equal((await state()).combat.matchState,'RESULTS');
+
     for(const viewport of [{width:768,height:600},{width:390,height:844},{width:320,height:568}]){
      await page.setViewportSize(viewport);
      const boxes=await page.evaluate(()=>{const c=document.querySelector('#canvas').getBoundingClientRect(),n=document.querySelector('#ko-overlay').getBoundingClientRect();return {c:c.bottom,n:n.top,x:document.documentElement.scrollWidth,w:innerWidth,b:[...document.querySelectorAll('#ko-overlay button')].map(e=>e.getBoundingClientRect().y)}});
