@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css?v=cinematic-ko">
   <link rel="stylesheet" href="selection.css">
   <link rel="stylesheet" href="arena.css?v=arena-expansion">
-  <link rel="stylesheet" href="main-menu.css?v=grand-awakening-3">
+  <link rel="stylesheet" href="main-menu.css?v=quick-volume-1">
   <link rel="stylesheet" href="match-results.css?v=1">
   <script defer src="assets/characters/luffy/character.js"></script>
   <script defer src="assets/characters/enel/character.js"></script>
@@ -50,10 +50,15 @@
   <script defer src="src/arena-selection.js?v=ui-sfx-1"></script>
   <script defer src="src/audio.js?v=ultimate-voice-1"></script>
   <script defer src="src/main-menu.js?v=ui-sfx-1"></script>
-  <script defer src="src/preview.js?v=ultimate-voice-1"></script>
+  <script defer src="src/preview.js?v=quick-volume-1"></script>
 </head>
 <body class="menu-landing">
-  <button id="global-mute" class="global-mute" type="button" aria-label="Mute all audio" aria-pressed="false" title="Mute all audio"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
+  <button id="global-mute" class="global-mute" type="button" aria-label="Master Volume, 100%" aria-expanded="false" aria-controls="master-volume-panel" title="Master Volume, 100%"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
+  <section id="master-volume-panel" class="master-volume-panel" aria-labelledby="quick-master-label" hidden>
+    <div class="quick-volume-heading"><label id="quick-master-label" for="quick-master-volume">Master Volume</label><output id="quick-master-value" for="quick-master-volume">100%</output></div>
+    <input id="quick-master-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Master Volume">
+    <button id="quick-mute" type="button" class="quick-mute" aria-pressed="false">Mute</button>
+  </section>
   <header class="topbar">
     <div class="brand"><div class="brand-icon" aria-hidden="true">✦</div><div><strong>GRAND AWAKENING</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
     <div class="top-status"><button id="main-menu-home" class="secondary" type="button">Main Menu</button><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
