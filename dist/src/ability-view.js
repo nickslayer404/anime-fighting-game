@@ -87,14 +87,14 @@
       }
       this.nick?.projectiles(c,arena,p,{reducedMotion,reducedFlash});this.mitsos?.projectiles(c,arena,p,{reducedMotion,reducedFlash});
     }
-    overlay({reducedMotion=false,reducedFlash=false,cinematic=true}={}){
+    overlay({reducedMotion=false,reducedFlash=false,cinematic=true,externalUltimate=false}={}){
       const c=this.ctx,w=this.width,h=this.height;
       if(!reducedFlash&&this.flash>0){c.save();c.globalAlpha=this.flash*.9;c.fillStyle=this.flashColor;c.fillRect(0,0,w,h);c.restore();}
       const ultimate=this.announcements.some(a=>a.slot==='ultimate'&&a.age<.42);
       if(ultimate&&cinematic&&!reducedMotion){
         c.save();c.fillStyle='#0a0d16';c.globalAlpha=.68;c.fillRect(0,0,w,15);c.fillRect(0,h-25,w,25);c.restore();
       }
-      const announcements=this.announcements;
+      const announcements=externalUltimate?this.announcements.filter(a=>a.slot!=='ultimate'):this.announcements;
       for(const [i,a] of announcements.entries()){
         const center=announcements.length>1?w*(a.player===0?.26:.74):w/2,y=161;
         const color=a.effect==='rage'||a.effect==='wrench'?'#ff8b67':a.effect?.startsWith('monster')?'#8cffb0':a.effect==='elastic'||a.effect==='steam'?'#ffd3a0':'#b0e8ff',size=announcements.length>1?18:a.slot==='ultimate'?24:21;

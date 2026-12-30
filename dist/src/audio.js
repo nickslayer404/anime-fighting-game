@@ -276,7 +276,7 @@
     effect(event){
       // Original short, non-musical arcade sound effects, routed separately.
       if(!this.ctx||this.ctx.state!=='running'||this.settings.muted||!this.settings.master||!this.settings.sfx)return;
-      const spec={hit:[115,42,.12,'triangle'],block:[430,170,.075,'square'],ability:[440,120,.18,'sine'],transformStart:[95,250,.22,'triangle'],ko:[140,42,.3,'triangle']}[event.kind];
+      const spec={hit:[115,42,.12,'triangle'],block:[430,170,.075,'square'],ability:[440,120,.18,'sine'],transformStart:[95,250,.22,'triangle'],ko:[140,42,.3,'triangle'],awakeningReady:[390,940,.18,'sine']}[event.kind];
       if(!spec)return;
       const [from,to,len,type]=spec,t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
       o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
