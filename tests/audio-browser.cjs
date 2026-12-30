@@ -16,14 +16,16 @@ const {chromium}=require('playwright');
   assert.equal((await a()).music,.4);assert(!(await a()).playing);await mute();await page.locator('#global-mute').focus();await page.keyboard.press('Enter');assert(await page.locator('#master-volume-panel').isVisible());await page.locator('#quick-mute').focus();await page.keyboard.press('Space');assert((await a()).muted);await page.keyboard.press('Space');assert(!(await a()).muted);await page.keyboard.press('Escape');assert(!(await page.locator('#master-volume-panel').isVisible()));await waitMenu();themeId=(await a()).menu.trackId;themeGeneration=(await a()).menu.generation;assert(['sails','golden'].includes(themeId));
   await page.waitForFunction(()=>window.previewDiagnostics().audio.ui.ready===3);
   // The quick panel drives the real Web Audio master bus without touching the category gains.
-  await page.evaluate(()=>{const apply=GameAudio.prototype.apply;GameAudio.prototype.apply=function(){apply.call(this);if(this.ctx)window.__quickGain={master:this.masterGain.gain.value,music:this.musicGain.gain.value,sfx:this.sfxGain.gain.value};};});
+  await page.evaluate(()=>{const apply=GameAudio.prototype.apply;GameAudio.prototype.apply=function(){apply.call(this);if(this.ctx)window.__quickBus=this;};});
   const quick=page.locator('#quick-master-volume'),panel=page.locator('#master-volume-panel'),speaker=page.locator('#global-mute');
   await speaker.click();assert.equal(await speaker.getAttribute('aria-expanded'),'true');
   await quick.fill('42');assert.equal((await a()).master,.42);assert.equal(await page.locator('#quick-master-value').innerText(),'42%');
-  const gain=()=>page.evaluate(()=>window.__quickGain);
-  assert(Math.abs((await gain()).master-.42)<.001);const channels=await gain();
-  await page.locator('#quick-mute').click();assert.equal((await gain()).master,0);assert.equal((await a()).master,.42);
-  await page.locator('#quick-mute').click();assert(Math.abs((await gain()).master-.42)<.001);assert.equal((await gain()).music,channels.music);assert.equal((await gain()).sfx,channels.sfx);
+  // AudioParam exposes the last rendered value; allow one render quantum to apply the schedule.
+  const gain=()=>page.evaluate(()=>({master:window.__quickBus.masterGain.gain.value,music:window.__quickBus.musicGain.gain.value,sfx:window.__quickBus.sfxGain.gain.value}));
+  const expectGain=value=>page.waitForFunction(value=>Math.abs(window.__quickBus.masterGain.gain.value-value)<.001,value,{timeout:2000});
+  await expectGain(.42);const channels=await gain();
+  await page.locator('#quick-mute').click();await expectGain(0);assert.equal((await a()).master,.42);
+  await page.locator('#quick-mute').click();await expectGain(.42);assert.equal((await gain()).music,channels.music);assert.equal((await gain()).sfx,channels.sfx);
   await quick.focus();await page.keyboard.press('Home');assert.equal((await a()).master,0);assert.equal(await page.locator('#global-mute-icon').innerText(),'🔇');
   await page.keyboard.press('ArrowRight');assert.equal((await a()).master,.01);await page.keyboard.press('End');assert.equal((await a()).master,1);
   const box=await quick.boundingBox();await page.mouse.move(box.x+box.width*.75,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.25,box.y+box.height/2,{steps:5});assert((await a()).master<.4);await page.mouse.up();
@@ -67,7 +69,7 @@ const {chromium}=require('playwright');
     }return result;
   });
   assert.equal(seams.length,5);for(const s of seams){assert(['sails','golden'].includes(s.id)?s.duration>113&&s.duration<119:s.duration>87&&s.duration<89);assert(s.maxJump<.035,JSON.stringify(s));assert(s.minRms>.0015,JSON.stringify(s));}
-  await page.reload();await page.waitForFunction(()=>window.previewDiagnostics);assert.equal((await a()).master,.71);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);assert(!(await a()).playing);await mute();
+  await speaker.click();await page.locator('#quick-mute').click();await page.reload();await page.waitForFunction(()=>window.previewDiagnostics);assert((await a()).muted);assert.equal((await a()).master,.71);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);assert(!(await a()).playing);await mute();
   const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await mobile.goto(process.env.GAME_URL||'http://127.0.0.1:4173/anime-fighting-game/');await mobile.waitForFunction(()=>window.previewDiagnostics);await mobile.locator('#global-mute').tap();await mobile.locator('#quick-mute').tap();assert(await mobile.evaluate(()=>window.previewDiagnostics().audio.muted));await mobile.locator('#quick-mute').tap();assert(!(await mobile.evaluate(()=>window.previewDiagnostics().audio.muted)));await mobile.locator('#global-mute').tap();await mobile.waitForFunction(()=>window.previewDiagnostics().audio.ui.ready===3);await mobile.locator('#menu-credits').tap();assert.equal(await mobile.evaluate(()=>window.previewDiagnostics().audio.ui.plays.confirm),1);await mobile.locator('#menu-credits-back').tap();assert.equal(await mobile.evaluate(()=>window.previewDiagnostics().audio.ui.plays.back),1);await mobile.close();
   const uiDecoded=await page.evaluate(async()=>{const ctx=new OfflineAudioContext(2,48000,48000);const out={};for(const [kind,url] of Object.entries(window.UI_SFX)){const r=await fetch(url);if(!r.ok)throw Error('Missing '+url);const b=await ctx.decodeAudioData(await r.arrayBuffer());out[kind]={duration:b.duration,channels:b.numberOfChannels};}return out;});
   assert.deepEqual(uiDecoded,{navigation:{duration:.5,channels:2},confirm:{duration:.8,channels:2},back:{duration:.6,channels:2}});
