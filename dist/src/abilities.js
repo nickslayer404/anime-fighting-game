@@ -96,6 +96,9 @@
         b.vx=0;this.animate(time);
       }
       arena.events.push({kind:'ability',player:o.index,slot,name:a.name,effect:a.effect,x:b.x,y:b.y,shake:slot==='ultimate'?6:2});
+      // A presentation-only notification at the accepted fixed simulation tick.
+      // No audio operation can modify or delay the ability state.
+      if(slot==='ultimate')arena.onUltimateAccepted?.({character:b.character.id,player:o.index,time});
       return true;
     }
     animate(time){

@@ -295,6 +295,7 @@
     if(pair.length!==2||pair.some(c=>!c||!registry.isPlayable(c.id)))throw new Error('Invalid matchup');
     // Immutable authored assets are reused. Every round has two new runtime fighters.
     const c=asset?.config;const nextArena=new PhysicsArena(pair,c?{...c.world,spawnPositions:c.spawns.movement}:{}),nextCombat=new CombatArena(pair,c?{world:c.world,spawnPositions:c.spawns.combat}:{});
+    nextCombat.onUltimateAccepted=event=>{try{audio.ultimateAccepted(event);}catch{}};
     if(gameMode==='training'){
       nextCombat.setTraining(true);nextCombat.setUnlimitedEnergy(trainingEnergyPreference);
     }

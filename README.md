@@ -940,3 +940,20 @@ Unified official update: 40 approved source frames from the V2 delta pack (four 
 - Dressrosa — Corrida Colosseum replaces Enies Lobby in the six-stage active roster. Original supplied WebP retained byte-for-byte, 1672×941; 352×198 thumbnail; independent subtle crowd and banner glints, disabled with reduced motion. No independent banner/crowd sprite layers exist in the flattened source, so no true waving animation is claimed.
 - Nick's approved stats, both prior fighters' damage/timing, gauge rules and the projectile collision box, speed and range remain unchanged. The projectile body and trail are rendered separately, with the nominal visual scale increased from .90 to .99. The baked held capsule requires no duplicate charge VFX.
 - Local native Chromium launch is blocked by a missing executable; the real browser suite is retained for GitHub Actions. Canvas integration and deterministic simulation tests remain available locally.
+
+### Ultimate activation voice update
+
+The four supplied MP3 voice clips are stored unmodified in
+`dist/assets/audio/sfx/ultimate/`. The accepted fixed-step Ultimate activation
+emits a presentation-only notification; Web Audio starts the cached sample
+synchronously at its current audio clock, not on the animation or draw event.
+Independent one-shot sources support simultaneous/mirror activations. Music
+runs through a separate 0.60 duck gain while voices are active and restores
+linearly to 1.00 over 250 ms after the final voice ends or is stopped. The
+existing master/music/SFX/mute settings and combat cues remain in place.
+No changes to Ultimate costs, durations, character modifiers or combat rules.
+Gain-only normalization reserves headroom; original MP3 bytes and playback
+rate are preserved. If the browser disallows audio or a clip fails to preload,
+the activation still proceeds and the voice is not replayed late.
+`tests/ultimate-audio.cjs` checks asset hashes and fixed-step routing;
+`tests/ultimate-audio-browser.cjs` checks actual Web Audio starts and lifecycle.
