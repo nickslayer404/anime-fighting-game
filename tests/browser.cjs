@@ -232,6 +232,7 @@ const {chromium}=require('playwright');
     for(const pair of pairs){
       await page.locator('#return-selection').click();await match(pair[0],pair[1],true,stage);
       assert.equal((await state()).stage,stage);
+      await page.locator('#reduced-motion').uncheck();
       await page.locator('#training-dummy').selectOption('manual');
       await page.locator('#unlimited-energy').check();
       await page.locator('#canvas').focus();
@@ -263,6 +264,7 @@ const {chromium}=require('playwright');
   }
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('#arena-cancel').click();
+  await page.locator('#select-cancel-1').click();await page.locator('#select-cancel-2').click();
   await match('mitsos','mitsos',true,'dressrosa');
   await page.locator('#training-dummy').selectOption('manual');
   assert.equal(await page.locator('#special-name-1').textContent(),'Wrench Toss');
