@@ -9,6 +9,8 @@
       if(!c.dimensions?.every(v=>Number.isFinite(v)&&v>0)||c.dimensions.length!==2||!Number.isFinite(c.groundPixel)||c.groundPixel<=0||c.groundPixel>=c.dimensions[1]||!c.spawns?.combat||!c.spawns?.movement||!c.camera||!c.effects)throw Error('Incomplete stage: '+c.id);
       for(const row of [c.spawns.combat,c.spawns.movement])if(row.length!==2||row.some(x=>x<w.minX||x>w.maxX)||row[0]>=row[1])throw Error('Invalid stage spawns: '+c.id);
       const art=stageArt(c);if(art.x>0||art.y>0||art.x+art.w<w.width||art.y+art.h<w.height)throw Error('Stage artwork does not cover logical world: '+c.id);
+      const bounds=c.camera.bounds||art;
+      if(bounds.x<art.x-1e-8||bounds.y<art.y-1e-8||bounds.x+bounds.w>art.x+art.w+1e-8||bounds.y+bounds.h>art.y+art.h+1e-8)throw Error('Camera envelope outside artwork: '+c.id);
       this.entries.set(c.id,c);return this;
     }
     get ids(){return [...this.entries.keys()];}
@@ -25,15 +27,15 @@
   }
   function stageArt(c){const w=c.camera.artWidth,h=w*c.dimensions[1]/c.dimensions[0];return {x:(c.world.width-w)/2,y:c.world.ground-c.groundPixel*h/c.dimensions[1],w,h};}
   class StageCamera{
-    constructor(config,width,height){this.config=config;this.width=width;this.height=height;this.art=stageArt(config);this.reset();}
+    constructor(config,width,height){this.config=config;this.width=width;this.height=height;this.art=stageArt(config);this.bounds=config.camera.bounds||this.art;this.reset();}
     reset(){this.initialized=false;this.zoom=1;this.x=0;this.y=0;this.projection=null;}
     update(arena,ms=0,{reducedMotion=false,paused=false,maxZoom=this.config.camera.defaultZoom,introFocus=0}={}){
-      const {width:W,height:H,art,config:c}=this,w=arena.world,base=Math.max(Math.min(W/w.width,H/w.height),W/art.w,H/art.h);
+      const {width:W,height:H,bounds,config:c}=this,w=arena.world,base=Math.max(Math.min(W/w.width,H/w.height),W/bounds.w,H/bounds.h);
       const ext=arena.players.map(f=>{const b=f.animator.bounds(f.x,f.y,f.facing,f.character.scale,true);return b?{left:Math.min(f.x-32,b.x),right:Math.max(f.x+32,b.x+b.w),top:Math.min(f.y-f.config.standingHeight,b.y),bottom:Math.max(f.y,b.y+b.h)}:{left:f.x-40,right:f.x+40,top:f.y-f.config.standingHeight,bottom:f.y};});
       const left=Math.min(...ext.map(b=>b.left)),right=Math.max(...ext.map(b=>b.right)),top=Math.min(...ext.map(b=>b.top)),bottom=Math.max(...ext.map(b=>b.bottom));
       // Camera units are relative to the old fit (1×). Never reveal pixels outside
       // the flattened art; a narrow/wide viewport may need a higher coverage floor.
-      const camera=c.camera, floor=Math.max(camera.minZoom, W/(base*art.w), H/(base*art.h));
+      const camera=c.camera, floor=Math.max(camera.minZoom, W/(base*bounds.w), H/(base*bounds.h));
       const normalCap=clamp(Number(maxZoom)||camera.defaultZoom,floor,camera.maxZoom);
       const focus=reducedMotion?0:clamp(introFocus,0,1),cap=normalCap+(Math.max(normalCap,1.48)-normalCap)*focus;
       const gap=Math.abs(arena.players[0].x-arena.players[1].x);
@@ -45,7 +47,7 @@
       if(!this.initialized||reducedMotion)this.zoom=targetZoom;
       else if(!paused)this.zoom=clamp(this.zoom+(targetZoom-this.zoom)*lerp,floor,fit);
       else this.zoom=clamp(this.zoom,floor,Math.max(camera.maxZoom,cap));
-      const scale=base*this.zoom,vw=W/scale,vh=H/scale,loX=art.x,hiX=art.x+art.w-vw,loY=art.y,hiY=art.y+art.h-vh;
+      const scale=base*this.zoom,vw=W/scale,vh=H/scale,loX=bounds.x,hiX=bounds.x+bounds.w-vw,loY=bounds.y,hiY=bounds.y+bounds.h-vh;
       const tx=clamp((reducedMotion?w.width/2:(left+right)/2)-vw/2,loX,Math.max(loX,hiX));
       let ty=w.ground-vh*(w.ground/w.height);
       if(!reducedMotion){ty=Math.min(ty,top-12);ty=Math.max(ty,bottom-vh+14);}

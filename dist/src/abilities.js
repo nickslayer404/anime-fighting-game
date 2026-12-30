@@ -17,7 +17,7 @@
     const frames=character.animations[m.animation].frames,indices=m.active.map(a=>sourceFrame(character,m.animation,a.frame));
     if(Math.min(...indices)<1||Math.max(...indices)>=frames.length-1)throw new Error('Heavy needs authored preparation and recovery frames: '+character.id);
     if(s.projectile&&(!['speed','range','width','height'].every(k=>valid(s.projectile[k],1))||!['offsetX','offsetY'].every(k=>Number.isFinite(s.projectile[k]))||s.projectile.spawnFrame!==Math.min(...indices)||s.targeting))throw new Error('Invalid projectile: '+character.id);
-    if(s.targeting&&(!['minRange','maxRange','width'].every(k=>valid(s.targeting[k],1))||s.targeting.maxRange<s.targeting.minRange))throw new Error('Invalid targeting: '+character.id);
+    if(s.targeting&&(!['minRange','maxRange','width'].every(k=>valid(s.targeting[k],1))||s.targeting.maxRange<s.targeting.minRange||!valid(s.targeting.lockAt,0)||s.targeting.lockAt>=m.phases.preparation))throw new Error('Invalid targeting: '+character.id);
     if(!valid(u.activation,.05)||!valid(u.duration,.05)||!u.pose?.frames?.length||u.pose.frames.some(i=>sourceFrame(character,u.pose.animation,i)<0)||!Object.keys(neutral).every(k=>valid(u.modifiers?.[k],.05)))throw new Error('Invalid ultimate/pose: '+character.id);
     return c;
   }
@@ -64,6 +64,20 @@
         arena.events.push({kind:'transformStart',player:this.owner.index,effect:u.effect,name:u.name,shake:4});
       }
     }
+    targetPosition(arena,opponent,facing){
+      const cfg=this.config.special.targeting,b=this.owner.body;
+      const d=clamp((opponent.body.x-b.x)*facing,cfg.minRange,cfg.maxRange);
+      // Keep the entire indicator within the existing movement boundaries.
+      return clamp(b.x+facing*d,arena.world.minX+cfg.width/2,arena.world.maxX-cfg.width/2);
+    }
+    trackSpecial(arena,opponent){
+      const attack=this.owner.attack,cfg=this.config?.special?.targeting,a=attack?.ability;
+      if(attack?.key!=='special'||!cfg||!a||a.targetLocked)return;
+      // Called after the fixed-step movement and animation clocks. At the lock
+      // tick sample the actual opponent position once; never follow thereafter.
+      a.targetX=this.targetPosition(arena,opponent,attack.facing);
+      if(attack.elapsed+EPS>=cfg.lockAt){a.targetLocked=true;a.lockedAt=cfg.lockAt;}
+    }
     attempt(time,arena,opponent){
       if(!this.config||!this.pending)return false;
       const slot=this.pending;this.pending=null;const o=this.owner,b=o.body,a=this.config[slot];
@@ -75,11 +89,8 @@
       const facing=b.facing;
       if(slot==='special'){
         let targetX=null;
-        if(a.targeting){
-          const d=clamp((opponent.body.x-b.x)*facing,a.targeting.minRange,a.targeting.maxRange);
-          targetX=clamp(b.x+facing*d,arena.world.minX,arena.world.maxX);
-        }
-        o.startAttack('heavy','special',a.move,1,{name:a.name,effect:a.effect,targetX,targetWidth:a.targeting?.width??0});
+        if(a.targeting)targetX=this.targetPosition(arena,opponent,facing);
+        o.startAttack('heavy','special',a.move,1,{name:a.name,effect:a.effect,targetX,targetWidth:a.targeting?.width??0,...(a.targeting?{targetLocked:false,lockedAt:null}:{})});
       }else{
         this.cast={start:time,until:time+a.activation,facing};
         b.vx=0;this.animate(time);
@@ -112,7 +123,7 @@
         const ready=(slot==='special'||this.energy+EPS>=a.cost)&&!(slot==='ultimate'&&this.transform)&&!this.cast&&!o.attack&&!o.reaction&&!o.blockHeld&&o.blockStun<=EPS&&(slot==='ultimate'||(o.body.grounded&&!o.body.input.jump))&&time+EPS>=o.cooldownUntil&&!o.koState;
         return [slot,{name:a.name,ready}];
       });
-      return {energy:this.energy,maxEnergy:this.config.energy.max,unlimited:this.unlimited,...Object.fromEntries(states),heavyPhase:o.attack?.phase??null,heavyRemaining:o.attack?.phaseRemaining??0,state:this.cast?'activating':o.attack?.key==='special'?'special':this.transform?'transformed':this.returning?'returning':'normal',returning:this.returning?{remaining:Math.max(0,this.returning.until-time)}:null,transform:this.transform?{...this.transform,remaining:Math.max(0,this.transform.until-time)}:null,cast:this.cast?Math.max(0,this.cast.until-time):0,feedback:this.feedback?.reason??null};
+      return {energy:this.energy,maxEnergy:this.config.energy.max,unlimited:this.unlimited,...Object.fromEntries(states),targeting:Number.isFinite(o.attack?.ability?.targetX)?{x:o.attack.ability.targetX,width:o.attack.ability.targetWidth,locked:o.attack.ability.targetLocked,lockedAt:o.attack.ability.lockedAt,elapsed:o.attack.elapsed}:null,heavyPhase:o.attack?.phase??null,heavyRemaining:o.attack?.phaseRemaining??0,state:this.cast?'activating':o.attack?.key==='special'?'special':this.transform?'transformed':this.returning?'returning':'normal',returning:this.returning?{remaining:Math.max(0,this.returning.until-time)}:null,transform:this.transform?{...this.transform,remaining:Math.max(0,this.transform.until-time)}:null,cast:this.cast?Math.max(0,this.cast.until-time):0,feedback:this.feedback?.reason??null};
     }
   }
   global.AbilityController=AbilityController;

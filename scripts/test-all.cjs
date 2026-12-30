@@ -1,7 +1,7 @@
 const {spawnSync}=require('node:child_process');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const suites=['frames','state-machine','physics','combat','abilities','transformations','transformation-combat','transformation-cinematic','selection','arenas','visual-proportions','cpu','match-flow','preview-logic','project-paths','audio','heavy-charge','nick-slayer','fluid-combat','mitsos','arena-expansion'];
+const suites=['frames','state-machine','physics','combat','abilities','transformations','transformation-combat','transformation-cinematic','selection','arenas','visual-proportions','cpu','match-flow','preview-logic','project-paths','audio','heavy-charge','nick-slayer','fluid-combat','mitsos','arena-expansion','combat-polish'];
 let failures=0;
 for(const suite of suites){
   console.log('\n=== '+suite+' ===');

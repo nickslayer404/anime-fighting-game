@@ -69,11 +69,11 @@ async function checkSprites(){
   if(transformed){f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);assert.equal(f.animator.form,null);}
   const start=a.time;tap(a,0,'heavy');let release=0,impact=0,phaseCounts={preparation:0,active:0,recovery:0},elapsedMax=0;
   for(let i=0;i<400;i++){const t=a.time;step(a);if(f.attack&&a.time>t){phaseCounts[f.attack.phase]++;elapsedMax=Math.max(elapsedMax,f.attack.elapsed);assert(f.hitboxes().length===0);}
-   assert(a.projectiles.items.length<=1);for(const e of a.drainEvents()){if(e.kind==='projectileRelease'){release++;assert(Math.abs(a.time-start-1.25)<.018);assert.equal(e.direction,reverse?-1:1);}if(e.kind==='projectileImpact')impact++;}
+   assert(a.projectiles.items.length<=1);for(const e of a.drainEvents()){if(e.kind==='projectileRelease'){release++;assert(Math.abs(a.time-start-.85)<.018);assert.equal(e.direction,reverse?-1:1);}if(e.kind==='projectileImpact')impact++;}
    if(!f.attack&&a.projectiles.items.length===0&&release)break;
   }
   assert.equal(release,1);assert.equal(impact,1);assert.equal(5000-q.hp,transformed?220:200);assert.equal(f.ability.energy,transformed?0:10);
-  assert(Math.abs(elapsedMax-2)<.01);for(const [k,n] of Object.entries({preparation:149,active:30,recovery:61}))assert(Math.abs(phaseCounts[k]-n)<=2,k+' '+phaseCounts[k]);
+  assert(Math.abs(elapsedMax-1.60)<.01);for(const [k,n] of Object.entries({preparation:101,active:30,recovery:61}))assert(Math.abs(phaseCounts[k]-n)<=2,k+' '+phaseCounts[k]);
  }
  // Block, miss, interruption before launch, independent post-release behavior.
  {const a=arena(id),[f,q]=a.fighters;a.input(1,'block',true);tap(a,0,'heavy');steps(a,340);assert.equal(q.hp,5000-Math.round(200*q.config.blockFactor));assert.equal(f.ability.energy,0);assert.equal(a.projectiles.items.length,0);}

@@ -54,12 +54,12 @@ async function checkSprites(){
   if(transformed){f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);}
   const start=a.time;tap(a,0,'heavy');let release=0,impact=0,elapsedMax=0;
   for(let i=0;i<460;i++){const t=a.time;step(a);if(f.attack&&a.time>t)elapsedMax=Math.max(elapsedMax,f.attack.elapsed);
-   assert(a.projectiles.items.length<=1);for(const e of a.drainEvents()){if(e.kind==='projectileRelease'){release++;assert(Math.abs(a.time-start-1.5)<.018);assert.equal(e.direction,reverse?-1:1);assert.equal(f.attack.clock.index,5);assert.equal(f.animator.index,5);assert.equal(e.effect,'wrench');}if(e.kind==='projectileImpact')impact++;}
+   assert(a.projectiles.items.length<=1);for(const e of a.drainEvents()){if(e.kind==='projectileRelease'){release++;assert(Math.abs(a.time-start-1.00)<.018);assert.equal(e.direction,reverse?-1:1);assert.equal(f.attack.clock.index,5);assert.equal(f.animator.index,5);assert.equal(e.effect,'wrench');}if(e.kind==='projectileImpact')impact++;}
    if(!f.attack&&a.projectiles.items.length===0&&release)break;
   }
-  assert.equal(release,1);assert.equal(impact,1);assert.equal(5000-q.hp,transformed?276:230);assert.equal(f.ability.energy,transformed?0:10);assert(Math.abs(elapsedMax-2.25)<.01);
+  assert.equal(release,1);assert.equal(impact,1);assert.equal(5000-q.hp,transformed?276:230);assert.equal(f.ability.energy,transformed?0:10);assert(Math.abs(elapsedMax-1.75)<.01);
  }
- console.log('PASS 16 Wrench Toss match/form/direction cases; exact 2.25s phase, frame-6 release, hit and gauge');
+ console.log('PASS 16 Wrench Toss match/form/direction cases; exact 1.75s phase, frame-6 release, hit and gauge');
  // Visual-only renderer: verify every preparation pose, mirrored anchors, exact 2x
  // relative sprite size, shared flight center, reduced flash and impact/reset lifecycle.
  for(const reverse of [false,true])for(const transformed of [false,true]){

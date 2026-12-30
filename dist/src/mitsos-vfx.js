@@ -34,7 +34,7 @@
       const k=f.body.character.scale*a.scaleMultiplier,side=f.body.facing;
       const x=f.body.x+side*(point[0]-a.frame.pivot[0])*k,y=f.body.y+(point[1]-a.frame.pivot[1])*k;
       const frame=reducedMotion?0:Math.floor(clamp((q-.4)/.4,0,.999)*8);
-      return this.paint(ctx,'mechanic-sparks',frame,x,y,side,1.15,(reducedFlash?.30:.85)*(.4+q*.6),p);
+      return this.paint(ctx,'mechanic-sparks',frame,x,y,side,1.15*(f.body.character.visualScaleAdjustment||1),(reducedFlash?.30:.85)*(.4+q*.6),p);
     }
     aura(ctx,f,p,{reducedMotion=false,reducedFlash=false,time=0}={}){
       if(f.body.character.id!=='mitsos')return false;
@@ -43,8 +43,9 @@
       const frame=reducedMotion?0:Math.floor(time*10)%8;
       const b=f.animator.bounds(f.body.x,f.body.y,f.body.facing,f.body.character.scale,true);
       // Aura and steam follow actual pose bounds and never affect physics.
-      this.paint(ctx,'dark-rage-aura',frame,f.body.x,f.body.y-104,1,1.8,(reducedFlash?.26:.78)*fade,p);
-      this.paint(ctx,'steam',frame,f.body.x+(b?clamp(b.x+b.w/2-f.body.x,-24,24):0),b?b.y-5:f.body.y-207,1,1.25,(reducedFlash?.32:.65)*fade,p);
+      const k=f.body.character.visualScaleAdjustment||1;
+      this.paint(ctx,'dark-rage-aura',frame,f.body.x,f.body.y-104*k,1,1.8*k,(reducedFlash?.26:.78)*fade,p);
+      this.paint(ctx,'steam',frame,f.body.x+(b?clamp(b.x+b.w/2-f.body.x,-24*k,24*k):0),b?b.y-5*k:f.body.y-207*k,1,1.25*k,(reducedFlash?.32:.65)*fade,p);
       return true;
     }
     projectiles(ctx,arena,p,{reducedMotion=false,reducedFlash=false}={}){
