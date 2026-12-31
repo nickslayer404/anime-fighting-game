@@ -1,4 +1,4 @@
-name: Combat V2 browser check
+name: Combat V2 regression and browser checks
 on:
   push:
     branches: [combat-v2-2e701609]
@@ -16,8 +16,8 @@ jobs:
           sparse-checkout: |
             /dist/
             !/dist/assets/audio/
-            /tests/combat-v2-browser.cjs
-      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+            /tests/
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1 @napi-rs/canvas@0.1.100
       - run: |
           python3 -m http.server 8112 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/game.log" 2>&1 &
           trap 'kill $!' EXIT
@@ -26,3 +26,12 @@ jobs:
         env:
           GAME_URL: http://127.0.0.1:8112/
           CHROMIUM_PATH: /usr/bin/google-chrome
+      - name: Run combat regression suites
+        if: always()
+        run: |
+          failed=0
+          for suite in combat abilities transformations cpu heavy-charge nick-slayer fluid-combat mitsos combat-polish combat-v2 combat-v2-render; do
+            echo "=== $suite ==="
+            node "tests/$suite.cjs" || failed=1
+          done
+          exit "$failed"

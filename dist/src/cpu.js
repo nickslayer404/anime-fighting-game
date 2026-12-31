@@ -57,7 +57,7 @@
     }
     reset(){
       this.clear();this.stats={};this.rng=seededRandom(this.seed);
-      this.profile={...profiles[this.id]};
+      this.profile={...(profiles[this.id]??{style:"Balanced",range:138,reach:390,heavy:175,pressure:.62,jump:.12,special:.28,smash:.23})};
       for(const key of ['pressure','jump','special','smash'])this.profile[key]*=.9+.2*this.rng();
       const l=this.tuning;this.delay=l.lo+this.rng()*(l.hi-l.lo);
     }
@@ -168,7 +168,14 @@
     setDummy(type){this.dummy=normalizeDummy(type);this.arena.clearInputs();this.reset();}
     step(t){
       if(!this.controllers.some(Boolean))return;
-      const fighters=this.arena.fighters,views=fighters.map(visible),own=fighters.map(f=>ownState(f,t));
+      const fighters=this.arena.fighters;
+      for(const [i,c] of this.controllers.entries()){
+        if(!c)continue;
+        const dashing=fighters[i].body.dashRemaining>0;
+        if(dashing&&!c.wasDashing)c.stats.dash=(c.stats.dash||0)+1;
+        c.wasDashing=dashing;
+      }
+      const views=fighters.map(visible),own=fighters.map(f=>ownState(f,t));
       for(const q of this.arena.projectiles?.snapshot()||[])(views[q.owner].projectiles??=[]).push(q);
       this.history.push({time:t,views});
       while(this.history.length>1&&this.history[1].time<t-.80)this.history.shift();

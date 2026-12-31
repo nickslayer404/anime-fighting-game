@@ -23,7 +23,7 @@ function panel(cells,columns=2){const c=canvas(480*columns,Math.ceil(cells.lengt
  const e=await load(),{w,roster,registry}=e,metrics={timing:[],arenas:[],camera:[],heights:{},previewFrames:[]};
  // Every type and direction, normal and ultimate, phases/visual indices/hitboxes/release.
  for(const id of charIds)for(const transformed of [false,true])for(const direction of [1,-1]){
-   const [prep,active,recovery,damage]=expected[id],a=match(e,[id,'nick-slayer']),f=a.fighters[0],q=a.fighters[1];positions(a,direction===1?150:1050,direction===1?1050:150);
+   const [prep,active,recovery,damage]=expected[id],a=match(e,[id,'nick-slayer']),f=a.fighters[0],q=a.fighters[1];positions(a,direction===1?120:1080,direction===1?1080:120);
    if(transformed)ultimate(a);
    const p=f.ability.config.special,counts={preparation:0,active:0,recovery:0},seen=new Set(),phases=[];eq(Object.values(p.move.phases),[prep,active,recovery]);assert.equal(p.move.damage,damage);
    tap(a,0,'heavy');let release=0,elapsed=0;

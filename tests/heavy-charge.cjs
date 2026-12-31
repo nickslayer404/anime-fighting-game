@@ -9,7 +9,7 @@ const {HeavyChargeView:Charge,AbilityView,CombatArena,CHARACTERS}=window;
 const step=a=>a.advance(1000/120),tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false);};
 const projection={scale:.8,offsetX:0,offsetY:0};
 function arena(ids){return new CombatArena(ids.map(id=>CHARACTERS[id]),{presentation:false});}
-function separate(a,reverse){a.fighters[0].body.x=reverse?1050:150;a.fighters[1].body.x=reverse?150:1050;a.physics.face();}
+function separate(a,reverse){a.fighters[0].body.x=reverse?1080:120;a.fighters[1].body.x=reverse?120:1080;a.physics.face();}
 function charge(f,p=projection,opt={}){return Charge.sample(f,p,opt);}
 (async()=>{
  const file='assets/vfx/heavy-charge/atlas.webp',atlas=await loadImage(path.join(root,file));

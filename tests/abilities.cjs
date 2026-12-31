@@ -21,14 +21,16 @@ for(const i of [0,1]){
    a=fresh();p=a.fighters[i];q=a.fighters[1-i];a.input(1-i,'block',true);steps(a);tap(a,i,key);
    until(a,e=>e.kind==='block');assert.equal(p.ability.energy,0);assert.equal(q.ability.energy,0);
  }
- a=create();p=a.fighters[i];q=a.fighters[1-i];p.body.x=i===0?150:1050;q.body.x=i===0?1050:150;a.physics.face();
+ a=create();p=a.fighters[i];q=a.fighters[1-i];p.body.x=i===0?120:1080;q.body.x=i===0?1080:120;a.physics.face();
  const cfg=p.ability.config.special.move.phases;tap(a,i,'heavy');steps(a);
  const first=p.attack;assert.equal(first.phase,'preparation');assert.equal(p.hitboxes().length,0);
  let phases=new Set(),ticks=0,phaseTicks={preparation:0,active:0,recovery:0};
  while(p.attack===first&&!first.clock.finished){phases.add(first.phase);phaseTicks[first.phase]++;if(first.phase!=='active')assert.equal(p.hitboxes().length,0);tap(a,i,'punch');tap(a,i,'kick');tap(a,i,'heavy');steps(a);ticks++;assert(ticks<400);}
  steps(a);assert(!p.attack);assert.equal(p.ability.energy,0);assert.equal(q.hp,5000);
  assert(phases.has('active')&&phases.has('recovery'));for(const phase of phases)near(phaseTicks[phase]/120,cfg[phase],2/120);near(ticks/120,cfg.preparation+cfg.active+cfg.recovery,2/120);
- steps(a,10);assert(!p.attack);tap(a,i,'heavy');steps(a);assert(p.attack);
+ steps(a,10);assert(!p.attack);tap(a,i,'heavy');steps(a);assert(!p.attack);
+ near(p.specialUntil,(i===0?3:5)+1/120);
+ while(a.time<p.specialUntil)steps(a);tap(a,i,'heavy');steps(a);assert(p.attack);
  a=fresh();p=a.fighters[i];q=a.fighters[1-i];tap(a,i,'heavy');steps(a,4);tap(a,1-i,'punch');until(a,e=>e.kind==='hit');assert(!p.attack&&p.reaction);assert.equal(p.ability.energy,0);
  for(const [action,reward] of [['punch',5],['kick',7]]){
    a=fresh();p=a.fighters[i];tap(a,i,'jump');tap(a,1-i,'jump');steps(a,6);tap(a,i,action);

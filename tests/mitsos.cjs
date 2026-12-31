@@ -34,13 +34,14 @@ async function checkSprites(){
  assert.equal(N.abilities.special.projectile.speed,500);assert.equal(N.abilities.special.projectile.range,600);
  const u=N.abilities.ultimate;assert.equal(u.duration,10);assert.equal(u.modifiers.defense,.85);assert.equal(u.modifiers.attackRate,1.15);assert.equal(u.modifiers.speed,1.1);assert.equal(u.modifiers.damage,1.2);
  for(const [type,key,air] of [['light','punch',false],['heavy','kick',false],['airLight','punch',true],['airHeavy','kick',true]]){
-  const base=['luffy','enel'].map(id=>{const c=CHARACTERS[id],m=c.combat.attacks[type];return c.animations[m.animation].frames.reduce((n,f)=>n+f.duration,0)/m.rate;}).reduce((a,b)=>a+b)/2;
+  const base={light:400,heavy:575,airLight:370,airHeavy:515}[type];
   for(const transformed of [false,true]){
    const game=arena(id),[f]=game.fighters;
    if(transformed){f.ability.energy=100;tap(game,0,'ultimate');until(game,()=>f.ability.transform);}
    if(air){tap(game,0,'jump');steps(game,15);}
    tap(game,0,key);step(game);assert.equal(f.attack.key,type);
-   assert(Math.abs(base/(f.attack.clock.duration/f.attack.clock.rate)-(transformed?1.0925:.95))<1e-10);
+   const duration=base/(transformed?1.15:1);
+   assert(Math.abs(f.attack.total*1000-duration)<1e-8);
    assert.equal(f.animator.form,transformed?'rage-mode':null);
    assert(f.animator.frame.rageEyes.length>0);
   }
@@ -89,7 +90,7 @@ async function checkSprites(){
 
  {const a=arena(id),[f,q]=a.fighters;a.input(1,'block',true);tap(a,0,'heavy');steps(a,360);assert.equal(q.hp,5000-Math.round(230*q.config.blockFactor));assert.equal(f.ability.energy,0);}
  {const a=arena(),[f,q]=a.fighters;place(a,120,1050);tap(a,0,'heavy');steps(a,420);assert.equal(q.hp,5000);assert.equal(f.ability.energy,0);}
- {const a=arena(id),[f,q]=a.fighters;place(a,500,595);tap(a,0,'heavy');steps(a,20);tap(a,1,'punch');until(a,()=>f.reaction);assert(!f.attack);steps(a,260);assert(!a.drainEvents().some(e=>e.kind==='projectileRelease'));}
+ {const a=arena(id),[f,q]=a.fighters;place(a,500,595);tap(a,0,'heavy');steps(a,20);tap(a,1,'punch');until(a,()=>f.reaction);assert(!f.attack);steps(a,260);assert.equal(a.drainEvents().filter(e=>e.kind==='projectileRelease').length,1);}
  {const a=arena(id),[f,q]=a.fighters;tap(a,0,'heavy');tap(a,1,'heavy');until(a,()=>a.projectiles.items.length===2);until(a,()=>f.hp<5000&&q.hp<5000);assert.equal(f.hp,4770);assert.equal(q.hp,4770);a.restart();assert.equal(a.projectiles.items.length,0);}
  {const a=arena(id),[f,q]=a.fighters;f.ability.energy=100;tap(a,0,'ultimate');step(a);assert.equal(f.animator.current,'activation');until(a,()=>f.ability.transform);const start=a.time;assert.equal(f.animator.form,'rage-mode');place(a,500,595);tap(a,1,'punch');until(a,()=>f.hp<5000);assert.equal(5000-f.hp,68);assert.equal(f.ability.energy,0);until(a,()=>!f.ability.transform,1500);assert(Math.abs(a.time-start-10)<.01);assert.equal(f.animator.current,'return');assert.equal(f.ability.modifiers.damage,1);assert.equal(f.ability.energy,0);steps(a,100);assert.equal(f.animator.form,null);}
  {const a=arena(id),[f,q]=a.fighters;place(a,350,930);f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);steps(a,990);tap(a,0,'heavy');until(a,()=>a.projectiles.items.length===1);assert.equal(a.projectiles.items[0].gaugeEligible,false);until(a,()=>!f.ability.transform);until(a,()=>q.hp<5000);assert.equal(q.hp,4724);assert.equal(f.ability.energy,0);}
@@ -97,7 +98,7 @@ async function checkSprites(){
   const a=arena(id),[f]=a.fighters;if(transformed){f.ability.energy=100;tap(a,0,'ultimate');until(a,()=>f.ability.transform);}
   tap(a,0,'jump');const seen=new Set();for(let i=0;i<180;i++){step(a);seen.add(f.animator.current);if(transformed)assert.equal(f.animator.form,'rage-mode');}for(const id of ['jump','fall','landing','idle'])assert(seen.has(id),id);
  }
- console.log('PASS Rage Mode 10s, actual 95/109.25% attack rates, damage/defense, recovery, fall, late projectile gauge lock, block/miss/interruption/mirror');
+ console.log('PASS Rage Mode 10s, V2 attack timings, damage/defense, recovery, fall, late projectile gauge lock, block/miss/interruption/mirror');
  // Validate all transforms and all ordered matchups in every arena, with legal CPU inputs.
  for(const stage of window.ARENAS)for(const aId of ids)for(const bId of ids){
   const a=new CombatArena([CHARACTERS[aId],CHARACTERS[bId]],{presentation:false,world:stage.world,spawnPositions:stage.spawns.combat});

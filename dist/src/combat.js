@@ -23,7 +23,7 @@
       for(const active of m.active)if(!frames.some((f,i)=>(f.sourceIndex??i)===active.frame)||!active.boxes.length||!active.boxes.every(validBox))throw new Error('Invalid hitbox/frame: '+character.id+' '+type+' #'+active.frame);
     }
     for(const anim of ['hit','block','victory'])if(!character.animations[anim]?.frames.length)throw new Error('Missing combat animation: '+character.id+' '+anim);
-    return c;
+    return {...c,comboScaleStep:.15,comboMinScale:.55,maxChain:5};
   }
 
   // damage, startup / active / recovery (ms), horizontal reach
@@ -136,10 +136,10 @@
       if(!key||(!b.grounded&&(this.airCount>=2||(this.airCount&&!this.airConfirmed))))return;
       if(key==='uppercut'&&this.launched&&chain>1)return;
       const custom=extended.includes(key),base=this.config.attacks[custom?'heavy':key];
-      const [damage,start,active,end,reach]=tuning[this.id][key],rate=this.ability?.modifiers.attackRate||1;
+      const [damage,start,active,end,reach]=(tuning[this.id]??tuning.luffy)[key],rate=this.ability?.modifiers.attackRate||1;
       const move={...base,damage,reach,rate:1,cooldown:0,phases:null,
         hitStun:({light:.24,heavy:.31,uppercut:.64,airLight:.34})[key]||.28,
-        knockback:({light:78,heavy:140,uppercut:62,airLight:72,airHeavy:300,sweep:245,powerStrike:({luffy:450,enel:590,'nick-slayer':420,mitsos:650})[this.id]})[key],
+        knockback:({light:78,heavy:140,uppercut:62,airLight:72,airHeavy:300,sweep:245,powerStrike:({luffy:450,enel:590,'nick-slayer':420,mitsos:650})[this.id]??450})[key],
         lift:key==='uppercut'?1:0,lunge:custom?0:base.lunge};
       this.startAttack(custom?'heavy':type,key,move,chain);
       Object.assign(this.attack,{age:0,start:start/1000/rate,end:(start+active)/1000/rate,total:(start+active+end)/1000/rate,rate,skin:this.skin});
@@ -168,6 +168,7 @@
         key=a.key;skin=a.skin;ms=a.age*1000*(skin===this.id?a.rate:1);
       }else if(this.lowGuard){key='crouchBlock';ms=Math.min(300,this.guardAge*1000);}
       else return null;
+      if(!sheets[skin])return null;
       return {skin,image:sheetImage(skin,key),index:frameAt(sheets[skin].moves[key],ms),key};
     }
     prepare(dt,time,arena,opponent){
@@ -193,7 +194,7 @@
           this.invulnerable=r.kind==='getUp'?.1:0;
         }
       }
-      if(this.attack?.clock.finished)this.attack=null;
+      if(this.attack?.clock.finished){this.cooldownUntil=time;this.attack=null;}
       if(this.attack&&time-this.attack.hitTime>.18+EPS)this.queue=null;
       const a=this.attack;
       if(b.input.jump&&b.grounded&&a?.confirmed&&!this.jumpUsed&&time-a.hitTime<=.18+EPS&&['light','heavy','uppercut'].includes(a.key)){
@@ -251,7 +252,7 @@
     startAttack(type,key,move,chain=1,ability=null){
       const clock=(move.phases||this.combatForm(key))?new global.Animator(this.body.character):this.animator;
       this.invulnerable=0;this.attack={key,type,move,chain,ability,clock,hitTargets:new Set(),confirmed:false,facing:this.body.facing};
-      if(move.phases){this.specialUntil=this.now+cooldown[this.id];this.attack.phase='preparation';this.attack.phaseRemaining=move.phases.preparation;this.attack.elapsed=0;}
+      if(move.phases){this.specialUntil=this.now+(cooldown[this.id]??4);this.attack.phase='preparation';this.attack.phaseRemaining=move.phases.preparation;this.attack.elapsed=0;}
       this.guarding=false;this.queue=null;this.body.crouching=false;this.body.dashRemaining=0;this.body.runDirection=0;
       if(this.body.grounded&&!this.body.input.held.has('left')&&!this.body.input.held.has('right'))this.body.vx=this.attack.facing*move.lunge;
       clock.play(move.animation,{restart:true,loop:false});clock.setRate(move.rate*(this.ability?.modifiers.attackRate??1));this.syncAttackPresentation();
@@ -260,7 +261,7 @@
     policy(){
       const m=this.ability?.modifiers, movement=this.body.character.movement.combatSpeed||{light:.9,heavy:.8,airLight:.9,airHeavy:.8,special:.5,block:.4,ultimate:.7};
       const mobile=(key,facing)=>({horizontalOnly:true,skipAnimation:true,speedScale:(movement[key]??.22)*(m?.speed??1),accelerationScale:m?.acceleration??1,facing});
-      if(this.now<this.landUntil&&!this.reaction)return {lockInput:true,friction:1900};
+      if(this.now<this.landUntil&&!this.reaction)return {lockInput:true,friction:1900,form:this.ability?.transform?this.ability.config.ultimate.form:null};
       if(this.ability?.cast)return mobile('ultimate',this.ability.cast.facing);
       if(this.reaction)return {lockInput:true,skipAnimation:true,friction:this.config.knockbackFriction,airFriction:300,facing:this.reaction.facing};
       if(this.attack)return mobile(this.attack.key,this.attack.facing);
@@ -440,7 +441,7 @@
         const continued=!blocked&&attacker.combo.expires>=this.time&&attacker.combo.count>0&&!!defender.reaction&&defender.lastHitBy===attacker.index;
         if(continued&&(attacker.combo.count>=5||attack.key==='uppercut'&&attacker.launched))return;
         const count=blocked?0:continued?attacker.combo.count+1:1;
-        const scale=blocked?defender.config.blockFactor:Math.max(.55,1-(count-1)*.15);
+        const scale=blocked?defender.config.blockFactor:Math.max(attacker.config.comboMinScale,1-(count-1)*attacker.config.comboScaleStep);
         const damage=Math.max(1,Math.round(attack.move.damage*scale*(projectile?.damageMultiplier??attacker.ability?.modifiers.damage??1)*(defender.ability?.modifiers.defense??1)));
         results.push({attacker,defender,attack,blocked,count,damage,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,continued,projectile,
           x:(Math.max(box.left,hurt.left)+Math.min(box.right,hurt.right))/2,y:(Math.max(box.top,hurt.top)+Math.min(box.bottom,hurt.bottom))/2});

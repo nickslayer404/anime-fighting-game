@@ -10,7 +10,7 @@ for(const id of ids){
    assert.equal(f.policy().speedScale,expected,id+' '+key);
    const x=f.body.x,attack=f.attack;step(a,5);assert(direction==='left'?f.body.x<x:f.body.x>x,id+' moving '+key);
    if(attack)assert.equal(f.attack,attack,'movement canceled attack');
-   assert(!f.body.crouching);a.input(0,'jump',true);a.input(0,'crouch',true);step(a);assert(f.body.grounded&&!f.body.crouching,'action bypassed jump/crouch lock');
+   assert(!f.body.crouching);a.input(0,'jump',true);a.input(0,'crouch',true);step(a);assert(f.body.grounded,'action bypassed jump lock');assert.equal(f.body.crouching,key==='block');
   }
  }
  // Test all three phases with movement, one projectile event even with input spam.

@@ -114,7 +114,7 @@ const accumulate=(t,k,n=1)=>{t[k]=(t[k]||0)+n;};
    // Ten continuous minutes at 120 Hz, with normal energy, no health depletion.
    for(let j=0;j<72000;j++){
      a.step(STEP);for(const e of a.drainEvents()){if(e.kind==='hit')hits++;if(e.kind==='transformStart')transforms++;if(e.kind==='ko')ko++;}
-     if(j%120===0){check(a);assert(a.inputDriver.history.length<=56);assert(a.fighters.every(f=>f.hp===5000));}
+     if(j%120===0){check(a);assert(a.inputDriver.history.length<=Math.ceil(.80/STEP)+2);assert(a.fighters.every(f=>f.hp===5000));}
    }
    assert(hits>20&&transforms>0&&ko===0);soak[level]={ticks:72000,hits,transforms};
    for(let j=0;j<12;j++){a.restart();assert(a.fighters.every(f=>f.hp===5000&&f.ability.energy===0&&!f.ability.transform));steps(a,120);}
