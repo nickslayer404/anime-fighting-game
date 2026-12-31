@@ -13,8 +13,8 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 for(const f of ['physics-view','ability-view','combat-view'])vm.runInContext(fs.readFileSync('dist/src/'+f+'.js','utf8'),env);
 (async()=>{
 const all={};
-for(const name of fs.readdirSync('dist/assets/combat-v2')){
- const file='assets/combat-v2/'+name,img=await loadImage('dist/'+file);
+for(const owner of ids)for(const name of fs.readdirSync('dist/assets/characters/'+owner+'/combat-v2')){
+ const file='assets/characters/'+owner+'/combat-v2/'+name,img=await loadImage('dist/'+file);
  assert.equal(img.width,1536);assert.equal(img.height,1280);all[file]=img;
 }
 const canvas=createCanvas(1200,625),ctx=canvas.getContext('2d'),view=new env.PhysicsView(ctx,1200,625);

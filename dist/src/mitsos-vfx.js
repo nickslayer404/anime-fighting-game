@@ -1,6 +1,6 @@
 (function(g){
   "use strict";
-  const root='assets/vfx/mitsos/',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const root='assets/characters/mitsos/vfx/',clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   // Local pixel coordinates of the visible metal wrench head in authored
   // Special frames. The other preparation poses contain no visible wrench.
   const wrenchAnchor={2:[28,58],3:[26,54]};

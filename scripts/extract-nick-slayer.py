@@ -11,7 +11,7 @@ root=Path(__file__).resolve().parents[1]
 src=Path(sys.argv[1])
 m=json.loads((src/'manifest.json').read_text())
 char=root/'dist/assets/characters/nick-slayer'
-vfx=root/'dist/assets/vfx/nick-slayer'
+vfx=root/'dist/assets/characters/nick-slayer/vfx'
 char.mkdir(parents=True,exist_ok=True); vfx.mkdir(parents=True,exist_ok=True)
 names={'Idle':'idle','Walk':'walk','Run':'run','Jump':'jump','Fall':'fall','Landing':'landing','Punch':'punch','Kick':'kick','Block':'block','HitReaction':'hit','AirPunch':'airPunch','AirKick':'airKick','KO':'defeat','Victory':'victory','MonsterToss':'special','MonsterPowerActivation':'activation'}
 # Consistent source scale on equal-size sheets, separate scale for small-cell source sheets.

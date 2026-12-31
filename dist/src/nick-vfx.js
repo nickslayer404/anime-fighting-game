@@ -1,6 +1,6 @@
 (function(g){
   "use strict";
-  const assets='assets/vfx/nick-slayer/';
+  const assets='assets/characters/nick-slayer/vfx/';
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   // Measured frame-local hand centers relative to the normalized root. Charge
   // follows the hand which holds the fictional energy canister before release.

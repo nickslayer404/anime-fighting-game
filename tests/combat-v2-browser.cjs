@@ -50,7 +50,7 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(async()=>{
     const names=['Luffy','Enel','Nick','Mitsos','Gear-Second','Amaru'];
     for(const n of names)for(const m of ['powerStrike','uppercut','sweep','crouchBlock','guardBreak','knockdown','getUp']){
-      const img=new Image();img.src='assets/combat-v2/'+n+'-'+m+'.webp';await img.decode();
+      const img=new Image();img.src='assets/characters/'+({Luffy:'luffy','Gear-Second':'luffy',Enel:'enel',Amaru:'enel',Nick:'nick-slayer',Mitsos:'mitsos'})[n]+'/combat-v2/'+n+'-'+m+'.webp';await img.decode();
       if(img.naturalWidth!==1536||img.naturalHeight!==1280)throw Error(img.src);
     }
   });

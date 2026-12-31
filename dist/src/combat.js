@@ -80,7 +80,8 @@
   const images=new Map();
   function sheetImage(id,key){
     if(!global.Image)return null;
-    const url='assets/combat-v2/'+sheets[id].name+'-'+key+'.webp';
+    const owner=({'gear-second':'luffy',amaru:'enel'})[id]||id;
+    const url='assets/characters/'+owner+'/combat-v2/'+sheets[id].name+'-'+key+'.webp';
     if(!images.has(url)){const image=new global.Image();image.src=url;images.set(url,image);}
     return images.get(url);
   }

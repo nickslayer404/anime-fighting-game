@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw
 from scipy.ndimage import label,binary_dilation,binary_fill_holes
 root=Path(__file__).resolve().parents[1]
 src=Path(sys.argv[1]); m=json.loads((src/'manifest.json').read_text())
-char=root/'dist/assets/characters/nick-slayer'; vfx=root/'dist/assets/vfx/nick-slayer'
+char=root/'dist/assets/characters/nick-slayer'; vfx=root/'dist/assets/characters/nick-slayer/vfx'
 def readjs(p): return json.loads(p.read_text().split('=',1)[1].rstrip(';\n'))
 art=readjs(char/'frames.js'); effects={}; audit=[]; contact=[]
 def savejs(p,var,obj):p.write_text('window.'+var+'='+json.dumps(obj,separators=(',',':'))+';\n')

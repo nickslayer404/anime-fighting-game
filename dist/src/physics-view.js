@@ -34,7 +34,7 @@
           ctx.drawImage(image,index%2*768,Math.floor(index/2)*320,768,320,offset-384,-280,768,320);
           ctx.restore();continue;
         }
-        fighter.animator.draw(ctx,sx(fighter.x),sy(fighter.y),fighter.facing,fighter.character.scale*k);
+        fighter.animator.draw(ctx,sx(fighter.x),sy(fighter.y),fighter.facing,fighter.character.scale*k,fighter);
       }
       // Mirror matches keep the exact approved art. Small floor tags distinguish P1/P2.
       if(arena.players[0].character.id===arena.players[1].character.id){

@@ -1,8 +1,65 @@
 (function(global){
   "use strict";
   // Timeline player: no input, movement, UI or character-specific assumptions.
+  // Luffy V2.3 is a presentation layer. The authored clocks still drive collisions.
+  const art = new Map();
+  function preloadBaseArt() {
+    if (!global.Image || art.size) return;
+    for (const key of 'idle walk punch kick run dash jump fall landing crouch block hit victory defeat airLight airHeavy activation special'.split(' ')) {
+      const img = new global.Image();
+      img.src = 'assets/characters/luffy/v23/' + key + '.webp';
+      art.set(key, img);
+    }
+  }
+  function drawBase(a, ctx, x, y, facing, scale, body) {
+    const c = body?.combatant, cast = c?.ability?.cast;
+    if (a.character.id !== 'luffy' || (a.form && !cast) || c?.ability?.transform) return false;
+    preloadBaseArt();
+    let key = a.current, progress = a.progress, index;
+    if (c?.koState) key = c.koState;
+    else if (cast) {
+      key = 'activation';
+      progress = (c.now - cast.start) / (cast.until - cast.start);
+    } else if (c?.reaction) {
+      key = 'hit';
+      progress = c.reaction.elapsed / c.reaction.duration;
+    } else if (c?.attack) {
+      key = ({light:'punch', heavy:'kick'})[c.attack.key] || c.attack.key;
+      index = c.attack.clock?.index;
+      if (key === "special" && c.attack.phase) {
+        const atk = c.attack, list = c.ability.config.special.presentation[atk.phase];
+        const q = Math.max(0, Math.min(.99999, 1 - atk.phaseRemaining / atk.move.phases[atk.phase]));
+        index = list[Math.floor(q * list.length)];
+      }
+    } else if (c?.guarding || c?.blockStun > 0) {
+      key = 'block';
+      progress = c.blockStun > 0 ? 1 : Math.min(1, a.position / 180);
+    } else if (body) {
+      key = body.state;
+      const cfg = body.config;
+      if (key === 'dash') progress = 1 - body.dashRemaining / cfg.dashDuration;
+      if (key === 'crouch') progress = 1;
+      if (key === 'landing') progress = 1 - body.landingRemaining / cfg.landingDuration;
+      if (key === 'jump' || key === 'fall') {
+        progress = 2 * body.flightTime / body.flightDuration - (key === 'fall' ? 1 : 0);
+      }
+    }
+    const img = art.get(key);
+    if (!img?.naturalWidth) return false;
+    const special = key === 'special', cols = special ? 2 : 6, w = special ? 640 : 256;
+    const i = Math.max(0, Math.min(special ? 9 : 5, index ?? Math.floor((progress || 0) * (special ? 10 : 6))));
+    const k = scale * .46;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(facing < 0 ? -k : k, k);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, (i % cols) * w, Math.floor(i / cols) * 256, w, 256, -122, -232, w, 256);
+    ctx.restore();
+    return true;
+  }
   class Animator {
     constructor(character) {
+      if(character.id==='luffy') preloadBaseArt();
       this.character=character; this.current='idle'; this.form=null; this.elapsed=0; this.index=0;
       this.finished=false; this.loopOverride=null; this.rate=1;
     }
@@ -62,7 +119,8 @@
       const px=Math.round(x),py=Math.round(y),a=px+side*(rx-f.pivot[0])*k,b=px+side*(rx+rw-f.pivot[0])*k;
       return {x:Math.min(a,b),y:py+(ry-f.pivot[1])*k,w:Math.abs(b-a),h:rh*k,pivotX:px,pivotY:py};
     }
-    draw(ctx,x,y,facing=1,scale=1){
+    draw(ctx,x,y,facing=1,scale=1,body=null){
+      if(drawBase(this,ctx,x,y,facing,scale,body))return;
       if(!this.frame)return;
       const {bitmap,pivot}=this.frame,normalized=scale*this.scaleMultiplier;
       ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale((facing<0?-1:1)*normalized,normalized);

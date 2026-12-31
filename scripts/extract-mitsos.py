@@ -7,7 +7,7 @@ from PIL import Image,ImageDraw
 from scipy.ndimage import label,binary_dilation
 root=Path(__file__).resolve().parents[1]
 src=Path(sys.argv[1]); audit=json.loads((src/'asset-preflight.json').read_text())
-char=root/'dist/assets/characters/mitsos';fx=root/'dist/assets/vfx/mitsos'
+char=root/'dist/assets/characters/mitsos';fx=root/'dist/assets/characters/mitsos/vfx'
 char.mkdir(parents=True,exist_ok=True);fx.mkdir(parents=True,exist_ok=True)
 keys={'air-punch':'airPunch','air-kick':'airKick','hit-reaction':'hit','wrench-toss':'special','rage-activation':'activation','rage-deactivation':'return'}
 ratios={'idle':.25,'walk':.26,'run':.25,'jump':.26,'fall':.26,'landing':.26,'crouch':.26,'block':.26,'punch':.26,'kick':.26,'air-punch':.33,'air-kick':.33,'hit-reaction':.167,'victory':.27,'defeat':.25,'wrench-toss':.26,'rage-activation':.25,'rage-deactivation':.22,'wrench-projectile':.058,'mechanic-sparks':.15,'wrench-impact':.15,'dark-rage-aura':.34,'steam':.14}
