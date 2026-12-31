@@ -1,0 +1,23 @@
+name: Combat V2 browser check
+on:
+  push:
+    branches: [combat-v2-2e701609]
+permissions:
+  contents: read
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dist/
+            !/dist/assets/audio/
+            /tests/combat-v2-browser.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+      - run: node tests/combat-v2-browser.cjs
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
