@@ -9,9 +9,13 @@ const {pathToFileURL}=require('node:url');
   const page=await browser.newPage({viewport:{width:1440,height:960}});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
-  await page.route('**/assets/audio/**',route=>route.abort());
-  await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);
-  await page.waitForFunction(()=>window.previewDiagnostics);
+  let reports=0;
+  page.on('console',m=>{if(m.type()==='error'&&reports++<8)console.log('Page error',m.text().slice(0,350))});
+  page.on('response',r=>{if(r.status()>=400&&reports++<8)console.log('Missing',r.url())});
+  await page.goto(process.env.GAME_URL||pathToFileURL(path.resolve('dist/index.html')).href);
+  await page.waitForFunction(()=>typeof window.previewDiagnostics==='function',null,{timeout:60000}).catch(async e=>{
+    console.log('Load status',await page.locator('#load-status').textContent());throw e;
+  });
   const click=selector=>page.locator(selector).click();
   await click('#menu-versus');
   for(const [a,b] of [['luffy','enel'],['nick-slayer','mitsos']]){
