@@ -5,6 +5,14 @@
     const scale=Math.min(width/world.width,height/world.height);
     return {scale,offsetX:(width-world.width*scale)/2,offsetY:(height-world.height*scale)/2};
   }
+  // Offset from the 384px cell center to the planted stance, in local pixels.
+  // Keep the frame correction inside the facing transform so P2 mirrors P1.
+  const stanceOffset={
+    luffy:{powerStrike:137,uppercut:100,sweep:110,crouchBlock:108,guardBreak:104},
+    enel:{powerStrike:84,uppercut:92,sweep:112,crouchBlock:108,guardBreak:94},
+    'nick-slayer':{powerStrike:84,uppercut:94,sweep:112,crouchBlock:110,guardBreak:104},
+    mitsos:{powerStrike:96,uppercut:92,sweep:110,crouchBlock:108,guardBreak:94}
+  };
   class PhysicsView{
     constructor(ctx,width,height){this.ctx=ctx;this.width=width;this.height=height;}
     draw(arena,debug=false,projection=null){
@@ -18,9 +26,12 @@
       for(const fighter of [...arena.players].sort((a,b)=>a.y-b.y)){
         const sprite=fighter.combatant?.sprite();
         if(sprite?.image?.naturalWidth){
-          const {image,index}=sprite;
+          const {image,index,key,skin}=sprite;
+          const offset=stanceOffset[skin]?.[key]??0;
           ctx.save();ctx.translate(sx(fighter.x),sy(fighter.y));ctx.scale(fighter.facing*k,k);
-          ctx.drawImage(image,index%2*768,Math.floor(index/2)*320,768,320,-384,-280,768,320);
+          // The last two Bazooka cels have additional horizontal stretch.
+          if(skin==='luffy'&&key==='powerStrike'&&(index===4||index===5))ctx.scale(.77,1);
+          ctx.drawImage(image,index%2*768,Math.floor(index/2)*320,768,320,offset-384,-280,768,320);
           ctx.restore();continue;
         }
         fighter.animator.draw(ctx,sx(fighter.x),sy(fighter.y),fighter.facing,fighter.character.scale*k);

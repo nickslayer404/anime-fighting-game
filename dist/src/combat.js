@@ -168,7 +168,7 @@
         key=a.key;skin=a.skin;ms=a.age*1000*(skin===this.id?a.rate:1);
       }else if(this.lowGuard){key='crouchBlock';ms=Math.min(300,this.guardAge*1000);}
       else return null;
-      return {image:sheetImage(skin,key),index:frameAt(sheets[skin].moves[key],ms),key};
+      return {skin,image:sheetImage(skin,key),index:frameAt(sheets[skin].moves[key],ms),key};
     }
     prepare(dt,time,arena,opponent){
       const b=this.body;

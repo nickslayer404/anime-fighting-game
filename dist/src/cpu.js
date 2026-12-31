@@ -11,15 +11,15 @@
     expert:level(.14,.24,.80,.90,.90,.85,.85,.80,.85,.05,5,1)
   });
   const profiles={
-    luffy:{style:'Unpredictable',range:109,reach:391,heavy:280,pressure:.90,jump:.28,special:.34,smash:.15},
+    luffy:{style:'Unpredictable',range:109,reach:391,heavy:280,pressure:.90,jump:.20,special:.34,smash:.15},
     enel:{style:'Strategist',range:275,reach:840,heavy:246,pressure:.40,jump:.06,special:.90,smash:.38},
     'nick-slayer':{style:'Predator',range:110,reach:650,heavy:183,pressure:.94,jump:.12,special:.24,smash:.26},
-    mitsos:{style:'Juggernaut',range:158,reach:600,heavy:245,pressure:.52,jump:.04,special:.32,smash:.48}
+    mitsos:{style:'Juggernaut',range:158,reach:600,heavy:245,pressure:.52,jump:.04,special:.32,smash:.39}
   };
   const MODES=Object.freeze({local:'Player vs Player',cpu:'Player vs CPU',spectate:'CPU vs CPU',training:'Training Mode'});
   const DUMMIES=Object.freeze({manual:'Manual (Player 2)',idle:'Idle',movement:'Movement',jump:'Jump',block:'Block',cpu:'CPU controlled'});
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-
+  const actionFor=Object.freeze({light:'punch',heavy:'kick',special:'heavy'});
   const direction=sign=>sign<0?'left':'right';
   const chance=(rng,p)=>rng()<clamp(p,0,1);
   function seededRandom(seed){
@@ -36,7 +36,7 @@
   }
   function ownState(f,time){
     const a=f.attack;
-    return {...visible(f),jumpUsed:f.jumpUsed,airCount:f.airCount,landed:time<f.landUntil,holdBlock:f.blockHeld,stunned:!!f.reaction||f.blockStun>1e-8,cast:!!f.ability?.cast,cooldown:Math.max(0,f.cooldownUntil-time),maxChain:f.config.maxChain,
+    return {...visible(f),comboCount:f.combo.count,jumpUsed:f.jumpUsed,airCount:f.airCount,landed:time<f.landUntil,holdBlock:f.blockHeld,stunned:!!f.reaction||f.blockStun>1e-8,cast:!!f.ability?.cast,cooldown:Math.max(0,f.cooldownUntil-time),maxChain:f.config.maxChain,
       attack:a?{key:a.key,chain:a.chain,confirmed:a.confirmed,frame:a.clock.frame?.sourceIndex??a.clock.index,hitTime:a.hitTime}:null,
       ability:f.ability?.snapshot(time)??null};
   }
@@ -78,9 +78,9 @@
       if(s.cast||s.stunned||s.landed){this.hold([]);return;}
       if(s.attack){
         const a=s.attack;
-        if(!a.confirmed||a.hitTime===this.confirm||a.chain>=l.chain)return;
+        if(!a.confirmed||a.hitTime===this.confirm||s.comboCount>=l.chain)return;
         this.confirm=a.hitTime;
-        if(['light','heavy','uppercut'].includes(a.key)&&!s.jumpUsed&&roll(l.jump*(a.key==='uppercut'?1:.25))){
+        if(['light','heavy','uppercut'].includes(a.key)&&!s.jumpUsed&&roll(l.jump*(a.key==='uppercut'?1:this.id==='luffy'?.14:.25))){
           return act('jump cancel',[toward],'jump',.09);
         }
         if(a.key==='airLight'&&roll(l.aerial))return act('air finisher',[],'kick');
@@ -97,11 +97,11 @@
       const ideal=(s.transform&&this.id==='enel'?150:p.range)+(o.id==='mitsos'?28:0)-(close?20:0);
       if(roll(l.mistake))return act('hesitate',[],null,.18);
       if(!s.grounded){
-        if(!s.airCount&&d<186&&(s.vy>-320||!o.grounded))return act('jump-in',[toward],roll(l.aerial)?'punch':'kick');
+        if(!s.airCount&&d<186&&s.vy>-320)return act('jump-in',[toward],roll(l.aerial)?'punch':'kick');
         return act('air drift',[toward],null,.06);
       }
       if(s.ability?.ultimate.ready&&(this.level==='easy'||risk||d>260||o.recovery||o.invulnerable))return act('awaken',[],'ultimate');
-      if(!o.grounded&&d<160&&roll(l.anti+.18*spam('jump')+(o.id==='luffy'?.06:0)))return act('anti-air',['crouch'],'punch');
+      if(!o.invulnerable&&!o.grounded&&d<160&&roll(l.anti+.18*spam('jump')+(o.id==='luffy'?.06:0)))return act('anti-air',['crouch'],'punch');
       if(s.guardHits===3&&!corner&&d<220&&roll(.75))return act('escape guard break',[back],'jump',.18);
       if(o.recovery&&d<215&&roll(l.punish))return act('recovery opening',[],d<146?'punch':d<=p.heavy?'powerStrike':'kick');
       const threat=(!o.recovery&&['light','heavy','powerStrike','sweep','airHeavy','airLight','uppercut'].includes(o.state)&&d<290)||o.state==='special'||o.projectiles?.length;
@@ -110,17 +110,20 @@
         return act('guard',low?['crouch','block']:['block'],null,o.state==='special'?.45:.22);
       }
       if(o.invulnerable)return act('space wake-up',d>ideal+45?[toward]:[],null,.09);
-      if(d<188&&spam('sweep')>.4&&roll(.6))return act('predict low',['crouch','block'],null,.32);
       if(d<145&&spam('light')>.5&&roll(.55))return act('duck and rise',['crouch'],'punch');
       if(d<200&&spam('powerStrike')>.45&&!corner&&roll(.45))return act('bait',[back],null,.19);
-      if(o.id==='nick-slayer'&&d<145&&this.id==='enel'&&!corner&&roll(.55))return act('disengage',[back],'powerStrike');
-      if(d>195&&d<p.reach&&s.ability?.special.ready&&roll(p.special))return act('ranged',[],'special',.20);
+      // The long windup loses to a close approach. Use Bazooka at its tip instead.
+      if(this.id==='luffy'&&d>172&&d<=p.heavy&&o.grounded&&roll(this.level==='expert'?.52:.32))return act('tip range',[],'powerStrike');
+      if(d>(this.id==='luffy'?325:this.id==='nick-slayer'?320:195)&&d<p.reach&&s.ability?.special.ready&&roll(p.special))return act('ranged',[],'special',.20);
       if(d<ideal-42&&!corner&&roll(1-pressure))return act('make space',[back],null,.19);
       if(d<188&&(o.guarding||spam('block')>.5||spam('lowBlock')>.5)){
         if(o.guardHits===3&&d<138)return act('break guard',[],'punch');
-        if(o.low||spam('lowBlock')>.5)return act('overhead',[],'powerStrike');
+        if(o.low||spam('lowBlock')>.5||roll(spam('sweep')*.3))return act('overhead',[],'powerStrike');
         return act('sweep',['crouch'],'kick');
       }
+      if(this.id==='nick-slayer'&&d<153&&roll(.38))return act('close pressure',[],roll(.58)?'kick':'punch');
+      if(this.id==='nick-slayer'&&d>=153&&d<198&&roll(.42))return act('cut off',[toward],'kick');
+      if(this.id==='luffy'&&d<148&&!o.low&&roll(.48))return act('quick pressure',[],'punch');
       if(d<=p.heavy&&roll(p.smash+(s.transform?.10:0)))return act('heavy',[],'powerStrike');
       if(d>165&&d<395&&roll(p.jump+(corner?.18:0)))return act('cross-up',[toward],'jump',.12);
       if(d>165||d>ideal&&roll(pressure))return act('approach',[toward],null,.13);
