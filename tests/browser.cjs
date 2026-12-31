@@ -150,6 +150,7 @@ const {chromium}=require('playwright');
   await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();
   await page.keyboard.press('t');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.transform);
   assert.equal((await state()).combat.players[0].form,null);
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready,null,{timeout:8000});
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.heavyPhase==='preparation');
   if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'nick-monster-charge.png')});
@@ -177,6 +178,7 @@ const {chromium}=require('playwright');
       }
       for(const [key,attack] of [['f','light'],['g','heavy'],['r','special'],['h',null]]){
         await page.waitForFunction(()=>{const p=window.previewDiagnostics().combat.players[0];return !p.attack&&!p.ability.cast&&p.cooldown<.001;},null,{timeout:5000});
+        if(attack==='special')await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready,null,{timeout:8000});
         const before=(await state()).combat.players[0].x;
         console.log('V2 moving test',id,transformed,key,'start',before);
         // Establish direction before pressing attack, then compare displacement
@@ -305,6 +307,7 @@ const {chromium}=require('playwright');
   await page.keyboard.press('t');await page.keyboard.press('i');
   await page.waitForFunction(()=>window.previewDiagnostics().combat.players.every(p=>p.form==='rage-mode'&&p.ability.transform));
   if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-rage-mode.png')});
+  await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready,null,{timeout:8000});
   await page.keyboard.press('r');
   await page.waitForFunction(()=>{const g=window.previewDiagnostics().combat;return g.projectiles.some(p=>p.owner===0)&&g.players[0].logicFrame===5&&g.players[0].frame===5;});
   if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'mitsos-wrench-toss.png')});

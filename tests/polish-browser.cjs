@@ -43,6 +43,7 @@ const {pathToFileURL}=require('node:url');
    }
    await page.keyboard.down('ArrowLeft');await page.waitForFunction(()=>{const p=window.previewDiagnostics().combat.players;return p[1].x-p[0].x<=230;},null,{timeout:5000});await page.keyboard.up('ArrowLeft');
    await page.waitForFunction(()=>Math.abs(window.previewDiagnostics().combat.players[1].vx)<1);
+   await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready,null,{timeout:8000});
    await page.keyboard.press('r');
    await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.targeting?.elapsed>=.05);
    const start=(await state()).combat.players[0].ability.targeting;
