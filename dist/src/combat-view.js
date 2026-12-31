@@ -60,9 +60,10 @@
         function box(b,fill,stroke,dash=[]){c.setLineDash(dash);c.fillStyle=fill;c.strokeStyle=stroke;const x=sx(b.left),y=sy(b.top),w=Math.round((b.right-b.left)*k),h=Math.round((b.bottom-b.top)*k);c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);}
         for(const projectile of arena.projectiles?.items||[])box(arena.projectiles.box(projectile),'#72ff8833','#72ff88');
         for(const fighter of arena.fighters){
-          box(fighter.hurtbox(),fighter.invulnerable?'#b8c5df10':'#66f3bb20',fighter.invulnerable?'#d7e2fc':'#66f3bb',fighter.invulnerable?[3,3]:[]);
-          for(const b of fighter.hitboxes())box(b,'#ff836b33','#ff836b');
-          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+(fighter.attack?.phase?'SPECIAL '+fighter.attack.phase.toUpperCase()+' '+fighter.attack.phaseRemaining.toFixed(2)+'s':({light:'PUNCH',heavy:'KICK',special:'SPECIAL',airLight:'AIR PUNCH',airHeavy:'AIR KICK'}[fighter.stateName]||fighter.stateName.toUpperCase()))+' #'+(fighter.animator.index+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
+          box(fighter.body.box,'#538fff14','#538fff',[3,3]);
+          for(const hurt of fighter.hurtboxes())box(hurt,fighter.invulnerable?'#b8c5df10':'#66f3bb20',fighter.invulnerable?'#d7e2fc':'#66f3bb',fighter.invulnerable?[3,3]:[]);
+          for(const b of [...fighter.hitboxes(),...(fighter.pendingStrike?fighter.hitboxes(fighter.pendingStrike):[])])box(b,'#ff836b33','#ff836b');
+          c.setLineDash([]);c.font='bold 11px monospace';c.fillStyle='#11151c';const label='P'+(fighter.index+1)+' '+(fighter.attack?.phase?'SPECIAL '+fighter.attack.phase.toUpperCase()+' '+fighter.attack.phaseRemaining.toFixed(2)+'s':({light:'PUNCH',heavy:'KICK',special:'SPECIAL',airLight:'AIR PUNCH',airHeavy:'AIR KICK'}[fighter.stateName]||fighter.stateName.toUpperCase()))+' #'+((fighter.sprite()?.index??fighter.animator.index)+1);const w=c.measureText(label).width+14,x=Math.max(3,Math.min(this.width-w-3,sx(fighter.body.x)-w/2)),y=Math.max(88,sy(fighter.hurtbox().top)-19);c.fillRect(x,y,w,16);c.fillStyle='#e2f5ee';c.fillText(label,x+7,y+11);
         }
       }
       c.restore();

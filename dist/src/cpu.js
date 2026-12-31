@@ -1,17 +1,25 @@
 (function(global){
   "use strict";
   // Controller tuning only: these settings never modify fighter statistics.
+  function level(lo,hi,block,correct,combo,anti,jump,aerial,punish,mistake,chain,adapt){
+    return Object.freeze({lo,hi,block,correct,combo,anti,jump,aerial,punish,mistake,chain,adapt,reaction:lo});
+  }
   const DIFFICULTIES=Object.freeze({
-    easy:Object.freeze({interval:[.27,.42],reaction:.32,mistake:.28,combo:.22,chain:2,block:.18,dash:.23,jump:.14,heavy:.24,ultimate:.34}),
-    normal:Object.freeze({interval:[.15,.24],reaction:.18,mistake:.14,combo:.58,chain:2,block:.39,dash:.38,jump:.18,heavy:.45,ultimate:.65}),
-    hard:Object.freeze({interval:[.085,.15],reaction:.105,mistake:.065,combo:.85,chain:3,block:.58,dash:.52,jump:.22,heavy:.54,ultimate:.84}),
-    expert:Object.freeze({interval:[.055,.10],reaction:.075,mistake:.025,combo:.96,chain:3,block:.69,dash:.62,jump:.25,heavy:.62,ultimate:.94})
+    easy:level(.50,.75,.20,.30,.15,.10,0,0,.10,.30,2,0),
+    normal:level(.32,.50,.45,.55,.40,.35,.25,.20,.35,.20,3,.35),
+    hard:level(.20,.32,.65,.75,.70,.65,.60,.55,.65,.10,5,.75),
+    expert:level(.14,.24,.80,.90,.90,.85,.85,.80,.85,.05,5,1)
   });
-  const DEFAULT=Object.freeze({style:'Balanced',punchRange:132,kickRange:176,preferred:132,heavyMin:100,heavyMax:330,heavyBias:1,motionSensitive:false,ultimateRange:225,advanceBias:1,retreatChance:.20,kickChance:.38});
+  const profiles={
+    luffy:{style:'Unpredictable',range:109,reach:391,heavy:280,pressure:.90,jump:.28,special:.34,smash:.15},
+    enel:{style:'Strategist',range:275,reach:840,heavy:246,pressure:.40,jump:.06,special:.90,smash:.38},
+    'nick-slayer':{style:'Predator',range:110,reach:650,heavy:183,pressure:.94,jump:.12,special:.24,smash:.26},
+    mitsos:{style:'Juggernaut',range:158,reach:600,heavy:245,pressure:.52,jump:.04,special:.32,smash:.48}
+  };
   const MODES=Object.freeze({local:'Player vs Player',cpu:'Player vs CPU',spectate:'CPU vs CPU',training:'Training Mode'});
   const DUMMIES=Object.freeze({manual:'Manual (Player 2)',idle:'Idle',movement:'Movement',jump:'Jump',block:'Block',cpu:'CPU controlled'});
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  const actionFor=Object.freeze({light:'punch',heavy:'kick',special:'heavy'});
+
   const direction=sign=>sign<0?'left':'right';
   const chance=(rng,p)=>rng()<clamp(p,0,1);
   function seededRandom(seed){
@@ -24,12 +32,12 @@
   // Only past simulated presentation/state is visible to an opponent. Never expose
   // raw keys, pending commands, queues, opponent cooldowns or RNG.
   function visible(f){
-    return {x:f.body.x,y:f.body.y,vx:f.body.vx,vy:f.body.vy,grounded:f.body.grounded,facing:f.body.facing,state:f.stateName,guarding:f.guarding,hp:f.hp,invulnerable:f.invulnerable>0,transform:!!f.ability?.transform,heavyPhase:f.attack?.phase??null,heavyRemaining:f.attack?.phaseRemaining??0};
+    return {id:f.id,low:f.lowGuard,guardHits:f.guardHits,recovery:!!(f.attack&&(f.attack.phase==='recovery'||f.attack.age>=f.attack.end)),x:f.body.x,y:f.body.y,vx:f.body.vx,vy:f.body.vy,grounded:f.body.grounded,facing:f.body.facing,state:f.stateName,guarding:f.guarding,hp:f.hp,invulnerable:f.invulnerable>0,transform:!!f.ability?.transform,heavyPhase:f.attack?.phase??null,heavyRemaining:f.attack?.phaseRemaining??0};
   }
   function ownState(f,time){
     const a=f.attack;
-    return {...visible(f),holdBlock:f.blockHeld,stunned:!!f.reaction||f.blockStun>1e-8,cast:!!f.ability?.cast,cooldown:Math.max(0,f.cooldownUntil-time),maxChain:f.config.maxChain,
-      attack:a?{key:a.key,chain:a.chain,confirmed:a.confirmed,frame:a.clock.frame?.sourceIndex??a.clock.index,window:[...a.move.cancelFrames],chains:[...a.move.chains]}:null,
+    return {...visible(f),jumpUsed:f.jumpUsed,airCount:f.airCount,landed:time<f.landUntil,holdBlock:f.blockHeld,stunned:!!f.reaction||f.blockStun>1e-8,cast:!!f.ability?.cast,cooldown:Math.max(0,f.cooldownUntil-time),maxChain:f.config.maxChain,
+      attack:a?{key:a.key,chain:a.chain,confirmed:a.confirmed,frame:a.clock.frame?.sourceIndex??a.clock.index,hitTime:a.hitTime}:null,
       ability:f.ability?.snapshot(time)??null};
   }
   class VirtualController{
@@ -44,94 +52,81 @@
   }
   class CPUController extends VirtualController{
     constructor(index,character,difficulty,seed,emit){
-      super(index,emit);this.level=normalizeDifficulty(difficulty);this.tuning=DIFFICULTIES[this.level];this.profile=Object.freeze({...DEFAULT,...character.ai});this.seed=seed;this.reset();
+      super(index,emit);this.level=normalizeDifficulty(difficulty);this.tuning=DIFFICULTIES[this.level];
+      this.id=character.id;this.seed=seed;this.reset();
     }
-    reset(){this.clear();this.rng=seededRandom(this.seed);this.next=0;this.nextDash=0;this.dash=null;this.guardUntil=0;this.guardAgain=0;this.comboToken=null;this.comboAttempted=false;this.retreats=0;this.stats={};this.action='observe';}
-    clear(){super.clear();this.dash=null;this.guardUntil=0;this.next=0;this.comboToken=null;this.comboAttempted=false;}
-    wait(t){this.next=t+this.tuning.interval[0]+this.rng()*(this.tuning.interval[1]-this.tuning.interval[0]);}
-    move(sign,t,canDash){
-      const key=direction(sign);this.action='advance';
-      if(canDash&&t>=this.nextDash&&chance(this.rng,this.tuning.dash*this.profile.advanceBias)){
-        // Two legal direction taps, separated in simulation time; no direct dash calls.
-        this.hold([]);this.pulse(key);this.dash={key,at:t+.045};this.nextDash=t+.8;this.stats.dash=(this.stats.dash||0)+1;this.action='dash';
-      }else this.hold([key]);
+    reset(){
+      this.clear();this.stats={};this.rng=seededRandom(this.seed);
+      this.profile={...profiles[this.id]};
+      for(const key of ['pressure','jump','special','smash'])this.profile[key]*=.9+.2*this.rng();
+      const l=this.tuning;this.delay=l.lo+this.rng()*(l.hi-l.lo);
     }
-    update(t,self,other,world){
-      const d=this.tuning,p=this.profile;
-      if(!other){this.hold([]);return;}
-      const side=other.x>=self.x?1:-1,gap=Math.abs(other.x-self.x),vertical=Math.abs(other.y-self.y),threat=['light','heavy','airLight','airHeavy','special'].includes(other.state);
-      if(self.stunned){if(this.guardUntil>0)this.guardAgain=t+.38;this.hold([]);this.dash=null;this.guardUntil=0;this.action=self.cast?'cast':'recover';return;}
-      if(self.cast){this.hold(gap>p.preferred?[direction(side)]:[]);this.dash=null;this.guardUntil=0;this.action='cast';return;}
-      if(self.attack){
-        this.hold(gap>p.preferred?[direction(side)]:[]);this.dash=null;this.guardUntil=0;this.action='attacking';
-        const a=self.attack,token=a.key+':'+a.chain;
-        if(token!==this.comboToken){this.comboToken=token;this.comboAttempted=false;}
-        if(t+1e-8>=this.next&&a.confirmed&&!this.comboAttempted&&a.chain<Math.min(d.chain,self.maxChain)&&a.chains.length&&a.frame>=Math.max(0,a.window[0]-1)&&a.frame<=a.window[1]){
-          this.comboAttempted=true;
-          if(chance(this.rng,d.combo)){const pick=a.chains[Math.floor(this.rng()*a.chains.length)];this.pulse(actionFor[pick]);this.stats.combo=(this.stats.combo||0)+1;this.action='combo';}
-          this.wait(t);
+    clear(){super.clear();this.memory=[];this.last=null;this.next=0;this.confirm=-1;this.action='observe';}
+    update(t,s,o,w){
+      if(!o)return;
+      const l=this.tuning,p=this.profile,roll=n=>chance(this.rng,n),dx=o.x-s.x,d=Math.abs(dx),toward=direction(Math.sign(dx)||s.facing),back=toward==='left'?'right':'left';
+      const seen=o.guarding?(o.low?'lowBlock':'block'):!o.grounded?'jump':o.vx*Math.sign(dx)>100?'retreat':o.state;
+      if(seen!==this.last){
+        this.last=seen;
+        if(!['idle','hit','walk','run'].includes(seen))this.memory.push({seen,t});
+      }
+      this.memory=this.memory.filter(e=>t-e.t<5).slice(-8);
+      const spam=k=>l.adapt*Math.min(1,this.memory.filter(e=>e.seen===k).length/3);
+      const act=(name,held=[],pulse=null,delay=.12)=>{
+        this.next=t+delay;this.action=name;this.hold(held);if(pulse)this.pulse(pulse);
+      };
+      if(s.cast||s.stunned||s.landed){this.hold([]);return;}
+      if(s.attack){
+        const a=s.attack;
+        if(!a.confirmed||a.hitTime===this.confirm||a.chain>=l.chain)return;
+        this.confirm=a.hitTime;
+        if(['light','heavy','uppercut'].includes(a.key)&&!s.jumpUsed&&roll(l.jump*(a.key==='uppercut'?1:.25))){
+          return act('jump cancel',[toward],'jump',.09);
+        }
+        if(a.key==='airLight'&&roll(l.aerial))return act('air finisher',[],'kick');
+        if(['light','heavy'].includes(a.key)&&roll(l.combo)){
+          if(a.chain>=2&&roll(l.jump))return act('launcher',['crouch'],'punch');
+          return act('chain',[],a.chain>=2||roll(.52)?'kick':'punch');
         }
         return;
       }
-      this.comboToken=null;this.comboAttempted=false;
-      if(this.dash){if(t>=this.dash.at){this.hold([this.dash.key]);this.dash=null;}return;}
-      if(this.guardUntil>0){
-        if(t<this.guardUntil&&self.grounded){this.hold(['block',direction(-side)]);return;}
-        this.hold([]);this.guardUntil=0;this.guardAgain=t+.38;this.next=Math.min(this.next,t);
+      if(t<this.next)return;
+      const risk=s.hp<1000,corner=s.x<w.minX+110||s.x>w.maxX-110;
+      const close=o.id==='enel'||spam('retreat')>.45||spam('special')>.5;
+      const pressure=p.pressure+(s.transform?.24:0)+(o.hp<1000?.14:0)-(s.hp<2500&&!risk?.10:0)+(risk?(p.pressure>.7?.15:-.14):0)-(o.transform?.17:0);
+      const ideal=(s.transform&&this.id==='enel'?150:p.range)+(o.id==='mitsos'?28:0)-(close?20:0);
+      if(roll(l.mistake))return act('hesitate',[],null,.18);
+      if(!s.grounded){
+        if(!s.airCount&&d<186&&(s.vy>-320||!o.grounded))return act('jump-in',[toward],roll(l.aerial)?'punch':'kick');
+        return act('air drift',[toward],null,.06);
       }
-      if(t+1e-8<this.next)return;
-      this.wait(t);
-      const ready=self.cooldown<=1e-8;
-      // React only to projectiles in the same delayed observation history as
-      // opponent poses, never a future path, unprocessed input or live enemy state.
-      const incoming=other.projectiles?.find(q=>q.direction*(self.x-q.x)>0&&Math.abs(self.x-q.x)<250&&Math.abs(self.y-q.y)<215);
-      if(incoming&&self.grounded&&t>=this.guardAgain){
-        if(chance(this.rng,d.block)){this.guardUntil=t+Math.min(.62,.22+Math.abs(self.x-incoming.x)/550);this.hold(['block',direction(-side)]);this.action='guard projectile';return;}
-        if(chance(this.rng,d.jump)){this.hold([]);this.pulse('jump');this.action='evade projectile';return;}
+      if(s.ability?.ultimate.ready&&(this.level==='easy'||risk||d>260||o.recovery||o.invulnerable))return act('awaken',[],'ultimate');
+      if(!o.grounded&&d<160&&roll(l.anti+.18*spam('jump')+(o.id==='luffy'?.06:0)))return act('anti-air',['crouch'],'punch');
+      if(s.guardHits===3&&!corner&&d<220&&roll(.75))return act('escape guard break',[back],'jump',.18);
+      if(o.recovery&&d<215&&roll(l.punish))return act('recovery opening',[],d<146?'punch':d<=p.heavy?'powerStrike':'kick');
+      const threat=(!o.recovery&&['light','heavy','powerStrike','sweep','airHeavy','airLight','uppercut'].includes(o.state)&&d<290)||o.state==='special'||o.projectiles?.length;
+      if(threat&&roll(l.block+(this.id==='mitsos'?.08:0))){
+        const low=roll(l.correct)?o.state==='sweep'||(o.state==='light'&&roll(spam('light'))):o.state!=='sweep';
+        return act('guard',low?['crouch','block']:['block'],null,o.state==='special'?.45:.22);
       }
-      if(!self.grounded){
-        if(ready&&self.ability?.ultimate.ready&&chance(this.rng,d.ultimate)){this.hold([direction(side)]);this.pulse('ultimate');this.action='air ultimate';return;}
-        this.hold(gap>p.punchRange*.68?[direction(side)]:[]);
-        if(ready&&gap<p.kickRange&&vertical<135&&!other.invulnerable&&chance(this.rng,.78-d.mistake))this.pulse(chance(this.rng,.35)?'kick':'punch');
-        this.action='air';return;
+      if(o.invulnerable)return act('space wake-up',d>ideal+45?[toward]:[],null,.09);
+      if(d<188&&spam('sweep')>.4&&roll(.6))return act('predict low',['crouch','block'],null,.32);
+      if(d<145&&spam('light')>.5&&roll(.55))return act('duck and rise',['crouch'],'punch');
+      if(d<200&&spam('powerStrike')>.45&&!corner&&roll(.45))return act('bait',[back],null,.19);
+      if(o.id==='nick-slayer'&&d<145&&this.id==='enel'&&!corner&&roll(.55))return act('disengage',[back],'powerStrike');
+      if(d>195&&d<p.reach&&s.ability?.special.ready&&roll(p.special))return act('ranged',[],'special',.20);
+      if(d<ideal-42&&!corner&&roll(1-pressure))return act('make space',[back],null,.19);
+      if(d<188&&(o.guarding||spam('block')>.5||spam('lowBlock')>.5)){
+        if(o.guardHits===3&&d<138)return act('break guard',[],'punch');
+        if(o.low||spam('lowBlock')>.5)return act('overhead',[],'powerStrike');
+        return act('sweep',['crouch'],'kick');
       }
-      // A finite guard window and mandatory non-guard interval prevent endless blocking.
-      if(other.heavyPhase==='preparation'&&gap<=p.punchRange&&ready&&other.heavyRemaining>d.reaction+.25&&!other.invulnerable&&chance(this.rng,d.combo*.65)){
-        this.hold([]);this.pulse('punch');this.action='interrupt';return;
-      }
-      if(other.heavyPhase==='preparation'&&gap>p.punchRange&&gap<420&&chance(this.rng,d.dash*.55)){
-        this.hold([direction(-side)]);this.action='evade special';return;
-      }
-      if(threat&&other.heavyPhase!=='recovery'&&gap<(other.state==='special'?440:205)&&vertical<170&&t>=this.guardAgain&&chance(this.rng,d.block)){
-        this.guardUntil=t+(other.heavyPhase==='preparation'?other.heavyRemaining+.25:.15+this.rng()*.28);this.hold(['block',direction(-side)]);this.action='guard';return;
-      }
-      if(chance(this.rng,d.mistake)){this.dash=null;this.hold(chance(this.rng,.45)?['crouch']:[]);this.action='hesitate';return;}
-      const ability=self.ability;
-      if(ready&&ability?.ultimate.ready&&(gap>=p.ultimateRange||other.state==='hit'||(other.guarding&&gap>p.punchRange))&&chance(this.rng,d.ultimate)){
-        this.hold([]);this.pulse('ultimate');this.action='ultimate';this.retreats=0;return;
-      }
-      // Technical fighters prefer a stationary target for the telegraphed Heavy.
-      
-      const targetFactor=p.motionSensitive&&d.reaction<=.105?(Math.abs(other.vx)>180?.70:1.12):1;
-      if(ready&&ability?.special.ready&&gap>=p.heavyMin&&gap<=p.heavyMax&&vertical<160&&!other.invulnerable&&chance(this.rng,d.heavy*p.heavyBias*targetFactor*(gap<=p.punchRange?.18:other.heavyPhase==='recovery'?1.25:.75)*(other.guarding?.25:1))){
-        this.hold([]);this.pulse('heavy');this.action='heavy';this.retreats=0;return;
-      }
-      if(gap<=p.kickRange&&vertical<155&&ready&&!other.invulnerable){
-        // A short hop/crouch is a genuine authored movement action, not an evasion bonus.
-        if(gap>p.punchRange*.8&&chance(this.rng,d.jump*.36)){this.hold([direction(side)]);this.pulse('jump');this.action='jump';return;}
-        if(gap<=p.punchRange||chance(this.rng,.78)){
-          this.hold([]);this.pulse(gap>p.punchRange||chance(this.rng,p.kickChance)?'kick':'punch');this.action='attack';this.retreats=0;return;
-        }
-      }
-      const room=side>0?self.x-world.minX:world.maxX-self.x;
-      if(gap<p.preferred&&room>145&&this.retreats<2&&chance(this.rng,p.retreatChance*(threat?1.4:1))){
-        this.hold([direction(-side)]);this.retreats++;this.action='space';return;
-      }
-      if(gap>p.punchRange*.85){
-        if(gap>210&&chance(this.rng,d.jump*.28)){this.hold([direction(side)]);this.pulse('jump');this.action='jump';return;}
-        this.move(side,t,gap>p.kickRange+25);this.retreats=0;return;
-      }
-      this.hold([]);this.action='reset spacing';
+      if(d<=p.heavy&&roll(p.smash+(s.transform?.10:0)))return act('heavy',[],'powerStrike');
+      if(d>165&&d<395&&roll(p.jump+(corner?.18:0)))return act('cross-up',[toward],'jump',.12);
+      if(d>165||d>ideal&&roll(pressure))return act('approach',[toward],null,.13);
+      if(roll(.14))return act('low mix',['crouch'],'kick');
+      if(roll(.08))return act('launch',['crouch'],'punch');
+      return act('pressure',[],d>143||roll(.35)?'kick':'punch');
     }
   }
   class TrainingDummy extends VirtualController{
@@ -169,10 +164,10 @@
       const fighters=this.arena.fighters,views=fighters.map(visible),own=fighters.map(f=>ownState(f,t));
       for(const q of this.arena.projectiles?.snapshot()||[])(views[q.owner].projectiles??=[]).push(q);
       this.history.push({time:t,views});
-      while(this.history.length>1&&this.history[1].time<t-.45)this.history.shift();
+      while(this.history.length>1&&this.history[1].time<t-.80)this.history.shift();
       for(const [i,c] of this.controllers.entries()){
         if(!c)continue;
-        const cutoff=t-(c.tuning?.reaction??0);let past=null;
+        const cutoff=t-(c.delay??0);let past=null;
         for(let j=this.history.length-1;j>=0;j--)if(this.history[j].time<=cutoff+1e-8){past=this.history[j].views[1-i];break;}
         c.update(t,own[i],past,this.arena.world);
       }

@@ -64,24 +64,24 @@
         arena.events.push({kind:'transformStart',player:this.owner.index,effect:u.effect,name:u.name,shake:4});
       }
     }
-    targetPosition(arena,opponent,facing){
-      const cfg=this.config.special.targeting,b=this.owner.body;
+    targetPosition(arena,opponent,facing,origin=null){
+      const cfg=this.config.special.targeting,b=origin||this.owner.body;
       const d=clamp((opponent.body.x-b.x)*facing,cfg.minRange,cfg.maxRange);
       // Keep the entire indicator within the existing movement boundaries.
       return clamp(b.x+facing*d,arena.world.minX+cfg.width/2,arena.world.maxX-cfg.width/2);
     }
     trackSpecial(arena,opponent){
-      const attack=this.owner.attack,cfg=this.config?.special?.targeting,a=attack?.ability;
+      const attack=this.owner.pendingStrike||this.owner.attack,cfg=this.config?.special?.targeting,a=attack?.ability;
       if(attack?.key!=='special'||!cfg||!a||a.targetLocked)return;
       // Called after the fixed-step movement and animation clocks. At the lock
       // tick sample the actual opponent position once; never follow thereafter.
-      a.targetX=this.targetPosition(arena,opponent,attack.facing);
+      a.targetX=this.targetPosition(arena,opponent,attack.facing,attack.origin);
       if(attack.elapsed+EPS>=cfg.lockAt){a.targetLocked=true;a.lockedAt=cfg.lockAt;}
     }
     attempt(time,arena,opponent){
       if(!this.config||!this.pending)return false;
       const slot=this.pending;this.pending=null;const o=this.owner,b=o.body,a=this.config[slot];
-      if(this.cast||o.attack||o.reaction||o.blockStun>EPS||o.blockHeld||(slot==='special'&&(!b.grounded||b.input.jump))||time+EPS<o.cooldownUntil)return this.deny(slot,'busy',time);
+      if((slot==='special'&&time+EPS<o.specialUntil)||time<o.landUntil||this.cast||o.attack||o.reaction||o.blockStun>EPS||o.blockHeld||(slot==='special'&&(!b.grounded||b.input.jump))||time+EPS<o.cooldownUntil)return this.deny(slot,'busy',time);
       if(slot==='ultimate'&&this.transform)return this.deny(slot,'transformed',time);
       if(slot==='ultimate'&&this.energy+EPS<a.cost)return this.deny(slot,'energy',time);
       this.cancelReturn();if(slot==='ultimate')this.energy=0;this.feedback=null;
@@ -116,15 +116,15 @@
     reward(result,attacker){
       if(!this.config)return;
       const e=this.config.energy;
-      if(attacker&&!result.blocked)this.gain(e.rewards[result.attack.key]??0);
+      if(attacker&&!result.blocked)this.gain(e.rewards[result.attack.key]??e.rewards.heavy);
     }
     snapshot(time){
       if(!this.config)return null;
       const o=this.owner;
       const states=['special','ultimate'].map(slot=>{
         const a=this.config[slot];
-        const ready=(slot==='special'||this.energy+EPS>=a.cost)&&!(slot==='ultimate'&&this.transform)&&!this.cast&&!o.attack&&!o.reaction&&!o.blockHeld&&o.blockStun<=EPS&&(slot==='ultimate'||(o.body.grounded&&!o.body.input.jump))&&time+EPS>=o.cooldownUntil&&!o.koState;
-        return [slot,{name:a.name,ready}];
+        const ready=time>=o.landUntil&&(slot!=='special'||time+EPS>=o.specialUntil)&&(slot==='special'||this.energy+EPS>=a.cost)&&!(slot==='ultimate'&&this.transform)&&!this.cast&&!o.attack&&!o.reaction&&!o.blockHeld&&o.blockStun<=EPS&&(slot==='ultimate'||(o.body.grounded&&!o.body.input.jump))&&time+EPS>=o.cooldownUntil&&!o.koState;
+        return [slot,{name:a.name,ready,remaining:slot==='special'?Math.max(0,o.specialUntil-time):0}];
       });
       return {energy:this.energy,maxEnergy:this.config.energy.max,unlimited:this.unlimited,...Object.fromEntries(states),targeting:Number.isFinite(o.attack?.ability?.targetX)?{x:o.attack.ability.targetX,width:o.attack.ability.targetWidth,locked:o.attack.ability.targetLocked,lockedAt:o.attack.ability.lockedAt,elapsed:o.attack.elapsed}:null,heavyPhase:o.attack?.phase??null,heavyRemaining:o.attack?.phaseRemaining??0,state:this.cast?'activating':o.attack?.key==='special'?'special':this.transform?'transformed':this.returning?'returning':'normal',returning:this.returning?{remaining:Math.max(0,this.returning.until-time)}:null,transform:this.transform?{...this.transform,remaining:Math.max(0,this.transform.until-time)}:null,cast:this.cast?Math.max(0,this.cast.until-time):0,feedback:this.feedback?.reason??null};
     }

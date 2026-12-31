@@ -16,6 +16,13 @@
       }
       // Draw the higher fighter first, so grounded foreground silhouettes remain legible.
       for(const fighter of [...arena.players].sort((a,b)=>a.y-b.y)){
+        const sprite=fighter.combatant?.sprite();
+        if(sprite?.image?.naturalWidth){
+          const {image,index}=sprite;
+          ctx.save();ctx.translate(sx(fighter.x),sy(fighter.y));ctx.scale(fighter.facing*k,k);
+          ctx.drawImage(image,index%2*768,Math.floor(index/2)*320,768,320,-384,-280,768,320);
+          ctx.restore();continue;
+        }
         fighter.animator.draw(ctx,sx(fighter.x),sy(fighter.y),fighter.facing,fighter.character.scale*k);
       }
       // Mirror matches keep the exact approved art. Small floor tags distinguish P1/P2.

@@ -7,7 +7,7 @@
   const keys=new Set();
   const movementKeys=new Set(['a','d','arrowleft','arrowright','shift']);
   const duelKeys={a:[0,'left'],d:[0,'right'],w:[0,'jump'],s:[0,'crouch'],arrowleft:[1,'left'],arrowright:[1,'right'],arrowup:[1,'jump'],arrowdown:[1,'crouch']};
-  const combatKeys={f:[0,'punch'],g:[0,'kick'],h:[0,'block'],j:[1,'punch'],k:[1,'kick'],l:[1,'block'],r:[0,'heavy'],t:[0,'ultimate'],u:[1,'heavy'],i:[1,'ultimate']};
+  const combatKeys={e:[0,'powerStrike'],o:[1,'powerStrike'],f:[0,'punch'],g:[0,'kick'],h:[0,'block'],j:[1,'punch'],k:[1,'kick'],l:[1,'block'],r:[0,'heavy'],t:[0,'ultimate'],u:[1,'heavy'],i:[1,'ultimate']};
   const actionKeys={i:'idle',' ':'jump',j:'punch',k:'kick',b:'block',l:'special',h:'hit',v:'victory'};
   const loaded=new Map();
   const audio=new window.GameAudio();
@@ -129,7 +129,7 @@
     for(const slot of ['special','ultimate']){
       const info=a[slot],ready=info.ready&&phase==='fight',badge=$('ready-'+slot+'-'+n);
       badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'SPECIAL':'ULTIMATE')+(ready?' READY':'');
-      const detail=slot==='special'?(a.heavyPhase?a.heavyPhase.toUpperCase()+' · '+tenths(a.heavyRemaining)+'s':ready?'READY · No gauge cost':'Αναμονή'):(a.transform?'Ενεργή':ready?'ULTIMATE READY':a.energy<100?'Φόρτιση':'Αναμονή');
+      const detail=slot==='special'?(!a.heavyPhase&&a.special.remaining>0?'Cooldown · '+tenths(a.special.remaining)+'s':a.heavyPhase?a.heavyPhase.toUpperCase()+' · '+tenths(a.heavyRemaining)+'s':ready?'READY · No gauge cost':'Αναμονή'):(a.transform?'Ενεργή':ready?'ULTIMATE READY':a.energy<100?'Φόρτιση':'Αναμονή');
       $(''+slot+'-info-'+n).textContent=detail;
       const btn=$('preview-'+slot+'-'+n);btn.hidden=!training;btn.disabled=!ready||paused;
     }
@@ -173,7 +173,7 @@
   function combatStatus(){
     if(!combat)return;
     syncRoundPresentation();
-    const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,p.ability.heavyPhase,tenths(p.ability.heavyRemaining),p.ability.ultimate.ready,tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
+    const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,tenths(p.ability.special.remaining),p.ability.heavyPhase,tenths(p.ability.heavyRemaining),p.ability.ultimate.ready,tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
     if(signature===lastStatus)return;lastStatus=signature;syncControllerUI();
     for(const [i,p] of s.players.entries()){
       const n=i+1,width=(p.hp/p.maxHealth*100)+'%';
@@ -181,7 +181,7 @@
       $('hp-'+n).setAttribute('aria-valuenow',String(p.hp));$('hp-'+n).setAttribute('aria-valuemax',String(p.maxHealth));
       $('hp-text-'+n).textContent=p.hp+' / '+p.maxHealth;
       abilityStatus(p,n,s.training,s.phase);
-      $('combat-state-'+n).textContent=({light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Special Attack'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
+      $('combat-state-'+n).textContent=({powerStrike:'Power Strike',uppercut:'Uppercut',sweep:'Sweep',light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Special Attack'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
     }
     $('unlimited-energy').checked=s.unlimitedEnergy;$('unlimited-energy').disabled=!s.training;$('training-hint').hidden=!s.training;$('open-form-lab').hidden=!s.training;
     $('round-number').textContent=String(s.round);$('training-label').hidden=!s.training;

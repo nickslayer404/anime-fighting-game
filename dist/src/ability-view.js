@@ -60,9 +60,9 @@
     attacks(arena,p,reducedMotion,reducedFlash=false){
       const c=this.ctx,k=p.scale,sx=x=>Math.round(x*k+p.offsetX),sy=y=>Math.round(y*k+p.offsetY);
       for(const fighter of arena.fighters){
-        const attack=fighter.attack;if(!attack?.ability)continue;const a=attack.ability,active=fighter.hitboxes(),x=sx(fighter.body.x),y=sy(fighter.body.y);
+        const attack=fighter.pendingStrike||fighter.attack;if(!attack?.ability)continue;const a=attack.ability,active=fighter.hitboxes(attack),x=sx((attack.origin||fighter.body).x),y=sy((attack.origin||fighter.body).y);
         if(attack.phase==='preparation'){
-          if(fighter.body.character.id==='mitsos')this.mitsos?.charge(c,fighter,p,{reducedMotion,reducedFlash});else if(fighter.body.character.id==='nick-slayer')this.nick?.charge(c,fighter,p,{reducedMotion,reducedFlash});else this.charge?.draw(c,fighter,p,{reducedMotion,reducedFlash});
+          if(attack.origin){ /* The caster is now in hitstun. */ }else if(fighter.body.character.id==='mitsos')this.mitsos?.charge(c,fighter,p,{reducedMotion,reducedFlash});else if(fighter.body.character.id==='nick-slayer')this.nick?.charge(c,fighter,p,{reducedMotion,reducedFlash});else this.charge?.draw(c,fighter,p,{reducedMotion,reducedFlash});
           const top=sy(fighter.hurtbox().top)-26,progress=1-attack.phaseRemaining/attack.move.phases.preparation;
           c.save();c.fillStyle='#151321';c.fillRect(x-35,top,70,19);c.fillStyle='#f8ca77';c.font='bold 10px monospace';c.textAlign='center';c.fillText('SPECIAL',x,top+11);c.fillRect(x-33,top+14,66*progress,3);c.restore();
         }
@@ -81,6 +81,7 @@
           }
         }else if(active.length&&!reducedMotion&&!fighter.body.animator.form){
           // Speed lines follow the actual stretched artwork; never draw a replacement limb.
+          if(attack.origin){c.save();c.strokeStyle='#ffae87';c.lineWidth=10*k;c.beginPath();c.moveTo(x,y-130*k);c.lineTo(sx(attack.facing===1?active[0].right:active[0].left),y-130*k);c.stroke();c.restore();}
           const b=active[0],px=sx(attack.facing===1?b.right:b.left),py=sy((b.top+b.bottom)/2);
           c.save();c.globalAlpha=.64;c.fillStyle='#ffe0a2';for(let i=0;i<6;i++){const len=16+i*7,xx=px-attack.facing*(12+i*13);c.fillRect(Math.round(xx-(attack.facing===1?len:0)),py-15+i*6,len,2);}c.restore();
         }

@@ -17,7 +17,7 @@
   <script defer src="assets/characters/mitsos/frames.js?v=mitsos-v2"></script>
   <script defer src="assets/characters/mitsos/character.js?v=mitsos-v2"></script>
   <script defer src="assets/characters/luffy/abilities.js"></script>
-  <script defer src="assets/characters/enel/abilities.js"></script>
+  <script defer src="assets/characters/enel/abilities.js?v=grand-combat-v2"></script>
   <script defer src="assets/characters/nick-slayer/abilities.js"></script>
   <script defer src="assets/characters/mitsos/abilities.js?v=mitsos-v2"></script>
   <script defer src="assets/vfx/mitsos/manifest.js?v=aura-update-review"></script>
@@ -34,16 +34,16 @@
   <script defer src="src/animation.js?v=mitsos-v2"></script>
   <script defer src="src/motion.js"></script>
   <script defer src="src/physics.js?v=mitsos-v2"></script>
-  <script defer src="src/physics-view.js"></script>
-  <script defer src="src/abilities.js?v=ultimate-voice-1"></script>
-  <script defer src="src/projectiles.js?v=mitsos-v2"></script>
-  <script defer src="src/combat.js?v=hud-v2"></script>
-  <script defer src="src/cpu.js"></script>
+  <script defer src="src/physics-view.js?v=grand-combat-v2"></script>
+  <script defer src="src/abilities.js?v=grand-combat-v2"></script>
+  <script defer src="src/projectiles.js?v=grand-combat-v2"></script>
+  <script defer src="src/combat.js?v=grand-combat-v2"></script>
+  <script defer src="src/cpu.js?v=grand-combat-v2"></script>
   <script defer src="src/heavy-charge-view.js"></script>
   <script defer src="src/nick-vfx.js?v=aura-update-review"></script>
   <script defer src="src/mitsos-vfx.js?v=aura-update-review"></script>
-  <script defer src="src/ability-view.js?v=hud-v2"></script>
-  <script defer src="src/combat-view.js?v=hud-v2"></script>
+  <script defer src="src/ability-view.js?v=grand-combat-v2"></script>
+  <script defer src="src/combat-view.js?v=grand-combat-v2"></script>
   <script defer src="src/roster.js"></script>
   <script defer src="src/selection.js?v=ui-sfx-1"></script>
   <script defer src="assets/arenas/registry.js?v=arena-expansion"></script>
@@ -52,7 +52,7 @@
   <script defer src="src/audio.js?v=hud-v2"></script>
   <script defer src="src/main-menu.js?v=ui-sfx-1"></script>
   <script defer src="src/combat-hud.js?v=2"></script>
-  <script defer src="src/preview.js?v=hud-v2"></script>
+  <script defer src="src/preview.js?v=grand-combat-v2"></script>
 </head>
 <body class="menu-landing">
   <button id="global-mute" class="global-mute" type="button" aria-label="Master Volume, 100%" aria-expanded="false" aria-controls="master-volume-panel" title="Master Volume, 100%"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
@@ -226,14 +226,14 @@
       <aside id="combat-card" class="movement-card combat-card" hidden>
         <div class="panel-top"><div><p class="eyebrow" id="combat-mode-label">LOCAL 2P</p><h2>Χειριστήρια μάχης</h2></div></div>
         <div class="player-panel p1"><div class="player-heading"><span class="player-tag" id="combat-controller-1">P1</span><strong id="combat-name-1">Player 1</strong><span class="player-state" id="combat-state-1">Idle</span></div>
-          <div class="combat-keys"><div><kbd>A</kbd><kbd>D</kbd><span>Κίνηση</span></div><div><kbd>W</kbd><kbd>S</kbd><span>Άλμα / crouch</span></div><div><kbd>F</kbd><span>Punch</span></div><div><kbd>G</kbd><span>Kick</span></div><div><kbd>H</kbd><span>Block (κράτημα)</span></div></div>
+          <div class="combat-keys"><div><kbd>A</kbd><kbd>D</kbd><span>Κίνηση</span></div><div><kbd>W</kbd><kbd>S</kbd><span>Άλμα / crouch</span></div><div><kbd>F</kbd><span>Punch</span></div><div><kbd>G</kbd><span>Kick</span></div><div><kbd>E</kbd><span>Power Strike</span></div><div><kbd>H</kbd><span>Block (κράτημα)</span></div></div>
           <div class="ability-list"><div class="ability-row"><kbd>R</kbd><div><strong id="special-name-1">Special Attack</strong><small id="special-info-1">No gauge cost</small></div><button id="preview-special-1" type="button" class="ability-preview" hidden>Δοκιμή</button></div><div class="ability-row"><kbd>T</kbd><div><strong id="ultimate-name-1">Ultimate</strong><small id="ultimate-info-1">100% Ultimate Gauge</small></div><button id="preview-ultimate-1" type="button" class="ability-preview" hidden>Δοκιμή</button></div></div>
           <p id="ability-state-1" class="ability-state">Normal</p></div>
         <div class="player-panel p2"><div class="player-heading"><span class="player-tag" id="combat-controller-2">P2</span><strong id="combat-name-2">Player 2</strong><span class="player-state" id="combat-state-2">Idle</span></div>
-          <div class="combat-keys"><div><kbd>←</kbd><kbd>→</kbd><span>Κίνηση</span></div><div><kbd>↑</kbd><kbd>↓</kbd><span>Άλμα / crouch</span></div><div><kbd>J</kbd><span>Punch</span></div><div><kbd>K</kbd><span>Kick</span></div><div><kbd>L</kbd><span>Block (κράτημα)</span></div></div>
+          <div class="combat-keys"><div><kbd>←</kbd><kbd>→</kbd><span>Κίνηση</span></div><div><kbd>↑</kbd><kbd>↓</kbd><span>Άλμα / crouch</span></div><div><kbd>J</kbd><span>Punch</span></div><div><kbd>K</kbd><span>Kick</span></div><div><kbd>O</kbd><span>Power Strike</span></div><div><kbd>L</kbd><span>Block (κράτημα)</span></div></div>
           <div class="ability-list"><div class="ability-row"><kbd>U</kbd><div><strong id="special-name-2">Special Attack</strong><small id="special-info-2">No gauge cost</small></div><button id="preview-special-2" type="button" class="ability-preview" hidden>Δοκιμή</button></div><div class="ability-row"><kbd>I</kbd><div><strong id="ultimate-name-2">Ultimate</strong><small id="ultimate-info-2">100% Ultimate Gauge</small></div><button id="preview-ultimate-2" type="button" class="ability-preview" hidden>Δοκιμή</button></div></div>
           <p id="ability-state-2" class="ability-state">Normal</p></div>
-        <div class="motion-tip"><strong>Punch → Punch → Kick</strong><p>Πάτησε την επόμενη επίθεση κατά το χτύπημα για combo. Διπλό πάτημα κατεύθυνσης: dash.</p></div>
+        <div class="motion-tip"><strong>Punch → Punch → Kick</strong><p>Crouch + Punch / Kick → Uppercut / Sweep. Μετά από επιτυχημένο χτύπημα πάτησε την επόμενη επίθεση ή άλμα. Διπλό πάτημα κατεύθυνσης: dash.</p></div>
 
       </aside>
       <aside id="movement-card" class="movement-card">
