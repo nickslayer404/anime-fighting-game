@@ -114,6 +114,10 @@
       if(d<200&&spam('powerStrike')>.45&&!corner&&roll(.45))return act('bait',[back],null,.19);
       // The long windup loses to a close approach. Use Bazooka at its tip instead.
       if(this.id==='luffy'&&d>172&&d<=p.heavy&&o.grounded&&roll(this.level==='expert'?.52:.32))return act('tip range',[],'powerStrike');
+      if(this.id==='nick-slayer'&&o.id==='enel'&&d>198&&d<430&&!o.guarding&&roll(.65))
+        return act('cut off retreat',[toward],null,.15);
+      if(this.id==='nick-slayer'&&o.id==='luffy'&&d>198&&d<325&&!o.guarding&&roll(.50))
+        return act('close reach gap',[toward],null,.15);
       if(d>(this.id==='luffy'?325:this.id==='nick-slayer'?320:195)&&d<p.reach&&s.ability?.special.ready&&roll(p.special))return act('ranged',[],'special',.20);
       if(d<ideal-42&&!corner&&roll(1-pressure))return act('make space',[back],null,.19);
       if(d<188&&(o.guarding||spam('block')>.5||spam('lowBlock')>.5)){
@@ -121,8 +125,8 @@
         if(o.low||spam('lowBlock')>.5||roll(spam('sweep')*.3))return act('overhead',[],'powerStrike');
         return act('sweep',['crouch'],'kick');
       }
-      if(this.id==='nick-slayer'&&d<153&&roll(.38))return act('close pressure',[],roll(.58)?'kick':'punch');
-      if(this.id==='nick-slayer'&&d>=153&&d<198&&roll(.42))return act('cut off',[toward],'kick');
+      if(this.id==='nick-slayer'&&d<153&&roll(o.id==='luffy'?.55:.38))return act('close pressure',[],roll(o.id==='luffy'?.25:.58)?'kick':'punch');
+      if(this.id==='nick-slayer'&&d>=153&&d<198&&roll(o.id==='luffy'?.62:.42))return act('cut off',[toward],'kick');
       if(this.id==='luffy'&&d<148&&!o.low&&roll(.48))return act('quick pressure',[],'punch');
       if(d<=p.heavy&&roll(p.smash+(s.transform?.10:0)))return act('heavy',[],'powerStrike');
       if(d>165&&d<395&&roll(p.jump+(corner?.18:0)))return act('cross-up',[toward],'jump',.12);

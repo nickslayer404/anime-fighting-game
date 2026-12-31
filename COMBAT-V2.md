@@ -24,9 +24,15 @@ The guard breaks on the fourth blocked hit and stuns for one second. Guard regen
 
 Special cooldown begins at activation. A hit can stagger the caster while the pending attack still fires. Round end clears pending attacks. CPU controllers use delayed observations and normal input commands. Training debug shows pushboxes in blue, hurtboxes in green and attack boxes in red.
 
-The 42 WebP atlases use 2 × 4 cells of 768 × 320, facing right, anchored at (384, 280). Transformed sheets reuse held poses from the approved previews. Use training debug to check sprite alignment and reach in both directions. The included Node checks exercise gameplay and CPU simulation. Browser presentation and human balance testing remain separate checks.
+The 42 WebP atlases use 2 × 4 cells of 768 × 320, facing right, anchored at (384, 280). Transformed sheets reuse held poses from the approved previews. Use training debug to check sprite alignment and reach in both directions. The included Node checks exercise gameplay and CPU simulation. The Chrome test covers input, menus, CPU exchanges and sheet decoding. Audio is excluded.
 
 ## Playtest
 
 - Run `node tests/combat-v2-matchups.cjs` for 144 seeded CPU matches (all distinct pairings, both sides, four settings). The 90 second cutoff measures long fights. It does not award a win.
 - Run `node tests/combat-v2-render.cjs` with the project canvas dependency installed. It decodes the 42 atlases and draws a sample frame from each in both orientations. This isolated renderer check does not exercise browser resource loading.
+
+## Nick CPU follow-up
+
+Use `node tests/nick-matchups.cjs normal 101 120` with easy, normal, hard or expert to repeat 120 games per setting. Each opponent starts on each side for each seed. The time limit is 120 simulation seconds. No player stats are modified.
+
+For Chrome, serve dist over HTTP. Set GAME_URL to its local URL and CHROMIUM_PATH to Chrome before running `node tests/combat-v2-browser.cjs`. The branch-specific workflow exercises keyboard controls for both pairs, checks an AI fight and decodes each atlas.
