@@ -1,0 +1,27 @@
+name: Isolated online room smoke test
+on:
+  push:
+    branches: ['test/online-room-*']
+permissions:
+  contents: read
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: online-test
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: online-test
+        run: |
+          echo '{"private":true}' >package.json
+          npm install --no-audit --no-fund --no-save wrangler@4 playwright-core@1.56.1
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8787/ -o /dev/null
+          node smoke.mjs

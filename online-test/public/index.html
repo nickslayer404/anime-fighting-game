@@ -1,0 +1,50 @@
+<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Awakening · Room Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffefcf;background:radial-gradient(ellipse at 50% 0,#481627,transparent 65%),#0c0c16;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(92%,740px);text-align:center;padding:35px 0}h1{font:italic 1000 clamp(27px,6vw,58px) Georgia;color:#ffce61;text-shadow:0 4px #972128;margin:8px 0 24px}small{letter-spacing:3px;color:#edbc6c}section{border:1px solid #996938;background:#13121df5;padding:24px;box-shadow:0 18px 50px #090912}button,input{font:700 16px system-ui;padding:13px;border:1px solid #886543;border-radius:4px;background:#282030;color:inherit;margin:5px;max-width:95%}button{cursor:pointer}button:hover{border-color:white}button:disabled{opacity:.42;cursor:default}.primary{background:#ffcb60;color:#211216}input{width:160px;text-transform:uppercase;letter-spacing:2px}h2{font-size:30px;letter-spacing:4px;color:#ffd378;margin:4px}p{color:#d7cde0}strong{color:#ffdc81}.pair{display:flex;gap:12px;margin:18px 0}.pair div{width:50%;border-top:3px solid #ee5156;background:#221a26;padding:18px 3px}.pair div+div{border-color:#47bded}b{display:block;font:italic 900 22px system-ui;margin-top:8px}#msg{min-height:24px}kbd{color:#ffca68}
+</style>
+<main><small>ONLINE  /  ROOM TEST</small><h1>GRAND AWAKENING</h1>
+<section><div id="home"><button class="primary" id="host">Host Room</button><p>ή μπες με κωδικό φίλου</p><form id="form"><input placeholder="Κωδικός" aria-label="Κωδικός" id="code" maxlength="8" required autocomplete="off"><button>Join Room</button></form></div>
+<div hidden id="room"><h2 id="id"></h2><button id="copy">Αντιγραφή κωδικού</button><p><strong id="me"></strong> · <span id="ping">— ms</span></p>
+<div class="pair"><div>PLAYER 1<b id="p1">—</b></div><div>PLAYER 2<b id="p2">—</b></div></div>
+<button class="primary" id="ready" disabled>Ready</button><button id="leave">Έξοδος</button>
+<div hidden id="inputs"><p><kbd>A / D</kbd> Κίνηση · <kbd>F</kbd> Punch · <kbd>G</kbd> Kick · <kbd>H</kbd> Block</p></div></div>
+<p role="status" id="msg">Δοκιμή σύνδεσης για δύο παίκτες</p></section>
+<p>Οι δύο οθόνες δείχνουν την τελευταία ενέργεια κάθε παίκτη. Δεν υπολογίζεται damage.</p></main>
+<script>
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
+let ws,timer,stamp;
+function send(t){if(ws?.readyState===1)ws.send(t)}
+function connect(path){
+ if(ws)return;
+ msg('Σύνδεση…');
+ const s=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+path);
+ s.onclose=e=>{
+ clearInterval(timer);ws=null;$('home').hidden=false;$('room').hidden=true;$('inputs').hidden=true;
+ msg(e.reason==='Host left'?'Ο host έφυγε.':e.wasClean?'Έξοδος από το δωμάτιο.':'Αδυναμία σύνδεσης. Έλεγξε τον κωδικό και αν υπάρχει θέση.');
+ };
+ s.onmessage=e=>{
+ const m=JSON.parse(e.data);
+ if(m.type==='welcome'){
+ $('home').hidden=true;$('room').hidden=false;$('id').textContent=m.id;$('me').textContent='Είσαι P'+m.seat;
+ $('copy').textContent='Αντιγραφή κωδικού';$('ping').textContent='— ms';
+ const ping=()=>{stamp=performance.now();send('ping')};ping();timer=setInterval(ping,3000);
+ }else if(m.type==='pong')$('ping').textContent=Math.round(performance.now()-stamp)+' ms';
+ else if(m.type==='lobby'){
+ $('p1').textContent=$('p2').textContent='—';$('inputs').hidden=true;$('ready').disabled=m.seats!==2;
+ msg(m.seats===2?'Συνδεθήκατε! Πατήστε και οι δύο Ready.':'Περιμένεις τον δεύτερο παίκτη…');
+ }else if(m.type==='ready')$('p'+m.seat).textContent='READY';
+ else if(m.type==='start'){$('inputs').hidden=false;msg('Δοκίμασε τα πλήκτρα σου.');}
+ else if(m.type==='action')$('p'+m.seat).textContent=m.action.toUpperCase();
+ };
+}
+$('host').onclick=()=>connect('/host');
+$('form').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(/^[A-HJ-NP-Z2-9]{8}$/.test(c))connect('/join/'+c);else msg('Ο κωδικός έχει 8 χαρακτήρες.')};
+$('ready').onclick=()=>{send('ready');$('ready').disabled=true};
+$('leave').onclick=()=>ws?.close(1000);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('id').textContent);$('copy').textContent='Αντιγράφηκε'}catch{msg('Αντίγραψε τον κωδικό χειροκίνητα.')}};
+const keys={KeyA:'left',KeyD:'right',KeyF:'punch',KeyG:'kick',KeyH:'block'};
+for(const action of Object.values(keys)){const b=document.createElement('button');b.textContent=action.toUpperCase();b.onclick=()=>send(action);$('inputs').append(b)}
+onkeydown=e=>{if(!e.repeat&&!$('inputs').hidden&&keys[e.code])send(keys[e.code])};
+</script></html>
