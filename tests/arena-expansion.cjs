@@ -9,9 +9,14 @@ for(const p of scripts)vm.runInContext(fs.readFileSync(path.join(ROOT,p),'utf8')
 const tap=(a,p,k)=>{a.input(p,k,true);a.input(p,k,false)},step=(a,n=1)=>{for(let i=0;i<n;i++)a.advance(1000/120);},until=(a,fn,n=400)=>{for(let i=0;i<n&&!fn();i++)step(a);assert(fn(),'timeout');};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const masters={
- onigashima:[1913,822,'03ccf209556fbc2f0000d2365bc5b27008833bb2dbbdd3e33d682ef72bcfbda0'],
- baratie:[1912,823,'122c31f687a83f25ae5cef12d765ab1de14e2a4933646cfe8bd393cc1dfddfa2'],
- thriller_bark:[1913,822,'2b54c7d508c86d3328a65958ffafa81f23bff1bcc46366dbe5db87e324596504']
+ 'alabasta':[2800,1200,'a6803680156d3c3ba99116c6d16c39f48ddb1a9b459a6818fb2b8c49a6348733'],
+ 'baratie':[2800,1200,'3d470a849d94228240c83589d933044c83544df8fa84c924ad5ab2481ff89f51'],
+ 'dressrosa':[2800,1200,'702bf117b7df21f4afe0c0b8680703617f9e0b7f102a0bb05c1974be870b3bf6'],
+ 'marineford':[2800,1200,'0af34319387df35a2d1011463e13367a05e975b698434a8c906accf7a6b4970c'],
+ 'onigashima':[2800,1200,'ab045186bfe9ac6337e27095b0eca3ed8582a088bba272ad67d20b67c27f1919'],
+ 'skypiea':[2800,1200,'751381a9966368aab1d160154129ed0248a611333d3e80143c61736763182052'],
+ 'thousand-sunny':[2800,1200,'8410696f5d9d50527472bfece7ec61e7f9e26e3a7ef65d1e42e3a87e20a7b2a9'],
+ 'thriller_bark':[2800,1200,'ad21fa1c34b41784fd3b8ee13e4f2f28b3e3d9a93f9e103da5241e012fe91b86']
 };
 function assertCoverage(renderer,p,arena){const a=renderer.camera.art,k=p.scale;
  assert(a.x*k+p.offsetX<=.001&&a.y*k+p.offsetY<=.001);
@@ -74,3 +79,4 @@ function assertCoverage(renderer,p,arena){const a=renderer.camera.art,k=p.scale;
  console.log('PASS',normal,'normal +',transformed,'transformed matchups,',aerial,'aerial attacks; immutable master hashes, reduced motion/flash, pause, effects toggle and render-only state isolation');
  console.log('New arena render metrics',JSON.stringify(report));
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
