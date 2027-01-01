@@ -46,7 +46,12 @@ const {chromium}=require('playwright');
   async function match(a,b,training=false,stage='onigashima'){
     await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
     await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
+    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());
+    const confirmButton=page.locator('.arena-feature #arena-confirm');
+    assert.equal(await confirmButton.innerText(),'CONFIRM ARENA');
+    const photo=await page.locator('#arena-preview').boundingBox(),confirmRect=await confirmButton.boundingBox();
+    assert(confirmRect.y>=photo.y+photo.height && Math.abs(confirmRect.x+confirmRect.width/2-photo.x-photo.width/2)<1);
+    await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
     await page.locator('#vs-skip').click();assert.equal((await state()).mode,'combat');assert.deepEqual((await state()).match,[a,b]);assert.equal((await state()).combat.matchState,'INTRO');await ready();
   }
   await match('luffy','luffy',true);
@@ -260,8 +265,8 @@ const {chromium}=require('playwright');
       console.log('PASS actual combat width',stage,walls[0].box.left,walls[1].box.right);
       await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
       const d=await state(),p=d.camera;assert(d.combat.players.every(f=>f.x*p.scale+p.offsetX>=-1&&f.x*p.scale+p.offsetX<=961));
-      await page.locator('#reduced-flash').check();await page.locator('#environment-toggle').uncheck();assert(!(await state()).environment);
-      await page.locator('#environment-toggle').check();await page.locator('#reduced-flash').uncheck();
+      await page.locator('#reduced-flash').check();assert.equal((await state()).environment,true);
+      assert.equal(await page.locator('#arena-effects,#environment-toggle,#menu-environment,.arena-keys').count(),0);await page.locator('#reduced-flash').uncheck();
       const metrics=await page.evaluate(async({stage,dimensions})=>{
         const config=window.ARENAS.find(c=>c.id===stage),image=new Image();image.src=config.background;await image.decode();
         const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),samples=[];let old=performance.now();
