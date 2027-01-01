@@ -82,7 +82,10 @@
     if(!global.Image)return null;
     const owner=({'gear-second':'luffy',amaru:'enel'})[id]||id;
     const url='assets/characters/'+owner+'/combat-v2/'+sheets[id].name+'-'+key+'.webp';
-    if(!images.has(url)){const image=new global.Image();image.src=url;images.set(url,image);}
+    if(!images.has(url)){const image=new global.Image();image.src=url;images.set(url,image);
+      // Decode once during roster validation, before the first use in a fight.
+      // Keep the existing animation fallback if a sheet cannot be decoded.
+      image.decode?.().catch(()=>{});}
     return images.get(url);
   }
   function frameAt(times,ms){

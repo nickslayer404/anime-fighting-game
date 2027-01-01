@@ -11,7 +11,7 @@
     constructor(doc,sound=()=>{}){this.doc=doc;this.sound=sound;this.reset();}
     el(id){return this.doc.getElementById(id);}
     setText(id,value){const e=this.el(id);if(e.textContent!==String(value))e.textContent=String(value);}
-    setAttr(id,k,v){this.el(id).setAttribute(k,String(v));}
+    setAttr(id,k,v){const e=this.el(id);if(e.getAttribute?.(k)!==String(v))e.setAttribute(k,String(v));}
     reset(){this.players=[fresh(),fresh()];this.arena=null;this.round=null;this.readySounds=0;this.lastReport=null;}
     ensure(arena){if(this.arena!==arena||this.round!==arena.round){this.reset();this.arena=arena;this.round=arena.round;}}
     ready(i){const p=this.players[i];if(!p.full){p.full=true;this.readySounds++;this.sound({kind:'awakeningReady',player:i});}}
@@ -65,35 +65,47 @@
         if(!p.hold)p.trail=Math.max(ratio,p.trail-dt*.72);
         if(reducedMotion)p.trail=ratio;
         const hp=this.el('hp-'+n);hp.classList.toggle('low',ratio>0&&ratio<.2);hp.classList.toggle('impact',p.impact>0&&!reducedFlash&&!reducedMotion);
-        this.el('hp-fill-'+n).style.width=ratio*100+'%';this.el('hp-trail-'+n).style.width=p.trail*100+'%';
+        if(p.ratio!==ratio){this.el('hp-fill-'+n).style.width=ratio*100+'%';p.ratio=ratio;}
+        if(p.shownTrail!==p.trail){this.el('hp-trail-'+n).style.width=p.trail*100+'%';p.shownTrail=p.trail;}
         this.setAttr('hp-'+n,'aria-valuenow',f.hp);this.setAttr('hp-'+n,'aria-valuemax',f.config.maxHealth);
         this.setText('hp-text-'+n,f.hp+' / '+f.config.maxHealth);
         const active=!!a?.transform,casting=!!a?.cast,energy=clamp((a?.energy||0)/(a?.maxEnergy||100)),charged=energy>=1&&!active&&!casting;
         if(!charged)p.full=false;else if(fighting)this.ready(i);
         const visual=active?clamp(a.transform.remaining/a.transform.duration):energy;
         const gauge=this.el('energy-'+n);gauge.classList.toggle('charged',charged&&fighting);gauge.classList.toggle('awakened',active);
-        gauge.style.setProperty?.('--awaken-color',palette[character.id]||'#ffcc77');
-        for(let j=0;j<10;j++){const segment=this.el('energy-segment-'+n+'-'+j);segment.style.backgroundSize=clamp(visual*10-j)*100+'% 100%';}
-        this.el('energy-fill-'+n).style.width=visual*100+'%';
+        if(p.colorId!==character.id){
+          p.colorId=character.id;
+          this.el('portrait-'+n).style.setProperty?.('--awaken-color',palette[character.id]||'#ffcc77');
+          gauge.style.setProperty?.('--awaken-color',palette[character.id]||'#ffcc77');
+        }
+        if(p.visual!==visual){
+          for(let j=0;j<10;j++){
+            const fraction=clamp(visual*10-j);
+            if(p.visual===undefined||fraction!==clamp(p.visual*10-j))
+              this.el('energy-segment-'+n+'-'+j).style.backgroundSize=fraction*100+'% 100%';
+          }
+          this.el('energy-fill-'+n).style.width=visual*100+'%';
+          p.visual=visual;
+        }
         this.setAttr('energy-'+n,'aria-valuenow',active?Math.ceil(visual*100):Math.floor(energy*100+1e-8));this.setAttr('energy-'+n,'aria-valuetext',active?Math.ceil(a.transform.remaining*10)/10+' seconds remaining':Math.floor(energy*100+1e-8)+'%');
         this.setText('energy-text-'+n,active?'AWAKENING '+(Math.ceil(a.transform.remaining*10)/10).toFixed(1)+'s':'ULTIMATE '+Math.floor(energy*100+1e-8)+'%');
         const ready=this.el('ready-ultimate-'+n);ready.classList.toggle('awakening-ready',charged&&fighting);
         if(charged&&fighting)this.setText('ready-ultimate-'+n,'AWAKENING READY!');
         else if(active)this.setText('ready-ultimate-'+n,'AWAKENED');
         this.portrait(i,character,active);
-        const portrait=this.el('portrait-'+n);portrait.classList?.toggle('awakened',active);portrait.style.setProperty?.('--awaken-color',palette[character.id]||'#ffcc77');
+        const portrait=this.el('portrait-'+n);portrait.classList?.toggle('awakened',active);
         p.comboHold=Math.max(0,p.comboHold-dt);p.comboPulse=Math.max(0,p.comboPulse-dt);
-        const combo=this.el('combo-'+n);combo.hidden=ended||p.comboCount<2||p.comboHold<=0;
+        const combo=this.el('combo-'+n);const hideCombo=ended||p.comboCount<2||p.comboHold<=0;if(combo.hidden!==hideCombo)combo.hidden=hideCombo;
         if(!combo.hidden){this.setText('combo-count-'+n,p.comboCount+' HIT');this.setText('combo-damage-'+n,p.comboDamage+' DMG');combo.style.opacity=String(Math.min(1,p.comboHold/.25));combo.style.transform=reducedMotion?'none':'scale('+(1+.14*p.comboPulse/.23)+')';}
         if(p.announcement){p.announcement.age+=dt;if(p.announcement.age>=1.05||ended)p.announcement=null;}
-        const call=this.el('awakening-call-'+n);call.hidden=!p.announcement;
+        const call=this.el('awakening-call-'+n);if(call.hidden!==!p.announcement)call.hidden=!p.announcement;
         if(p.announcement){const t=p.announcement.age;this.setText('awakening-name-'+n,p.announcement.name);call.style.setProperty?.('--awaken-color',palette[character.id]||'#ffcc77');call.style.opacity=String(reducedMotion?1:Math.min(1,t/.12,(1.05-t)/.18));call.style.transform=reducedMotion?'none':'translateY('+Math.round(-10*Math.max(0,1-t/.15))+'px) scale('+(1+.12*Math.max(0,1-t/.2))+')';}
       }
-      const calls=this.el('awakening-announcements');calls.hidden=!this.players.some(p=>p.announcement);
+      const calls=this.el('awakening-announcements');const hideCalls=!this.players.some(p=>p.announcement);if(calls.hidden!==hideCalls)calls.hidden=hideCalls;
       calls.classList.toggle('simultaneous',this.players.every(p=>p.announcement));
       const label=this.el('match-announcement');
       const progress=arena.matchState==='COUNTDOWN'?Math.max(0,arena.stateTime-(3-arena.countdown)):arena.stateTime;
-      label.style.animationDelay='-'+progress+'s';
+      if(!label.hidden)label.style.animationDelay='-'+progress+'s';
       if(arena.matchState==='RESULTS'&&this.lastReport!==arena.round){this.lastReport=arena.round;
         for(const [i,f] of arena.fighters.entries()){const n=i+1;this.setText('report-player-'+n,'P'+n+' · '+(f.body.character.selection?.shortName||f.body.character.name));for(const [k,v] of Object.entries(this.players[i].stats))this.setText('report-'+k+'-'+n,v);}
         this.setText('report-duration',formatTime(arena.time));

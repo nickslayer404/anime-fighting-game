@@ -71,6 +71,9 @@
   }
   // Procedural accents over flattened artwork, NOT separately extracted parallax layers.
   // Fixed small particle counts, time-only state, drawn before fighters/HUD; no gameplay input.
+  // Particle seeds depend only on the index, never on a frame or gameplay RNG.
+  const seeds=Array.from({length:1023},(_,i)=>Math.abs(Math.sin(i*12.798)*43758.5)%1);
+  const rnd=i=>seeds[i];
   class StageEffects{
     constructor(config){this.config=config;this.time=0;}
     reset(){this.time=0;}
@@ -82,12 +85,12 @@
       ctx.save();
       ctx.translate(r.x,r.y);
       ctx.scale(r.w/2800,r.h/1200);
-      this.paint(ctx,id,t,reducedFlash);
+      this.paint(ctx,id,t,reducedFlash,r);
       ctx.restore();
     }
-    paint(c,id,t,reducedFlash){
+    paint(c,id,t,reducedFlash,r){
 
-  const rnd=i=>Math.abs(Math.sin(i*12.798)*43758.5)%1
+
   const sin=Math.sin,cos=Math.cos
   function glow(x,y,w,h,col,a){
    c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha=a
@@ -111,7 +114,21 @@
   if(id===5)for(let x of [190,590,930,1870,2210,2610])glow(x,785,100,124,'#ff912b',.26+.07*sin(9*t+x)+.06*sin(17*t+x))
   if(id===3)glow(2440,770,380,280,'#ff5919',.22+.1*sin(t*3))
   if(id===6)glow(1880,348,240,225,'#ffe178',.12+.09*sin(t*1.7))
-  for(let i=1;i<=(id===7?680:135);i++){
+  // Skip fully clipped rain streaks. Keep the same time, positions and blend order.
+  if(id===7){
+   const left=r&&c.canvas?-r.x*2800/r.w:0,right=r&&c.canvas?(c.canvas.width-r.x)*2800/r.w:2800;
+   const top=r&&c.canvas?-r.y*1200/r.h:0,bottom=r&&c.canvas?(c.canvas.height-r.y)*1200/r.h:1010;
+   c.lineWidth=1.6;c.strokeStyle='#c1eaff';
+   for(let i=1;i<=680;i++){
+    const a=rnd(i),speed=.55+rnd(i+88),y=((a*1100+t*890*speed)%1100)-50;
+    if(y>bottom+2||y+28*speed<top-2)continue;
+    const x=(rnd(i+342)*2800+2800-y*.32)%2800;
+    if(x<left-2||x-9*speed>right+2)continue;
+    c.globalAlpha=.13+.22*a;c.beginPath();c.moveTo(x,y);c.lineTo(x-9*speed,y+28*speed);c.stroke();
+   }
+   c.restore();return;
+  }
+  for(let i=1;i<=135;i++){
    const a=rnd(i),b=rnd(i+342),speed=.55+rnd(i+88),p=(a+t*.14*speed)%1
    let x=b*2800,y=980-p*650
    c.globalAlpha=sin(p*Math.PI)*.74;c.fillStyle='#ffcb6b'
@@ -134,9 +151,6 @@
      x=[190,590,930,1870,2210,2610][i%6]+55*sin(i+p*5);y=785-p*205;break
     case 6:
      y=970-p*850;x+=40*sin(t+i);c.globalAlpha*=.45+.45*sin(i+4*t);break
-    case 7:
-     y=((a*1100+t*890*speed)%1100)-50;x=(x+2800-y*.32)%2800
-     c.globalAlpha=.13+.22*a;c.lineWidth=1.6;c.strokeStyle='#c1eaff';c.beginPath();c.moveTo(x,y);c.lineTo(x-9*speed,y+28*speed);c.stroke();continue
    }
    c.fillRect(x,y,3*speed,4*speed)
   }c.restore()
