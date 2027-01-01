@@ -111,3 +111,6 @@ body:has(#game-workspace:not([hidden])) {
   }
   & :is(.combat-options,.stage-controls,.lab-controls) input {accent-color:#ffc45a}
 }
+
+/* Allow arena focus and scrolling without the navigation covering health bars. */
+body:has(#game-workspace:not([hidden])) .topbar {position:relative;top:auto;z-index:auto}
