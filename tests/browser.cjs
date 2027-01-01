@@ -255,8 +255,8 @@ const {chromium}=require('playwright');
       console.log('PASS actual combat width',stage,walls[0].box.left,walls[1].box.right);
       await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
       const d=await state(),p=d.camera;assert(d.combat.players.every(f=>f.x*p.scale+p.offsetX>=-1&&f.x*p.scale+p.offsetX<=961));
-      await page.locator('#reduced-flash').check();await page.locator('#environment-toggle').uncheck();assert(!(await state()).environment);
-      await page.locator('#environment-toggle').check();await page.locator('#reduced-flash').uncheck();
+      await page.locator('#reduced-flash').check();assert.equal((await state()).environment,true);
+      assert.equal(await page.locator('#arena-effects,#environment-toggle,#menu-environment,.arena-keys').count(),0);await page.locator('#reduced-flash').uncheck();
       const metrics=await page.evaluate(async({stage,dimensions})=>{
         const config=window.ARENAS.find(c=>c.id===stage),image=new Image();image.src=config.background;await image.decode();
         const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),samples=[];let old=performance.now();

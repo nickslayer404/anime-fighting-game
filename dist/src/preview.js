@@ -48,7 +48,8 @@
   document.addEventListener?.('pointercancel',()=>{swallowVolumeClick=false;},true);
   function startAudioRound(){lastAudioState=null;audio.startRound();}
   function stopAudioRound(){audio.returnToMenu();lastAudioState=null;}
-  let menu,labFromMenu=false,registry,selection,arenaRegistry,arenaPicker,arenaActive=false,pendingStage=null,currentStage=null,stageRenderer=null,environment=true,cameraZoom=1,selectionActive=true,matchChars=[],trainingEnergyPreference=false,hasStartedMatch=false,matchMode='local',matchDifficulty='normal',trainingDummy='manual';
+  const environment=true;
+  let menu,labFromMenu=false,registry,selection,arenaRegistry,arenaPicker,arenaActive=false,pendingStage=null,currentStage=null,stageRenderer=null,cameraZoom=1,selectionActive=true,matchChars=[],trainingEnergyPreference=false,hasStartedMatch=false,matchMode='local',matchDifficulty='normal',trainingDummy='manual';
   const shortName=c=>c?.selection?.shortName||c?.name||"—";
   let character,animator,motion,arena,physicsView,combat,combatView,combatDebug=false,shakeStrength=1,reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,reducedFlash=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,cinematic=true,mode='training',paused=false,zoom=1,labRate=1,labLoop=true,labForm=null,debug=false,physicsDebug=false,lastTime=0,toastTimer,lastStatus='';
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -238,7 +239,7 @@
     $('roster-section').hidden=multi;$('reference').hidden=multi;$('single-bottom').hidden=multi;
     for(const id of ['single-direction','single-divider','sprite-boundary-control','zoom-control'])$(id).hidden=multi;
     $('physics-boundary-control').hidden=!duel;$('right-frame-status').hidden=!duel;
-    $('stage-card').classList.toggle('has-stage',multi&&!!currentStage);$('battle-stage-name').textContent=multi&&currentStage?currentStage.config.name:'';$('change-arena').hidden=!hasStartedMatch||!currentStage;$('environment-toggle').checked=environment;$('camera-zoom').value=String(cameraZoom);$('camera-value').textContent=Math.round(cameraZoom*100)+'%';$('stage-card').classList.toggle('duel-active',multi);$('stage-card').classList.toggle('combat-active',fight);$('stage-card').classList.toggle('reduce-motion',reducedMotion);$('stage-card').classList.toggle('reduce-flash',reducedFlash);
+    $('stage-card').classList.toggle('has-stage',multi&&!!currentStage);$('battle-stage-name').textContent=multi&&currentStage?currentStage.config.name:'';$('change-arena').hidden=!hasStartedMatch||!currentStage;$('camera-zoom').value=String(cameraZoom);$('camera-value').textContent=Math.round(cameraZoom*100)+'%';$('stage-card').classList.toggle('duel-active',multi);$('stage-card').classList.toggle('combat-active',fight);$('stage-card').classList.toggle('reduce-motion',reducedMotion);$('stage-card').classList.toggle('reduce-flash',reducedFlash);
     $('intro-label').textContent=fight?'ARCADE COMBAT · v0.10.1':duel?'MOVEMENT & PHYSICS':'CHARACTER PREVIEW';
     $('character-name').textContent=multi?matchChars.map(shortName).join(' vs '):character.name;
     $('character-role').textContent=fight?(window.GAME_MODES[matchMode]+(window.controllerTypes(matchMode,trainingDummy).includes('cpu')?' · '+matchDifficulty.toUpperCase():'')):duel?'Local two-player · Movement & Physics':character.role;
@@ -275,7 +276,6 @@
   }
   function preferences(){return {environment,cameraZoom,shakeStrength,reducedMotion,reducedFlash,cinematic};}
   function setPreference(name,value){
-    if(name==='environment')environment=!!value;
     if(name==='cinematic')cinematic=!!value;
     if(name==='cameraZoom')cameraZoom=clamp(Number(value),.90,1.18);
     if(name==='shakeStrength')shakeStrength=clamp(Number(value),0,1.5);
@@ -556,7 +556,7 @@
   $('reduced-motion').addEventListener('change',e=>{setPreference('reducedMotion',e.target.checked);canvas.focus({preventScroll:true});});
   $('reduced-flash').addEventListener('change',e=>{setPreference('reducedFlash',e.target.checked);canvas.focus({preventScroll:true});});
   $('cinematic-toggle').addEventListener('change',e=>{setPreference('cinematic',e.target.checked);canvas.focus({preventScroll:true});});
-  $('environment-toggle').addEventListener('change',e=>{setPreference('environment',e.target.checked);});$('camera-zoom').addEventListener('input',e=>{setPreference('cameraZoom',Number(e.target.value));$('camera-value').textContent=Math.round(cameraZoom*100)+'%';});
+  $('camera-zoom').addEventListener('input',e=>{setPreference('cameraZoom',Number(e.target.value));$('camera-value').textContent=Math.round(cameraZoom*100)+'%';});
   $('shake-level').addEventListener('input',e=>{setPreference('shakeStrength',Number(e.target.value));$('shake-value').textContent=Math.round(shakeStrength*100)+'%';});
   $('physics-debug').addEventListener('change',e=>{physicsDebug=e.target.checked;lastStatus='';status();canvas.focus({preventScroll:true});});
   $('speed').addEventListener('input',e=>{labRate=Number(e.target.value);$('speed-value').textContent=labRate.toFixed(2)+'×';status();});
@@ -584,7 +584,7 @@
         onStart:startMatch,onArena:showArena,onLab:id=>{showWorkspace('testing');selectCharacter(id);},onMovement:()=>showWorkspace('movement'),
         preferences:()=>({reducedMotion,reducedFlash}),onPreferences:setPreference,onSound:uiSound
       });
-      arenaRegistry=new window.ArenaRegistry(window.ARENAS);arenaPicker=new window.ArenaSelection($('arena-select'),arenaRegistry,{onConfirm:confirmArena,onCancel:cancelArena,preferences:()=>({environment,reducedMotion}),onEffects:value=>setPreference('environment',value),onSound:uiSound});
+      arenaRegistry=new window.ArenaRegistry(window.ARENAS);arenaPicker=new window.ArenaSelection($('arena-select'),arenaRegistry,{onConfirm:confirmArena,onCancel:cancelArena,preferences:()=>({reducedMotion}),onSound:uiSound});
       try{const saved=JSON.parse(window.localStorage?.getItem('grand-awakening.graphics')||'{}');for(const [name,value] of Object.entries(saved)){if(Object.hasOwn(preferences(),name)&&(typeof value==='boolean'||Number.isFinite(value)))setPreference(name,value);}}catch{}
       menu=new window.MainMenu({onMode:next=>{matchMode=next;showSelection();},onLab:next=>{labFromMenu=true;showWorkspace(next);},onAudio:openAudio,preferences,onPreference:setPreference,onSound:uiSound});
       showMainMenu();setVolumePanel(false);syncAudio();
