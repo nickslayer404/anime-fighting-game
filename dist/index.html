@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css?v=cinematic-ko">
   <link rel="stylesheet" href="selection.css">
   <link rel="stylesheet" href="arena.css?v=arena-wide-1608">
-  <link rel="stylesheet" href="main-menu.css?v=quick-volume-1">
+  <link rel="stylesheet" href="main-menu.css?v=voyage-1">
   <link rel="stylesheet" href="match-results.css?v=1">
   <link rel="stylesheet" href="combat-hud.css?v=2">
   <script defer src="assets/characters/luffy/character.js"></script>
@@ -53,6 +53,7 @@
   <script defer src="src/main-menu.js?v=ui-sfx-1"></script>
   <script defer src="src/combat-hud.js?v=2"></script>
   <script defer src="src/preview.js?v=grand-combat-v2"></script>
+  <script defer src="src/voyage.js"></script>
 </head>
 <body class="menu-landing">
   <button id="global-mute" class="global-mute" type="button" aria-label="Master Volume, 100%" aria-expanded="false" aria-controls="master-volume-panel" title="Master Volume, 100%"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
@@ -67,9 +68,9 @@
   </header>
   <main>
     <section id="main-menu" class="main-menu" aria-label="GRAND AWAKENING Main Menu">
-      <div class="kingdom-effects" aria-hidden="true"><div class="kingdom-mist"></div><div class="kingdom-lightning"></div><i class="torch torch-one"></i><i class="torch torch-two"></i><i class="torch torch-three"></i><div class="kingdom-petals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="kingdom-glows"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="voyage" aria-hidden="true"><canvas width="1672" height="941"></canvas><img src="assets/branding/ship.webp" alt=""></div>
       <div class="menu-content">
-        <h1 class="menu-brand"><img src="assets/branding/grand-awakening.webp" alt="GRAND AWAKENING"></h1>
+        <h1 class="menu-brand"><img src="assets/branding/compass.webp" alt="GRAND AWAKENING"></h1>
         <div id="menu-loading" role="status">Loading fighters…</div>
         <nav id="menu-options" class="kingdom-nav" aria-label="Main Menu">
           <button id="menu-play" disabled type="button">PLAY <small>Player vs CPU</small></button>
