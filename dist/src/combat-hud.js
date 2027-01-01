@@ -92,7 +92,7 @@
       const calls=this.el('awakening-announcements');calls.hidden=!this.players.some(p=>p.announcement);
       calls.classList.toggle('simultaneous',this.players.every(p=>p.announcement));
       const label=this.el('match-announcement');
-      const progress=arena.matchState==='COUNTDOWN'?arena.stateTime%1:arena.stateTime;
+      const progress=arena.matchState==='COUNTDOWN'?Math.max(0,arena.stateTime-(3-arena.countdown)):arena.stateTime;
       label.style.animationDelay='-'+progress+'s';
       if(arena.matchState==='RESULTS'&&this.lastReport!==arena.round){this.lastReport=arena.round;
         for(const [i,f] of arena.fighters.entries()){const n=i+1;this.setText('report-player-'+n,'P'+n+' · '+(f.body.character.selection?.shortName||f.body.character.name));for(const [k,v] of Object.entries(this.players[i].stats))this.setText('report-'+k+'-'+n,v);}

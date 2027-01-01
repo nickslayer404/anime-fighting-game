@@ -11,6 +11,7 @@
         const name=document.createElement('span');name.textContent=config?.name||'Random Arena';btn.append(name);btn.setAttribute('aria-label',name.textContent);btn.addEventListener('click',()=>this.choose(id));this.$('arena-roster').append(btn);this.tiles.set(id,btn);
       }
       this.$('arena-confirm').addEventListener('click',()=>this.confirm());this.$('arena-cancel').addEventListener('click',()=>this.cancel());
+
     }
     open(id){this.generation++;this.pending=false;this.choice=this.registry.get(id)?id:this.registry.ids[0];this.preview=this.choice;this.root.hidden=false;this.sync();this.$('arena-confirm').focus({preventScroll:true});}
     choose(id){if(this.pending||!this.tiles.has(id))return false;if(id!==this.choice)this.sound('navigation');this.choice=id;if(id!==RANDOM)this.preview=id;this.sync();return true;}

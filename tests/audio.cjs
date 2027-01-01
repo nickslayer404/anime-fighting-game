@@ -8,6 +8,24 @@ let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;ret
 const audio=new window.GameAudio({ultimateAssets:{},uiAssets:{},menuPlaylist:[],rng,storage,contextFactory:()=>context,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
 const settle=()=>new Promise(r=>setImmediate(r));
 (async()=>{
+  {
+    const ctx={...context,state:'running',sources:[]};
+    const a=new window.GameAudio({uiAssets:{},ultimateAssets:{},menuPlaylist:[],contextFactory:()=>ctx});
+    a.unlock();a.active=true;a.callBuffer={duration:5.07};
+    const game={matchState:'COUNTDOWN',stateTime:0,countdown:3};
+    for(const [index,start] of [.110,1.213,2.066,2.938].entries()){
+      game.stateTime=index===3?0:index-1e-12;game.countdown=3-index;
+      if(index===3)game.matchState='FIGHTING';
+      a.syncCall(game,false);a.syncCall(game,false);
+      assert.equal(ctx.sources.length,index+1);assert.equal(a.callVoice.started[1],start);
+      assert.equal(a.callVoice.connectedTo,a.sfxGain);
+    }
+    a.set('muted',true);assert.equal(a.masterGain.gain.value,0);
+    game.stateTime=.25;a.syncCall(game,true);assert(!a.callVoice);
+    a.syncCall(game,false);assert.equal(a.callVoice.started[1],2.938+.25);
+    a.clearBattle();assert(!a.callVoice&&!a.callKey);
+    console.log('PASS synchronized round calls, pause, mute and cleanup');
+  }
   assert.equal(audio.settings.master,1);assert.equal(audio.settings.music,.4);
   const selected=audio.prepareRound().id;audio.unlock();await settle();assert.equal(audio.status,'ready');assert(!audio.source);
   audio.startRound();assert.equal(audio.track.id,selected);assert(!audio.source);audio.fight();assert(audio.source);assert(audio.source.loop);assert.equal(audio.source.loopStart,0);assert.equal(audio.source.loopEnd,88);assert.equal(context.sources.length,1);

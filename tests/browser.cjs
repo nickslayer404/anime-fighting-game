@@ -55,6 +55,11 @@ const {chromium}=require('playwright');
     await page.locator('#vs-skip').click();assert.equal((await state()).mode,'combat');assert.deepEqual((await state()).match,[a,b]);assert.equal((await state()).combat.matchState,'INTRO');await ready();
   }
   await match('luffy','luffy',true);
+  await page.waitForFunction(()=>window.previewDiagnostics().audio.roundCall?.ready,null,{timeout:5000});
+  assert(await page.evaluate(async()=> {
+    const faces=await document.fonts.load('90px GrandBrush','ROUND 123 FIGHT! VICTORY');
+    return faces.length>0&&faces.every(face=>face.status==='loaded');
+  }),'Grand Brush must decode in the browser');
   assert((await state()).combat.training);assert.equal(await page.locator('#health-name-2').textContent(),'Luffy');
   await page.locator('#return-selection').click();await match('enel','enel');assert.equal(await page.locator('#health-name-1').textContent(),'Enel');
   await page.locator('#reset').click();assert.deepEqual((await state()).match,['enel','enel']);

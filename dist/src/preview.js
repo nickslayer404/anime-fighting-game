@@ -168,6 +168,7 @@
     $('match-result').setAttribute('data-outcome',draw?'draw':'winner');
     const title=draw?'DOUBLE K.O.':'VICTORY';
     const detail=draw?'Ισοπαλία':'P'+(combat.winner+1)+' · '+matchChars[combat.winner].name+' — Νικητής';
+    $('ko-title').setAttribute('data-outcome',draw?'draw':'winner');
     if($('ko-title').textContent!==title)$('ko-title').textContent=title;
     if($('ko-detail').textContent!==detail)$('ko-detail').textContent=detail;
   }
@@ -276,6 +277,7 @@
   }
   function preferences(){return {environment,cameraZoom,shakeStrength,reducedMotion,reducedFlash,cinematic};}
   function setPreference(name,value){
+
     if(name==='cinematic')cinematic=!!value;
     if(name==='cameraZoom')cameraZoom=clamp(Number(value),.90,1.18);
     if(name==='shakeStrength')shakeStrength=clamp(Number(value),0,1.5);
@@ -357,7 +359,7 @@
     paused=true;animator.step(delta);status();
   }
   function update(dt){
-    if(mode==='combat'){if(!paused)combat?.advance(dt);const phase=combat?.matchState;if(phase==='FIGHTING'&&lastAudioState!=='FIGHTING')audio.fight();if((phase==='KO'||phase==='RESULTS')&&lastAudioState!=='KO'&&lastAudioState!=='RESULTS')audio.knockout();if(phase==='RESULTS'&&lastAudioState!=='RESULTS')audio.results();lastAudioState=phase;status();return;}
+    if(mode==='combat'){if(!paused)combat?.advance(dt);if(combat)audio.syncCall(combat,paused||document.hidden);const phase=combat?.matchState;if(phase==='FIGHTING'&&lastAudioState!=='FIGHTING')audio.fight();if((phase==='KO'||phase==='RESULTS')&&lastAudioState!=='KO'&&lastAudioState!=='RESULTS')audio.knockout();if(phase==='RESULTS'&&lastAudioState!=='RESULTS')audio.results();lastAudioState=phase;status();return;}
     if(mode==='movement'){if(!paused)arena?.advance(dt);status();return;}
     if(!animator)return;
     if(!paused){
@@ -515,7 +517,7 @@
     }else if(!e.repeat)start(actionKeys[key]);
   });
   window.addEventListener('keyup',e=>{if(selectionActive)return;const key=mode==='combat'&&/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(key);if(duelKeys[key]){arena?.input(...duelKeys[key],false);combat?.input(...duelKeys[key],false);}if(combatKeys[key])combat?.input(...combatKeys[key],false);});window.addEventListener('blur',()=>{keys.clear();arena?.clearInputs();combat?.clearInputs();});
-  document.addEventListener?.('visibilitychange',()=>{if(document.hidden){keys.clear();arena?.clearInputs();combat?.clearInputs();lastTime=0;}});
+  document.addEventListener?.('visibilitychange',()=>{if(document.hidden){audio.stopCall();keys.clear();arena?.clearInputs();combat?.clearInputs();lastTime=0;}});
   function openAudio(){setVolumePanel(false);audio.unlock();uiSound('confirm');syncAudio();$('audio-dialog').showModal();}
   $('audio-settings').addEventListener('click',openAudio);
   $('global-mute').addEventListener('click',()=>{audio.unlock();setVolumePanel(!volumePanelOpen);});

@@ -5,7 +5,7 @@
   const {INTRO,COUNTDOWN,FIGHTING,KO,RESULTS}=MATCH_STATES;
   // Public control names map to the existing authored combat/animation IDs.
   const ACTIONS=Object.freeze({powerStrike:'powerStrike',special:'special',punch:'light',kick:'heavy',heavy:'special',ultimate:'ultimate',block:'block'});
-  const INTRO_SECONDS=2, COUNTDOWN_SECONDS=5, KO_SECONDS=2;
+  const INTRO_SECONDS=2, COUNTDOWN_SECONDS=3, KO_SECONDS=2;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const rect=(body,box,facing)=>({left:body.x+(facing===1?box.x:-box.x-box.w),right:body.x+(facing===1?box.x+box.w:-box.x),top:body.y+box.y,bottom:body.y+box.y+box.h});
   const validBox=b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>0&&b.h>0;
