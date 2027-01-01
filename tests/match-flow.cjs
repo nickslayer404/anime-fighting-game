@@ -25,19 +25,19 @@ const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&
    // All inputs are ignored, including held keys and training previews.
    for(let i=0;i<2;i++)for(const k of input)tap(a,i,k,a.inputDriver.owns(i)?a.inputDriver:null);
    a.input(0,'right',true,a.inputDriver.owns(0)?a.inputDriver:null);
-   steps(a,119);assert(a.fighters.some(f=>f.animator.index!==0));steps(a,120);state(a,'INTRO');steps(a,1);state(a,'COUNTDOWN');assert.equal(a.countdown,5);
-   for(let n=5;n>=1;n--){assert.equal(a.announcement,String(n));steps(a,119);assert.equal(a.countdown,n);assert.equal(a.time,0);assert(a.fighters.every(f=>f.ability.energy===0&&!f.attack&&!f.ability.cast&&!f.ability.transform&&f.animator.current==='idle'));assert.deepEqual(a.fighters.map(f=>[f.body.x,f.body.y]),coords);assert.equal(JSON.stringify(a.inputDriver.snapshot()),before);assert.equal(a.drainEvents().length,0);steps(a,1);}
+   steps(a,119);assert(a.fighters.some(f=>f.animator.index!==0));steps(a,120);state(a,'INTRO');steps(a,1);state(a,'COUNTDOWN');assert.equal(a.countdown,3);
+   for(let n=3;n>=1;n--){assert.equal(a.announcement,String(n));steps(a,119);assert.equal(a.countdown,n);assert.equal(a.time,0);assert(a.fighters.every(f=>f.ability.energy===0&&!f.attack&&!f.ability.cast&&!f.ability.transform&&f.animator.current==='idle'));assert.deepEqual(a.fighters.map(f=>[f.body.x,f.body.y]),coords);assert.equal(JSON.stringify(a.inputDriver.snapshot()),before);assert.equal(a.drainEvents().length,0);steps(a,1);}
    state(a,'FIGHTING');assert.equal(a.announcement,'FIGHT!');assert.equal(a.time,0);initial(a);
    // Held human action still cannot leak into fighting. Fresh release + press works.
    if(!a.inputDriver.owns(0)){a.input(0,'right',true);steps(a,1);assert(!a.fighters[0].body.input.held.has('right'));a.input(0,'right',false);a.input(0,'right',true);assert(a.fighters[0].body.input.held.has('right'));a.input(0,'right',false);}
    steps(a,100);assert(a.time>0&&a.announcement==='');if(mode==='local')assert(a.fighters.every(f=>f.ability.energy>=0));
    if(mode!=='local')assert(Object.keys(a.inputDriver.snapshot().players[1].stats).length>0);
-   a.restart();initial(a);state(a,'INTRO');steps(a,250);state(a,'COUNTDOWN');a.restart();steps(a,839);state(a,'COUNTDOWN');steps(a,1);state(a,'FIGHTING');count++;
+   a.restart();initial(a);state(a,'INTRO');steps(a,250);state(a,'COUNTDOWN');a.restart();steps(a,599);state(a,'COUNTDOWN');steps(a,1);state(a,'FIGHTING');count++;
  }
- console.log('PASS',count,'default-flow game mode / ordered matchup combinations; exact 2+5s timing, all input/CPU/time/energy locks, normal forms, restart during countdown and future 5000 HP default');
+ console.log('PASS',count,'default-flow game mode / ordered matchup combinations; exact 2+3s timing, all input/CPU/time/energy locks, normal forms, restart during countdown and future 5000 HP default');
  // Both transformed characters, winner and double KO, exact delay and no stale events.
  for(const p of roster)for(const q of roster)for(const winner of [0,1,null]){
-   const a=new window.CombatArena([p,q]);steps(a,840);
+   const a=new window.CombatArena([p,q]);steps(a,600);
    for(let i=0;i<2;i++){a.fighters[i].ability.energy=100;tap(a,i,'ultimate');}
    steps(a,100);assert(a.fighters.every(f=>f.ability.transform));
    for(const f of a.fighters)if(f.index!==winner)f.hp=0;
@@ -48,7 +48,7 @@ const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&
    steps(a,239);state(a,'KO');assert(a.koTime<2);a.endRound();assert(!a.drainEvents().length);
    steps(a,1);state(a,'RESULTS');assert.equal(a.koTime,2);assert.equal(a.time,snapshot.time);assert(a.fighters.every((f,i)=>f.hp===snapshot.players[i].hp&&f.ability.energy===snapshot.players[i].ability.energy));
    const frozen=JSON.stringify(a.snapshot());steps(a,240);assert.equal(JSON.stringify(a.snapshot()),frozen);
-   a.restart();state(a,'INTRO');initial(a);steps(a,840);state(a,'FIGHTING');assert.equal(a.time,0);
+   a.restart();state(a,'INTRO');initial(a);steps(a,600);state(a,'FIGHTING');assert.equal(a.time,0);
    a.fighters[1].hp=0;a.endRound();steps(a,80);a.restart();steps(a,239);state(a,'INTRO');assert.equal(a.winner,null);assert(!a.drainEvents().some(e=>e.kind==='ko'));
  }
  console.log('PASS 12 transformed KO outcomes including double KO and mirrors; exact 2s visibility, frozen results, no duplicate events, interrupt/rematch reset');
@@ -72,7 +72,7 @@ const initial=a=>assert(a.fighters.every(f=>f.hp===5000&&f.animator.form===null&
  console.log('PASS cinematic camera for all 32 arena/matchups, no clipping or empty art, reduced motion and return to normal zoom');
  // Fixed-step flow at different frame cadences (avoid gameplay advancement beyond boundary).
  for(const hz of [30,60,120,144,240]){
-   const a=new window.CombatArena(roster);for(let n=0;n<7*hz;n++)a.advance(1000/hz);state(a,'FIGHTING');assert.equal(a.time,0);
+   const a=new window.CombatArena(roster);for(let n=0;n<5*hz;n++)a.advance(1000/hz);state(a,'FIGHTING');assert.equal(a.time,0);
  }
- console.log('PASS full seven-second introduction at 30/60/120/144/240 Hz');
+ console.log('PASS full five-second introduction at 30/60/120/144/240 Hz');
 })().catch(err=>{console.error(err);process.exit(1)});

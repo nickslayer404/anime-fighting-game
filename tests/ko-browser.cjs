@@ -94,6 +94,7 @@ const {pathToFileURL}=require('node:url');
    await page.evaluate(()=>window.__koTest.holdAt=null);
    await page.waitForFunction(()=>window.previewDiagnostics().combat.matchState==='RESULTS');
    s=await state();assert.equal(s.combat.koTime,2);assert(!(await page.locator('#ko-graphic').isVisible()));
+   assert.equal(await page.locator('#ko-title').evaluate(el=>getComputedStyle(el).fontFamily.includes('GrandBrush')),winner!==null);
    assert(await page.locator('#ko-overlay').isVisible());assert.equal(await page.locator('#ko-title').innerText(),winner===null?'DOUBLE K.O.':'VICTORY');
    assert.match(await page.locator('#ko-detail').innerText(),winner===null?/Ισοπαλία/:new RegExp('P'+(winner+1)));
    const layout=await page.evaluate(()=>{

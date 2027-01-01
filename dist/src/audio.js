@@ -27,6 +27,8 @@
   const ULTIMATE_DUCK=.6, ULTIMATE_RESTORE=.25;
   const pickIndex=(rng,n)=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
   const MENU_FADE=.45, MENU_RESUME_FADE=.3, EXIT_FADE=.3;
+  // Start and end offsets (seconds) in the supplied, gapless MP3.
+  const calls={'3':[.110,1.04],'2':[1.213,2.045],'1':[2.066,2.932],'FIGHT!':[2.938,3.94]};
   class GameAudio{
     constructor({playlist=BATTLE_PLAYLIST,menuPlaylist=MENU_PLAYLIST,uiAssets=UI_SFX,ultimateAssets=ULTIMATE_ASSETS,rng=Math.random,menuRng=Math.random,cacheLimit=2,fetcher=global.fetch?.bind(global),contextFactory=()=>new (global.AudioContext||global.webkitAudioContext)(),storage=null}={}){
       if(!playlist.length||new Set(playlist.map(t=>t.id)).size!==playlist.length)throw Error('Invalid battle playlist');
@@ -72,7 +74,7 @@
         if(!this.ctx){
           this.ctx=this.contextFactory();this.masterGain=this.ctx.createGain();this.musicGain=this.ctx.createGain();this.sfxGain=this.ctx.createGain();
           this.duckGain=this.ctx.createGain();this.duckGain.gain.setValueAtTime(1,this.ctx.currentTime);this.musicGain.connect(this.duckGain);this.duckGain.connect(this.masterGain);this.sfxGain.connect(this.masterGain);this.masterGain.connect(this.ctx.destination);
-          this.apply();this.decode();this.decodeMenu();this.decodeUI();this.decodeUltimate();
+          this.apply();this.decode();this.decodeMenu();this.decodeUI();this.decodeUltimate();this.decodeCalls();
         }
         if(this.ctx.state!=='running')Promise.resolve(this.ctx.resume()).then(()=>this.reconcile()).catch(()=>{});
         else this.reconcile();
@@ -93,7 +95,41 @@
       this.sfxGain.gain.setValueAtTime(this.settings.sfx,t);
       this.musicGain.gain.setValueAtTime(this.settings.music,t);
     }
+    async decodeCalls(){
+      if(!global.roundCallMP3)return;
+      try{
+        const data=Uint8Array.from(global.atob(global.roundCallMP3),c=>c.charCodeAt(0));
+        this.callBuffer=await this.ctx.decodeAudioData(data.buffer);
+      }catch{this.callBuffer=null;}
+    }
+    stopCall(){
+      const voice=this.callVoice;
+      this.callVoice=null;this.callKey=null;
+      if(voice){voice.onended=null;try{voice.stop();}catch{}voice.disconnect();}
+    }
+    syncCall(arena,paused){
+      if(!this.active||paused||!this.callBuffer||this.ctx?.state!=='running'){
+        if(this.callKey)this.stopCall();
+        return;
+      }
+      const counting=arena.matchState==='COUNTDOWN';
+      const key=counting?String(arena.countdown):arena.matchState==='FIGHTING'?'FIGHT!':null;
+      if(key===this.callKey)return;
+      this.stopCall();
+      if(!key||!calls[key])return;
+      this.callKey=key;
+      const [start,end]=calls[key];
+      const elapsed=counting?Math.max(0,arena.stateTime-(3-arena.countdown)):arena.stateTime;
+      const offset=start+elapsed;
+      if(offset>=end)return;
+      const voice=this.ctx.createBufferSource();
+      voice.buffer=this.callBuffer;voice.connect(this.sfxGain);
+      this.callVoice=voice;
+      voice.onended=()=>{voice.disconnect();if(this.callVoice===voice)this.callVoice=null;};
+      voice.start(0,offset,end-offset);
+    }
     startRound(){
+      this.stopCall();
       if(!this.prepared)this.prepareRound();
       this.prepared=false;this.active=true;this.fighting=false;this.lastTrack=this.track.id;this.save();
     }
@@ -164,6 +200,7 @@
       source.start(0,start);
     }
     knockout(){
+      this.stopCall();
       this.stopUltimates();
       if(!this.active)return;
       this.active=false;this.fighting=false;
@@ -176,6 +213,7 @@
       this.fadeEnvelope(this.envelope,t,t+seconds);this.source.stop(t+seconds);
     }
     clearBattle(fade=0){
+      this.stopCall();
       this.stopUltimates();
       this.active=false;this.fighting=false;this.prepared=false;
       this.loadId++;this.track=null;this.buffer=null;this.status='idle';
@@ -282,7 +320,7 @@
       o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
       g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(this.sfxGain);o.effectGain=g;this.effects.add(o);o.onended=()=>{this.effects.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+len);
     }
-    snapshot(){return {...this.settings,ultimate:this.ultimateSnapshot(),ui:{ready:this.uiBuffers.size,active:!!this.uiVoice,last:this.uiLastKind,requests:{...this.uiRequests},plays:{...this.uiPlays}},menu:{track:this.menuTrack?.name??null,trackId:this.menuTrack?.id??null,status:this.menuStatus,playing:!!this.menuSource,fading:this.menuStopAt!==null,position:this.menuPosition(),offset:this.menuOffset,duration:this.menuBuffer?.duration??null,generation:this.menuGeneration,wanted:this.menuWanted},musicScene:this.menuSource?'menu':this.source?'battle':null,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
+    snapshot(){return {...this.settings,roundCall:{ready:!!this.callBuffer,key:this.callKey??null,playing:!!this.callVoice},ultimate:this.ultimateSnapshot(),ui:{ready:this.uiBuffers.size,active:!!this.uiVoice,last:this.uiLastKind,requests:{...this.uiRequests},plays:{...this.uiPlays}},menu:{track:this.menuTrack?.name??null,trackId:this.menuTrack?.id??null,status:this.menuStatus,playing:!!this.menuSource,fading:this.menuStopAt!==null,position:this.menuPosition(),offset:this.menuOffset,duration:this.menuBuffer?.duration??null,generation:this.menuGeneration,wanted:this.menuWanted},musicScene:this.menuSource?'menu':this.source?'battle':null,track:this.track?.name??'Random battle playlist',trackId:this.track?.id??null,lastTrack:this.lastTrack,status:this.status,active:this.active,fighting:this.fighting,playing:!!this.source,fading:this.fading,loop:!!this.source?.loop,loopStart:this.source?.loopStart??null,loopEnd:this.source?.loopEnd??null,generation:this.generation,context:this.ctx?.state??'locked'};}
   }
   global.GameAudio=GameAudio;global.BATTLE_PLAYLIST=BATTLE_PLAYLIST;global.MENU_PLAYLIST=MENU_PLAYLIST;global.UI_SFX=UI_SFX;global.ULTIMATE_ASSETS=ULTIMATE_ASSETS;
 })(window);
