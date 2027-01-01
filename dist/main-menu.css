@@ -1,11 +1,10 @@
 body.menu-landing{background:#09051c}
 body.menu-landing .topbar,body.menu-landing main>footer{display:none}
 body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
-.main-menu{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#100b29 url('assets/branding/dark-kingdom.webp') right center/cover no-repeat;color:#fff4d8}
+.main-menu{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#117fbb;color:#fff4d8}
 .main-menu[hidden],.main-menu [hidden]{display:none!important}
 .main-menu::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,4,25,.75) 0%,rgba(12,6,31,.38) 37%,transparent 65%);pointer-events:none}
-/* Enlarge the original desktop logo width by 40%, with safe viewport gutters.
-   The logo and menu share one centerline; height remains intrinsic. */
+
 .menu-content{--menu-gutter:clamp(16px,2vw,32px);position:relative;width:min(100%,calc(min(74.2vw,1092px) - clamp(56px,13.16vw,238px) + var(--menu-gutter) + var(--menu-gutter)));padding:clamp(16px,3vh,44px) var(--menu-gutter);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.8vh,19px)}
 .menu-brand{width:100%;margin:0;line-height:0;filter:drop-shadow(0 5px 14px #08031c);letter-spacing:0}
 .menu-brand img{display:block;width:100%;height:auto;object-fit:contain}
@@ -22,18 +21,7 @@ body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
 .kingdom-panel input{accent-color:#54dbee;min-width:0}.kingdom-panel input[type=range]{width:34%}.kingdom-panel output{min-width:42px}
 .kingdom-panel p{font-size:13px;line-height:1.55;margin:0;color:#e3d8ef}.kingdom-panel summary{cursor:pointer;color:#f2d89e}.menu-tool-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .kingdom-panel button:focus-visible,.kingdom-panel summary:focus-visible,.kingdom-panel input:focus-visible{outline:2px solid #65eaff;outline-offset:2px}
-.kingdom-effects{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.kingdom-mist{position:absolute;inset:35% -30% 0;background:radial-gradient(ellipse at 60% 65%,#a68cff18,transparent 58%);animation:mist-drift 19s ease-in-out infinite alternate}
-.kingdom-lightning{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 12%,#b86fff24,transparent 34%);opacity:0;animation:kingdom-flash 18s linear infinite}
-.torch{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffb73840,transparent 65%);transform:translate(-50%,-50%);animation:torch-flicker 2.6s ease-in-out infinite alternate}.torch-one{left:7.3%;top:71%}.torch-two{left:46.5%;top:70%;animation-delay:-.8s}.torch-three{left:94%;top:71%;animation-delay:-1.6s}
-.kingdom-petals i,.kingdom-glows i{position:absolute;left:var(--x);top:-24px;width:7px;height:4px;background:#f7a5e0;box-shadow:2px 1px #bd639e;opacity:.5;animation:petal-fall var(--t) linear infinite;animation-delay:var(--d)}
-.kingdom-petals i:nth-child(4n+1),.kingdom-glows i:nth-child(4n+1){--x:12%;--t:17s;--d:-6s}.kingdom-petals i:nth-child(4n+2),.kingdom-glows i:nth-child(4n+2){--x:39%;--t:21s;--d:-12s}.kingdom-petals i:nth-child(4n+3),.kingdom-glows i:nth-child(4n+3){--x:65%;--t:19s;--d:-2s}.kingdom-petals i:nth-child(4n),.kingdom-glows i:nth-child(4n){--x:89%;--t:24s;--d:-16s}.kingdom-petals i:nth-child(n+5){margin-left:7%;animation-delay:-10s}.kingdom-petals i:nth-child(n+9){margin-left:-9%;animation-delay:-3s}
-.kingdom-glows i{width:3px;height:3px;background:#ffdc91;box-shadow:0 0 7px #ffcb71;animation-direction:reverse;opacity:.35}
-@keyframes petal-fall{0%{translate:0 -10px;rotate:0deg}100%{translate:16vw 108vh;rotate:320deg}}
-@keyframes torch-flicker{0%,100%{opacity:.25}45%{opacity:.75}70%{opacity:.45}}
-@keyframes mist-drift{to{transform:translateX(12%)}}
-@keyframes kingdom-flash{0%,91%,95%,100%{opacity:0}93%{opacity:.65}}
-.main-menu.effects-off .kingdom-effects,.main-menu.motion-off .kingdom-effects,.main-menu.flash-off .kingdom-lightning{display:none}.main-menu.motion-off *{transition:none!important;animation:none!important}
+.main-menu.motion-off *{transition:none!important;animation:none!important}
 @media(min-aspect-ratio: 16/9){.torch{display:none}}
 @media(max-width:850px){.main-menu::before{background:linear-gradient(90deg,#09041be8,#09041b90 50%,transparent)}.menu-content{width:min(100%,calc(88.2vw - 19.2px));padding-inline:24px}.torch{display:none}}
 @media(max-width:540px){.main-menu{align-items:flex-end;background-position:72% center}.main-menu::before{background:linear-gradient(0deg,#0b061eec 0%,#0b061eb8 49%,#0b061e10 100%)}.menu-content{width:100%;padding:20px 12px max(24px,env(safe-area-inset-bottom));gap:16px}.menu-brand{max-width:616px}.kingdom-nav{width:min(100%,330px)}.kingdom-panel{max-height:64svh}.menu-key-hint{font-size:10px}}
@@ -59,3 +47,23 @@ body.menu-landing main{width:100%;max-width:none;margin:0;padding:0}
 @media(prefers-reduced-motion:reduce){.master-volume-panel{animation:none}}
 body:not(.menu-landing) .topbar{position:sticky;top:0;z-index:19;padding-right:max(72px,calc(4vw + 54px))}
 @media(max-width:600px){body:not(.menu-landing) .topbar{padding-right:65px;gap:6px}.top-status #load-status,.top-status .live-dot{display:none}.topbar .brand{gap:6px}.topbar .brand strong{font-size:10px;letter-spacing:.5px}.topbar .brand-icon{width:26px;height:26px;font-size:18px}.topbar .secondary{padding:7px 8px}.global-mute{right:10px;top:8px}}
+
+.voyage{position:absolute;pointer-events:none;z-index:-2;width:max(102%,182svh);aspect-ratio:1672/941;left:50%;top:50%;translate:-50% -50%;background:url(assets/branding/voyage.webp) center/100% 100%}
+.voyage canvas{position:absolute;width:100%;height:100%}
+.voyage img{position:absolute;width:8%;top:82%;left:51%;transform:translate(-50%,-95%);transform-origin:50% 95%}
+.main-menu::before{background:linear-gradient(90deg,#0028554a,transparent 47%)}
+.main-menu .menu-content{width:min(42vw,66svh);margin-left:2vw;gap:1.55svh;padding:1svh 1.5vw}
+.menu-brand{width:min(100%,54svh);filter:drop-shadow(0 4px 3px #20101a88)}
+.kingdom-nav{width:min(95%,42svh);gap:1.2svh}
+.kingdom-nav button,.kingdom-nav button:disabled,body.menu-landing .global-mute{
+ border:2px solid #ffc45a;border-radius:12px;background:repeating-linear-gradient(178deg,#ffc6600d 0 1px,transparent 2px 6px),linear-gradient(#753815,#30140c 58%,#56270d);
+ box-shadow:0 0 0 2px #321308,inset 0 0 0 3px #301205,inset 0 5px #ca8541,0 5px 5px #17213380;color:#fff4d5}
+.kingdom-nav button{min-height:7.6svh;font:bold clamp(16px,3.4svh,54px) Georgia,serif;letter-spacing:.04em}
+.kingdom-nav button small{display:none}
+.kingdom-nav button::before,.kingdom-nav button::after{border-radius:50%;background:#ffdf80;box-shadow:0 2px 2px #210e04}
+.kingdom-nav button::before{left:5%}.kingdom-nav button::after{right:5%}
+.kingdom-nav button:is(:hover,:focus-visible,.menu-selected){outline:none;color:#fff;border-color:#fff190;background:linear-gradient(#fa4736,#a20010 45%,#590213);box-shadow:0 0 0 2px #491300,inset 0 0 0 3px #720f01,inset 0 5px #ffae46,0 0 16px #ffcf39}
+.menu-key-hint{background:#071d30d9;padding:5px 10px;border-radius:6px;color:white}
+.kingdom-panel{background:#20150ff5;max-height:49svh}
+.menu-content:has(.kingdom-panel:not([hidden])) .menu-brand{width:min(75%,36svh)}
+@media(max-width:850px){.main-menu .menu-content{width:min(100%,61svh);margin:auto}.menu-brand{max-width:95%}}

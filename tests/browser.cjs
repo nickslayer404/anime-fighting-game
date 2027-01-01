@@ -14,17 +14,18 @@ const {chromium}=require('playwright');
   const ready=()=>page.waitForFunction(()=>window.previewDiagnostics().combat.matchState==='FIGHTING',null,{timeout:15000});
   assert.equal((await state()).mode,'menu');
   assert.equal(await page.title(),'GRAND AWAKENING');
-  for(const size of [{width:1440,height:1000},{width:1920,height:1080},{width:1280,height:720},{width:768,height:600},{width:390,height:844},{width:320,height:568}]){
+  for(const size of [{width:1440,height:1000},{width:1920,height:1080},{width:2560,height:1440},{width:1280,height:720},{width:768,height:600},{width:390,height:844},{width:320,height:568}]){
     await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'menu overflow');
     const logo=await page.locator('.menu-brand img').boundingBox(), nav=await page.locator('#menu-options').boundingBox();
     assert(logo.x>=0&&logo.x+logo.width<=size.width+1,'logo clipped');
-    assert(Math.abs(logo.width/logo.height-2048/682)<.03,'logo aspect ratio');
+    assert(Math.abs(logo.width/logo.height-1536/1024)<.03,'logo aspect ratio');
     assert(Math.abs(logo.x+logo.width/2-nav.x-nav.width/2)<1,'logo/menu centers differ');
     assert(logo.y+logo.height<=nav.y,'logo overlaps buttons');
-    if(size.width===1440){const old=Math.min(size.width*.53,780)-2*Math.max(20,Math.min(size.width*.047,85));assert(Math.abs(logo.width/old-1.4)<.02,'desktop logo enlargement not 40%');}
+    if(size.width>=1280){assert(logo.width<=size.width*.42 && logo.width>=size.width*.24);assert(nav.y+nav.height<=size.height);await page.locator('.voyage img').evaluate(img=>img.decode());assert(await page.locator('.menu-brand img').evaluate(img=>img.naturalWidth===1536));}
     assert(await page.locator('#menu-credits').isVisible());
     if(process.env.FRAME_CHECK_DIR)await page.screenshot({path:path.join(process.env.FRAME_CHECK_DIR,'grand-awakening-'+size.width+'.png'),fullPage:true});
   }
+  await page.waitForFunction(()=>document.querySelector('.voyage img').style.left);
   await page.setViewportSize({width:1440,height:1000});
   await page.keyboard.press('Enter');assert.equal((await state()).selection.mode,'cpu');await page.keyboard.press('Escape');
   await page.locator('#menu-training').click();assert.equal((await state()).selection.mode,'training');await page.keyboard.press('Escape');
