@@ -46,7 +46,12 @@ const {chromium}=require('playwright');
   async function match(a,b,training=false,stage='onigashima'){
     await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
     await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
+    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());
+    const confirmButton=page.locator('.arena-feature #arena-confirm');
+    assert.equal(await confirmButton.innerText(),'CONFIRM ARENA');
+    const photo=await page.locator('#arena-preview').boundingBox(),confirmRect=await confirmButton.boundingBox();
+    assert(confirmRect.y>=photo.y+photo.height && Math.abs(confirmRect.x+confirmRect.width/2-photo.x-photo.width/2)<1);
+    await page.locator('#arena-roster [data-arena='+stage+']').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');
     await page.locator('#vs-skip').click();assert.equal((await state()).mode,'combat');assert.deepEqual((await state()).match,[a,b]);assert.equal((await state()).combat.matchState,'INTRO');await ready();
   }
   await match('luffy','luffy',true);
