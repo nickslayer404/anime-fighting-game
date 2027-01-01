@@ -1,5 +1,5 @@
-/* New World — only while a selection screen is open. */
-body:has(:is(#character-select,#arena-select):not([hidden])) {
+/* New World — shared navigation and page background. */
+body:has(:is(#character-select,#arena-select,#game-workspace):not([hidden])) {
   --timber:repeating-linear-gradient(178deg,#ffc6600d 0 1px,transparent 2px 6px),linear-gradient(#753815,#30140c 58%,#56270d);
   --brass:#ffc45a;
   --ink:#321308;
@@ -60,7 +60,54 @@ body:has(:is(#character-select,#arena-select):not([hidden])) {
   }
   & .blue-side .confirm-pick:not(:disabled) {background:linear-gradient(#106fb0,#06325f);box-shadow:inset 0 0 0 2px #042340}
   & .select-tile.picked {background:var(--accent-dim);border:2px solid var(--accent)}
-  & button:not(:disabled):is(:hover,:focus-visible) {filter:brightness(1.18);outline:2px solid #ffe77b;outline-offset:1px}
-  & button:disabled:not(.picked) {filter:saturate(.35);opacity:.68}
+  & button:not(.canvas-wrap *):not(:disabled):is(:hover,:focus-visible) {filter:brightness(1.18);outline:2px solid #ffe77b;outline-offset:1px}
+  & button:not(.canvas-wrap *):disabled:not(.picked) {filter:saturate(.35);opacity:.68}
   & .versus-line {background:linear-gradient(transparent,#fbc86b,transparent)}
+}
+
+/* In-game workspace. Leave the canvas, combat HUD and result overlays alone. */
+body:has(#game-workspace:not([hidden])) {
+  & #game-workspace {
+    --sea-panel:linear-gradient(115deg,#082844fa,#103750f5);
+    --frame:0 0 0 2px var(--ink),inset 0 0 0 4px #051e33,0 6px 16px #01162740;
+  }
+  & :is(.intro,.mode-bar,.stage-card,.movement-card,.anim-card,.shortcuts,.notes,.roster-section) {
+    background:var(--sea-panel);
+    border:1px solid var(--brass);
+    border-radius:10px;
+    box-shadow:var(--frame);
+  }
+  & .intro {padding:14px 20px;margin-bottom:14px;align-items:center}
+  & .mode-bar {padding:8px 12px}
+  & :is(#character-name,.movement-card h2,.panel-top h2,.option-column h2,.bottom-title) {
+    font-family:Georgia,'Times New Roman',serif;color:#ffdf82;
+    text-shadow:0 2px #713613,0 3px #210e04;letter-spacing:.015em;
+  }
+  & #character-name {font-size:clamp(28px,3vw,46px)}
+  & :is(.subtitle,.mode-bar p,.ability-row small,.ability-state,.notes p,.key-grid>div,.combat-keys div,.control-grid,.speed-control,.check-control,.training-hint) {color:#ebf4ff}
+  & :is(.stage-header,.stage-controls,.lab-top,.player-heading) {
+    background:var(--timber);color:#fff3d3;
+    border-block:1px solid #d29d49;
+  }
+  & .stage-header {border-top:0}
+  & .stage-tags span {background:#271307;border-color:#956534;color:#ffdea2}
+  & .player-heading {margin:-12px -12px 0;padding:10px 12px;border-radius:7px 7px 0 0}
+  & .player-panel {background:#082139;border:1px solid #ad8444}
+  & .player-panel.p2 {border-color:#59b6d4}
+  & .player-panel.p2 .player-heading {border-block-color:#59b6d4}
+  & :is(.player-panel kbd,.shortcuts kbd,.control-grid kbd) {background:#172d40;color:#ffe4ae;border:1px solid #977546;box-shadow:0 2px #030e17}
+  & :is(.ability-list,.lab-controls,.combat-options,.panel-detail,.option-column) {border-color:#a7804d}
+  & :is(.combat-options,.lab-controls,.panel-detail,.lab-settings) {background:#092740}
+  & .motion-tip {background:#382014;border-color:#c19a59;color:#ffe1a3}
+  & .mode-tabs {background:#041828;border-color:#a77b43;gap:5px}
+  & :is(.mode-tabs button,.control,.group button,.ability-preview,.dummy-control select,.lab-form-control select,.roster-btn,.anim-btn) {
+    background:var(--timber);color:#fff2cb;border:1px solid #e8ad50;
+    box-shadow:inset 0 0 0 2px #341504,inset 0 4px #ba7639;
+    text-shadow:0 1px 2px #230e08;border-radius:6px;
+  }
+  & :is(.mode-tabs button.selected,.group button.selected,.roster-btn.active,.anim-btn.active) {
+    background:linear-gradient(#d72e23,#900014 50%,#590213);
+    border-color:#ffe783;color:white;box-shadow:inset 0 0 0 2px #720f01,inset 0 4px #ffae46,0 0 7px #ffb82e61;
+  }
+  & :is(.combat-options,.stage-controls,.lab-controls) input {accent-color:#ffc45a}
 }
