@@ -1,7 +1,7 @@
 (function(){
   "use strict";
   const $ = id=>document.getElementById(id);
-  const canvas=$('canvas'), ctx=canvas.getContext('2d');
+  const canvas=$('canvas'), ctx=canvas.getContext('2d',{alpha:false});
   const W=canvas.width,H=canvas.height,GROUND=416;
   const backdrop=document.createElement('canvas');backdrop.width=W;backdrop.height=H;
   const keys=new Set();
@@ -124,9 +124,6 @@
   const tenths=v=>(Math.ceil(v*10)/10).toFixed(1);
   function abilityStatus(p,n,training,phase){
     const a=p.ability;if(!a)return;
-    $('energy-fill-'+n).style.width=(a.energy/a.maxEnergy*100)+'%';
-    $('energy-'+n).setAttribute('aria-valuenow',String(Math.floor(a.energy)));
-    $('energy-text-'+n).textContent='ULTIMATE '+Math.floor(a.energy+1e-8)+'%';
     for(const slot of ['special','ultimate']){
       const info=a[slot],ready=info.ready&&phase==='fight',badge=$('ready-'+slot+'-'+n);
       badge.classList.toggle('ready',ready);badge.textContent=(window.controllerTypes(matchMode,trainingDummy)[n-1]==='human'?(slot==='special'?(n===1?'R':'U'):(n===1?'T':'I')):'')+' '+(slot==='special'?'SPECIAL':'ULTIMATE')+(ready?' READY':'');
@@ -142,6 +139,7 @@
     const type=window.controllerTypes(matchMode,trainingDummy)[i];
     return type==='human'?'P'+(i+1):type==='cpu'?'CPU · '+matchDifficulty.toUpperCase():'DUMMY · '+type.toUpperCase();
   }
+  let lastControllerKey='';
   function syncControllerUI(){
     const types=window.controllerTypes(matchMode,trainingDummy);
     for(const [i,type] of types.entries()){
@@ -175,19 +173,22 @@
   function combatStatus(){
     if(!combat)return;
     syncRoundPresentation();
-    const s=combat.snapshot(),signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...s.players.flatMap(p=>[p.hp,p.combatState,p.form,p.animation,p.combo.count,p.combo.damage,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,tenths(p.ability.special.remaining),p.ability.heavyPhase,tenths(p.ability.heavyRemaining),p.ability.ultimate.ready,tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
-    if(signature===lastStatus)return;lastStatus=signature;syncControllerUI();
-    for(const [i,p] of s.players.entries()){
-      const n=i+1,width=(p.hp/p.maxHealth*100)+'%';
-      $('hp-fill-'+n).style.width=width;
-      $('hp-'+n).setAttribute('aria-valuenow',String(p.hp));$('hp-'+n).setAttribute('aria-valuemax',String(p.maxHealth));
-      $('hp-text-'+n).textContent=p.hp+' / '+p.maxHealth;
+    // The HUD needs neither collision geometry nor the full diagnostics snapshot.
+    const s=combat,players=s.fighters.map(f=>({
+      combatState:f.stateName,invulnerable:f.invulnerable>1e-8,ability:f.ability?.snapshot(s.time)
+    }));
+    const signature=['combat',matchMode,matchDifficulty,trainingDummy,paused,s.phase,s.announcement,Math.floor(s.time),s.winner,s.round,s.training,s.unlimitedEnergy,combatDebug,...players.flatMap(p=>[p.combatState,p.invulnerable,...(p.ability?[Math.floor(p.ability.energy+1e-8),p.ability.state,p.ability.special.ready,p.ability.ultimate.ready,tenths(p.ability.special.remaining),p.ability.heavyPhase,tenths(p.ability.heavyRemaining),tenths(p.ability.cast),tenths(p.ability.returning?.remaining??0),tenths(p.ability.transform?.remaining??0),p.ability.feedback]:[])])].join(':');
+    if(signature===lastStatus)return;lastStatus=signature;
+    const controllerKey=[matchMode,matchDifficulty,trainingDummy].join(':');
+    if(controllerKey!==lastControllerKey){syncControllerUI();lastControllerKey=controllerKey;}
+    for(const [i,p] of players.entries()){
+      const n=i+1;
       abilityStatus(p,n,s.training,s.phase);
       $('combat-state-'+n).textContent=({powerStrike:'Power Strike',uppercut:'Uppercut',sweep:'Sweep',light:'Punch',heavy:'Kick',airLight:'Air Punch',airHeavy:'Air Kick',special:'Special Attack'}[p.combatState]||p.combatState)+(p.invulnerable?' · i-frame':'');
     }
     $('unlimited-energy').checked=s.unlimitedEnergy;$('unlimited-energy').disabled=!s.training;$('training-hint').hidden=!s.training;$('open-form-lab').hidden=!s.training;
     $('round-number').textContent=String(s.round);$('training-label').hidden=!s.training;
-    const label=$('match-announcement');label.hidden=!s.announcement;if(label.textContent!==s.announcement)label.textContent=s.announcement;label.setAttribute('data-state',s.matchState);
+    const label=$('match-announcement');label.hidden=!s.announcement;if(label.textContent!==s.announcement)label.textContent=s.announcement;if(label.getAttribute?.('data-state')!==s.matchState)label.setAttribute('data-state',s.matchState);
     const secs=Math.floor(s.time+1e-8);$('round-time').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
     $('combat-legend').hidden=!combatDebug;
     $('pause-text').textContent=paused?'Αναπαραγωγή':'Παύση';$('pause-icon').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-pressed',String(paused));
@@ -475,7 +476,8 @@
     }
   });
   window.addEventListener('keydown',e=>{
-    audio.unlock();
+    // Skip audio reconciliation on gameplay keys when the context is already live.
+    if(mode!=='combat'||selectionActive||audio.ctx?.state!=='running')audio.unlock();
     if(volumePanelOpen&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation?.();setVolumePanel(false,{restoreFocus:true});return;}
     // Native range/button keys retain their normal accessibility behaviour;
     // never route a slider adjustment or a panel button press to the match.
@@ -568,9 +570,20 @@
   $('boundary-toggle').addEventListener('change',e=>{debug=e.target.checked;status();});
   $('reference').addEventListener('click',()=>{$('concept-dialog').showModal();});$('close-dialog').addEventListener('click',()=>$('concept-dialog').close());
   $('concept-dialog').addEventListener('click',e=>{if(e.target===$('concept-dialog'))$('concept-dialog').close();});
+  // Pay the first Canvas font lookup during loading, off the attack frame.
+  function warmCombatText(){
+    const sample=document.createElement('canvas').getContext('2d');
+    for(const [font,text] of [['bold 10px monospace','SPECIAL'],
+      ['bold 21px system-ui, sans-serif','Special'],
+      ['italic 900 20px system-ui, sans-serif','−0123456789']]){
+      sample.font=font;
+      sample.fillText(text,2,24);
+    }
+  }
   async function init(){
     try{
       const loader=new CharacterAssets();
+      warmCombatText();
       registry=new window.CharacterRegistry(Object.values(window.CHARACTERS||{}));
       // Validate every registered fighter against the existing engine before allowing a pick.
       await registry.load(loader,c=>{new CombatArena([c,c]);});

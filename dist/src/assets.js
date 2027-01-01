@@ -4,7 +4,16 @@
     constructor(){this.images=new Map();this.characters=new Map();}
     image(url){
       if(!this.images.has(url))this.images.set(url,new Promise((resolve,reject)=>{
-        const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Αδυναμία φόρτωσης asset: '+url));image.src=url;
+        const image=new Image();
+        image.onload=async()=>{
+          // Unlike fighter frames, effect atlases aren't painted during import.
+          // Ask for their pixels before the first attack rather than in drawImage.
+          if(url.includes('/vfx/')&&image.decode){
+            try{await image.decode();}catch{/* Keep the loaded image as a fallback. */}
+          }
+          resolve(image);
+        };
+        image.onerror=()=>reject(new Error('Αδυναμία φόρτωσης asset: '+url));image.src=url;
       }));
       return this.images.get(url);
     }
