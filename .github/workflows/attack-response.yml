@@ -1,0 +1,46 @@
+name: Attack response timing (diagnostic only)
+on:
+  push:
+    branches: ['diagnostics/attack-response-*']
+permissions:
+  contents: read
+jobs:
+  response:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dist/
+            !/dist/assets/audio/
+            /tests/attack-response.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 551163efaee5b4cdf9048308df56e8e6f15c4328
+          path: reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dist/index.html
+            /dist/src/*.js
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+      - run: |
+          python3 -m http.server 8112 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/game.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8112/ -o /dev/null
+          cp -r dist/src dist/index.html "$RUNNER_TEMP/"
+          for variant in candidate baseline baseline candidate; do
+            echo "TIMING $variant"
+            if [ "$variant" = baseline ]; then
+              cp -r reference/dist/src reference/dist/index.html dist/
+            else
+              cp -r "$RUNNER_TEMP/src" "$RUNNER_TEMP/index.html" dist/
+            fi
+            node tests/attack-response.cjs
+          done
+        env:
+          GAME_URL: http://127.0.0.1:8112/
+          CHROMIUM_PATH: /usr/bin/google-chrome
