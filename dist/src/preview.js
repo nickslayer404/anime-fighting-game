@@ -555,7 +555,14 @@
     combatView?.reset();combatHUD.reset();paused=false;lastStatus='';syncMode();status();canvas.focus({preventScroll:true});
   });
   $('training-dummy').addEventListener('change',e=>{if(matchMode!=='training'||!combat?.inputDriver)return;trainingDummy=e.target.value;combat.inputDriver.setDummy(trainingDummy);lastStatus='';syncMode();status();canvas.focus({preventScroll:true});});
-  $('unlimited-energy').addEventListener('change',e=>{trainingEnergyPreference=!!e.target.checked;combat?.setUnlimitedEnergy(e.target.checked);lastStatus='';status();canvas.focus({preventScroll:true});});
+  $('unlimited-energy').addEventListener('change',e=>{
+    trainingEnergyPreference=!!e.target.checked;
+    combat?.setUnlimitedEnergy(trainingEnergyPreference);
+    lastStatus='';status();
+    // Refresh on the same event, even when paused, without advancing HUD clocks.
+    if(combat&&mode==='combat')combatHUD.update(combat,0,{paused,reducedMotion,reducedFlash});
+    canvas.focus({preventScroll:true});
+  });
   for(const slot of ['special','ultimate'])for(const i of [0,1])$('preview-'+slot+'-'+(i+1)).addEventListener('click',()=>{if(!combat?.training||paused)return;const action=slot==='special'?'heavy':slot;combat.input(i,action,true,'preview');combat.input(i,action,false,'preview');canvas.focus({preventScroll:true});});
   $('reduced-motion').addEventListener('change',e=>{setPreference('reducedMotion',e.target.checked);canvas.focus({preventScroll:true});});
   $('reduced-flash').addEventListener('change',e=>{setPreference('reducedFlash',e.target.checked);canvas.focus({preventScroll:true});});
