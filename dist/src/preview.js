@@ -570,9 +570,20 @@
   $('boundary-toggle').addEventListener('change',e=>{debug=e.target.checked;status();});
   $('reference').addEventListener('click',()=>{$('concept-dialog').showModal();});$('close-dialog').addEventListener('click',()=>$('concept-dialog').close());
   $('concept-dialog').addEventListener('click',e=>{if(e.target===$('concept-dialog'))$('concept-dialog').close();});
+  // Pay the first Canvas font lookup during loading, off the attack frame.
+  function warmCombatText(){
+    const sample=document.createElement('canvas').getContext('2d');
+    for(const [font,text] of [['bold 10px monospace','SPECIAL'],
+      ['bold 21px system-ui, sans-serif','Special'],
+      ['italic 900 20px system-ui, sans-serif','−0123456789']]){
+      sample.font=font;
+      sample.fillText(text,2,24);
+    }
+  }
   async function init(){
     try{
       const loader=new CharacterAssets();
+      warmCombatText();
       registry=new window.CharacterRegistry(Object.values(window.CHARACTERS||{}));
       // Validate every registered fighter against the existing engine before allowing a pick.
       await registry.load(loader,c=>{new CombatArena([c,c]);});
