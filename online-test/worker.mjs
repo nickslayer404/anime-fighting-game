@@ -66,6 +66,6 @@ export class Room extends DurableObject {
       }
     }
   }
-  webSocketClose(socket){this.leave(socket);}
+  webSocketClose(socket){this.leave(socket);socket.close(1000,"Room closed");}
   webSocketError(socket){this.leave(socket);socket.close(1011,"Disconnected");}
 }

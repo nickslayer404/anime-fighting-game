@@ -19,9 +19,9 @@ await a.click('#ready');await b.click('#ready');await a.waitForSelector('#inputs
 await a.keyboard.press('f');await verify(b,'#p1','PUNCH');
 await b.keyboard.press('g');await verify(a,'#p2','KICK');
 console.log('PASS room capacity, ready, keyboard in both directions');
-await b.click('#leave');await verify(a,'#msg','Περιμένεις');
+await b.click('#leave');await b.waitForSelector('#home');await verify(a,'#msg','Περιμένεις');
 await join(c,id);await verify(a,'#msg','Ready');
-await a.click('#leave');await verify(c,'#msg','host');
+await a.click('#leave');await a.waitForSelector('#home');await verify(c,'#msg','host');
 await join(b,id);await verify(b,'#msg','Αδυναμία');
 console.log('PASS rejoin, host exit and expired code');
 }finally{await browser.close()}
