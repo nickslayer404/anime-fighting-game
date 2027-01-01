@@ -227,9 +227,9 @@ const {chromium}=require('playwright');
   // Official arena expansion: browser navigation, native PNG dimensions, both forms, actual inputs,
   // independent stage effects, responsive roster and sustained frames.
   for(const [stage,pairs,dimensions] of [
-    ['onigashima',[['luffy','enel'],['nick-slayer','mitsos']],[1913,822]],
-    ['baratie',[['enel','mitsos'],['luffy','nick-slayer']],[1912,823]],
-    ['thriller_bark',[['mitsos','nick-slayer'],['enel','luffy']],[1913,822]]
+    ['onigashima',[['luffy','enel'],['nick-slayer','mitsos']],[2800,1200]],
+    ['baratie',[['enel','mitsos'],['luffy','nick-slayer']],[2800,1200]],
+    ['thriller_bark',[['mitsos','nick-slayer'],['enel','luffy']],[2800,1200]]
   ]){
     for(const pair of pairs){
       await page.locator('#return-selection').click();await match(pair[0],pair[1],true,stage);
@@ -328,3 +328,4 @@ const {chromium}=require('playwright');
   assert.deepEqual(errors,[]);console.log('PASS real browser: energy, special/ultimate activation, accessibility preferences, UI, viewport, keyboard, timeline and state machine');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});
+

@@ -1,7 +1,7 @@
 .arena-select{max-width:1220px;margin:0 auto 20px;--gold:#edc16e}
 .arena-layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:18px;padding:18px;border:1px solid #49414a;background:linear-gradient(125deg,#2c1c23,#151a27 60%,#1b2a3c);border-radius:12px}
 .arena-feature{align-self:start;min-width:0;background:#11141d;border:1px solid #a48a55;border-radius:8px;overflow:hidden;box-shadow:0 12px 30px #0005}
-.arena-feature img{width:100%;aspect-ratio:1672/941;display:block;object-fit:contain;image-rendering:pixelated;background:#131722}
+.arena-feature img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;image-rendering:pixelated;background:#131722}
 .arena-caption{padding:18px 20px;border-top:2px solid #cfa75e;background:linear-gradient(130deg,#23212a,#151823)}
 .arena-caption h2{font-size:clamp(23px,3vw,38px);color:#f3e5c4;font-weight:900;letter-spacing:-.7px}.arena-caption p{font-size:15px;line-height:1.55;color:#b9bfce;margin:7px 0 0}
 .arena-choices{min-width:0;display:flex;flex-direction:column;gap:14px}
@@ -18,3 +18,4 @@
 @media(max-width:850px){.arena-layout{grid-template-columns:1fr;padding:12px;gap:12px}#arena-roster{grid-template-columns:repeat(4,minmax(0,1fr))}.arena-tile:last-child{grid-column:1/-1}.arena-caption{padding:12px}.arena-select .selection-top{gap:10px}.arena-confirm-bar .primary-vs{max-width:400px;align-self:center}}
 @media(max-width:480px){.arena-layout{padding:8px}#arena-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-tile span{font-size:12px}.arena-caption p{font-size:13px}.arena-confirm-bar .primary-vs{font-size:13px}.game-nav{max-width:45%}.game-nav button{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.arena-tile.picked{animation:none}}
+

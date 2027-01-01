@@ -24,7 +24,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  for(const [index,id] of ids.entries()){
   const begin=performance.now(),asset=await registry.load(id),c=asset.config,art=window.stageArt(c);
   assert.equal(asset.image.naturalWidth,c.dimensions[0]);assert.equal(asset.image.naturalHeight,c.dimensions[1]);
-  const thumb=await loadImage(path.join(ROOT,c.thumbnail));assert.equal(thumb.width,352);assert(Math.abs(thumb.height-352*c.dimensions[1]/c.dimensions[0])<1);assert(Math.abs(art.y+c.groundPixel*art.h/c.dimensions[1]-c.world.ground)<1e-8);
+  const thumb=await loadImage(path.join(ROOT,c.thumbnail));assert.equal(thumb.width,800);assert.equal(thumb.height,450);assert(Math.abs(art.y+c.groundPixel*art.h/c.dimensions[1]-c.world.ground)<1e-8);
   assert.equal(await registry.load(id),asset);assert(registry.cache.size<=2);
   const stageCanvas=canvas();stageCanvas.width=960;stageCanvas.height=500;const ctx=stageCanvas.getContext('2d'),renderer=new window.StageRenderer(asset,960,500);
   let frameCount=0;
@@ -59,3 +59,4 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  }
  assert.equal(combinations,32);if(outdir){fs.writeFileSync(path.join(outdir,'v09-arena-canvas-previews.png'),composite.toBuffer('image/png'));fs.writeFileSync(path.join(outdir,'arena-audit.json'),JSON.stringify(report,null,2));}console.log(JSON.stringify(report));console.log('PASS 32 arena/character combinations');
 })().catch(err=>{console.error(err);process.exit(1)});
+
