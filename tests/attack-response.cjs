@@ -17,6 +17,41 @@ const {pathToFileURL}=require('node:url');
     console.log('Load status',await page.locator('#load-status').textContent());throw e;
   });
   const click=selector=>page.locator(selector).click();
+  await page.evaluate(()=>{
+    let current=null;
+    const now=()=>performance.now();
+    const p=CombatArena.prototype,v=CombatView.prototype;
+    const input=p.input,draw=v.draw,advance=p.advance;
+    window.rows=[];window.events=[];window.stalls=[];
+    for(const type of ['event','longtask','long-animation-frame']){
+      if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;
+      new PerformanceObserver(list=>{for(let x of list.getEntries()){
+        if(type==='event'){if(x.name==='keydown')events.push([x.startTime,x.duration]);}
+        else stalls.push([type,x.startTime,x.duration,x.scripts?.map(s=>[s.sourceFunctionName,s.duration,s.forcedStyleAndLayoutDuration])])
+      }}).observe({type,durationThreshold:16});
+    }
+    addEventListener('keydown',e=>{
+      if(!['KeyF','KeyG','KeyE','KeyR','KeyJ','KeyK','KeyO','KeyU'].includes(e.code))return;
+      current={key:e.code,t:e.timeStamp,q:now()-e.timeStamp};
+    },true);
+    p.input=function(i,k,d,...rest){
+      if(current&&d){current.i=i;current.handle=now()-current.t}
+      return input.call(this,i,k,d,...rest);
+    };
+    p.advance=function(dt){
+      if(current&&current.step==null){current.step=now()-current.t;current.dt=dt}
+      return advance.call(this,dt)
+    };
+    v.draw=function(game,...rest){
+      const start=now(),out=draw.call(this,game,...rest);
+      if(current&&game.fighters[current.i]?.attack){
+        const r=current;current=null;
+        r.draw=now()-start;r.total=now()-r.t;r.round=game.stateTime;
+        rows.push(r);requestAnimationFrame(()=>r.next=now()-r.t);
+      }
+      return out;
+    };
+  });
   await click('#menu-versus');
   for(const [a,b] of [['luffy','enel'],['mitsos','nick-slayer'],['nick-slayer','luffy'],['enel','mitsos']]){
    if(a!=='luffy')await click('#return-selection');
@@ -28,38 +63,23 @@ const {pathToFileURL}=require('node:url');
    await click('#select-start');await click('#arena-roster [data-arena=onigashima]');
    await click('#arena-confirm');await click('#vs-skip');
    await page.waitForFunction(()=>window.previewDiagnostics().combat?.matchState==='FIGHTING');
-   await page.evaluate(()=>{
-    let current=null;
-    window.samples=[];if(window.instrumented)return;window.instrumented=true;
-    const arena=CombatArena.prototype,view=CombatView.prototype;
-    const input=arena.input, draw=view.draw;
-    addEventListener('keydown',e=>{if(['KeyF','KeyG','KeyE','KeyR'].includes(e.code))current={key:e.code,start:performance.now()}},true);
-    arena.input=function(i,k,down,...rest){
-      if(current&&i===0&&down)current.input=performance.now()-current.start;
-      return input.call(this,i,k,down,...rest);
-    };
-    view.draw=function(game,...rest){
-      const ret=draw.call(this,game,...rest);
-      if(current&&game.fighters[0].attack){
-        const c=game.fighters[0];
-        current.ms=performance.now()-current.start;
-        current.frame=c.sprite()?.index??c.animator.index;
-        current.attack=c.attack.key;
-        samples.push(current);
-        current=null;
-      }
-      return ret;
-    };
-   });
-   for(const key of [...'rfgfgfgfgefgfgrfgfgfgfgefgfgr']){
-     if(key==='r')await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready);
-     await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack);
-     const n=await page.evaluate(()=>samples.length);
+   for(const key of (a==='luffy'?'r':'f')+'jfgkjegokjfkgjffjkgfkjeofgjkgfjg'){
+     const idx='jkou'.includes(key)?1:0;
+     await page.waitForFunction(i=>{const p=previewDiagnostics().combat.players[i];return !p.attack&&!p.hitStun&&!p.reactionKind},idx);
+     await page.waitForTimeout(3+Math.random()*65);
+     const n=await page.evaluate(()=>rows.length);
      await page.keyboard.press(key);
-     await page.waitForFunction(n=>samples.length>n,n,{timeout:3000});
+     await page.waitForFunction(n=>rows.length>n,n,{timeout:2500});
    }
-   const data=await page.evaluate(()=>samples);
-   assert.equal(data.length,29);console.log('SAMPLE',a,JSON.stringify(data.map(x=>[x.key,Number(x.input.toFixed(2)),Number(x.ms.toFixed(2)),x.frame])));
+   await page.waitForTimeout(500);
+   const report=await page.evaluate(()=>{
+     const f=x=>+x.toFixed(1),quant=arr=>{const d=arr.sort((a,b)=>a-b);return [.5,.95,1].map(k=>f(d[Math.ceil(k*d.length)-1]))};
+     const results=rows.map(r=>({...r,paint:events.find(e=>Math.abs(e[0]-r.t)<1)?.[1]||0}));
+     const timings=Object.fromEntries(['q','handle','step','draw','total','next','paint'].map(k=>[k,quant(results.map(r=>r[k]??0))]));
+     const slow=results.filter(r=>r.total>35||r.paint>50||r.next>60).map(r=>[r.key,f(r.round),f(r.q),f(r.step),f(r.draw),f(r.total),f(r.next),r.paint,stalls.filter(s=>s[1]+s[2]>=r.t&&s[1]<=r.t+r.next).map(s=>[s[0],f(s[2]),s[3]?.slice(0,2)])]);
+     const out={count:results.length,timings,slow:slow.slice(0,6),countSlow:slow.length,paintEvents:results.filter(x=>x.paint).length};
+     rows.length=0;events.length=0;stalls.length=0;return out;
+   });console.log("SAMPLE",a,JSON.stringify(report));
   }
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
