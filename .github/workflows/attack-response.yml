@@ -1,0 +1,31 @@
+name: Attack response timing (diagnostic only)
+on:
+  push:
+    branches: ['diagnostics/attack-response-*']
+permissions:
+  contents: read
+jobs:
+  response:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dist/
+            !/dist/assets/audio/
+            /tests/attack-response.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+      - run: |
+          python3 -m http.server 8112 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/game.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8112/ -o /dev/null
+          for pass in plain warm plain warm; do
+            echo "PROFILE $pass"
+            MODE=$pass node tests/attack-response.cjs
+          done
+        env:
+          GAME_URL: http://127.0.0.1:8112/
+          CHROMIUM_PATH: /usr/bin/google-chrome
