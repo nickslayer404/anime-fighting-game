@@ -167,6 +167,7 @@
     $('match-result').setAttribute('data-outcome',draw?'draw':'winner');
     const title=draw?'DOUBLE K.O.':'VICTORY';
     const detail=draw?'Ισοπαλία':'P'+(combat.winner+1)+' · '+matchChars[combat.winner].name+' — Νικητής';
+    $('ko-title').setAttribute('data-outcome',draw?'draw':'winner');
     if($('ko-title').textContent!==title)$('ko-title').textContent=title;
     if($('ko-detail').textContent!==detail)$('ko-detail').textContent=detail;
   }
