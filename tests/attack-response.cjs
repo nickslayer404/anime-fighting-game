@@ -18,7 +18,7 @@ const {pathToFileURL}=require('node:url');
   });
   const click=selector=>page.locator(selector).click();
   await click('#menu-versus');
-  for(const [a,b] of [['luffy','enel'],['mitsos','nick-slayer']]){
+  for(const [a,b] of [['luffy','enel'],['mitsos','nick-slayer'],['nick-slayer','luffy'],['enel','mitsos']]){
    if(a!=='luffy')await click('#return-selection');
    await click('#select-roster-1 [data-pick="'+a+'"]');
    await click('#select-roster-2 [data-pick="'+b+'"]');
@@ -30,7 +30,7 @@ const {pathToFileURL}=require('node:url');
    await page.waitForFunction(()=>window.previewDiagnostics().combat?.matchState==='FIGHTING');
    await page.evaluate(()=>{
     let current=null;
-    window.samples=[];
+    window.samples=[];if(window.instrumented)return;window.instrumented=true;
     const arena=CombatArena.prototype,view=CombatView.prototype;
     const input=arena.input, draw=view.draw;
     addEventListener('keydown',e=>{if(['KeyF','KeyG','KeyE','KeyR'].includes(e.code))current={key:e.code,start:performance.now()}},true);
@@ -51,14 +51,15 @@ const {pathToFileURL}=require('node:url');
       return ret;
     };
    });
-   for(const key of [...'fgfgfgfgfgfgfgfger']){
+   for(const key of [...'rfgfgfgfgefgfgrfgfgfgfgefgfgr']){
+     if(key==='r')await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].ability.special.ready);
      await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].attack);
      const n=await page.evaluate(()=>samples.length);
      await page.keyboard.press(key);
      await page.waitForFunction(n=>samples.length>n,n,{timeout:3000});
    }
    const data=await page.evaluate(()=>samples);
-   console.log('SAMPLE',a,JSON.stringify(data.map(x=>[x.key,Number(x.input.toFixed(2)),Number(x.ms.toFixed(2)),x.frame])));
+   assert.equal(data.length,29);console.log('SAMPLE',a,JSON.stringify(data.map(x=>[x.key,Number(x.input.toFixed(2)),Number(x.ms.toFixed(2)),x.frame])));
   }
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
