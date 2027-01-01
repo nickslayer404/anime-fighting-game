@@ -244,7 +244,15 @@ const {chromium}=require('playwright');
       if(process.env.FRAME_CHECK_DIR)await page.locator('#canvas').screenshot({path:path.join(process.env.FRAME_CHECK_DIR,stage+'-'+pair.join('-')+'-ultimates.png')});
       await page.keyboard.press('w');await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[0].grounded);
       await page.keyboard.press('f');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[0].attack==='airLight');
-      await page.keyboard.down('a');await page.keyboard.down('ArrowRight');await page.waitForTimeout(1200);await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
+      await page.keyboard.down('a');await page.keyboard.down('ArrowRight');
+      await page.waitForFunction(()=>{
+        const [left,right]=window.previewDiagnostics().combat.players;
+        return left.box.left<=-203.99 && right.box.right>=1403.99;
+      },null,{timeout:15000});
+      const walls=(await state()).combat.players;
+      assert.equal(walls[1].box.right-walls[0].box.left,1608);
+      console.log('PASS actual combat width',stage,walls[0].box.left,walls[1].box.right);
+      await page.keyboard.up('a');await page.keyboard.up('ArrowRight');
       const d=await state(),p=d.camera;assert(d.combat.players.every(f=>f.x*p.scale+p.offsetX>=-1&&f.x*p.scale+p.offsetX<=961));
       await page.locator('#reduced-flash').check();await page.locator('#environment-toggle').uncheck();assert(!(await state()).environment);
       await page.locator('#environment-toggle').check();await page.locator('#reduced-flash').uncheck();

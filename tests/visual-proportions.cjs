@@ -66,7 +66,7 @@ function state(a,transformed){if(transformed){for(let i=0;i<2;i++){const f=a.fig
          if(gap===110)var close=pr.zoom;if(gap===1072&&!legacy){
            assert(pr.zoom<close-.025,'zoom must respond to separation');
            const fixed=r.camera.update(a.physics,16,{reducedMotion:true,maxZoom:1.18});
-           assert.equal(fixed.zoom,1);assert(fixed.width>=1072);
+           assert(Math.abs(fixed.zoom-1200/(1608+144))<1e-6);assert(fixed.width>=1608);assert(-204*fixed.scale+fixed.offsetX>=0 && 1404*fixed.scale+fixed.offsetX<=960);
          }
          const projection=r.draw(ctx,a.physics,16,{enabled:false});new window.PhysicsView(ctx,960,500).draw(a.physics,false,projection);solid(c);
        }

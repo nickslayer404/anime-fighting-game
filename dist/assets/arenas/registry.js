@@ -1,13 +1,15 @@
 (function(global){
   "use strict";
   // Identical game geometry for every stage. Only visual ground/source effects differ.
-  const world=Object.freeze({width:1200,height:625,ground:520,minX:64,maxX:1136});
+  // Width is the reference viewport, not a clamp. Expand symmetrically around x=600.
+  const extra=(1136-64)/4;
+  const world=Object.freeze({width:1200,height:625,ground:520,minX:64-extra,maxX:1136+extra});
   const spawns=Object.freeze({combat:Object.freeze([420,780]),movement:Object.freeze([384,816])});
-  // Source y=1100 maps to the unchanged combat ground. The bottom 60 world units are visual padding.
-  const bounds=Object.freeze({x:-72,y:-129,w:1344,h:709});
+  // Source y=1100 maps to the unchanged combat ground. The bottom 86 world units are visual padding.
+  const bounds=Object.freeze({x:-320,y:-422,w:1840,h:1028});
   const make=(id,name,description,effect)=>Object.freeze({
     id,name,description,background:'assets/arenas/'+id+'/background.png',thumbnail:'assets/arenas/'+id+'/thumbnail.png',
-    dimensions:[2800,1200],groundPixel:1100,world,spawns,camera:{bounds,artWidth:1680,minZoom:.89,defaultZoom:1,maxZoom:1.18,damping:7,zoomNear:360,zoomFar:1020},effects:[effect],music:null
+    dimensions:[2800,1200],groundPixel:1100,world,spawns,camera:{bounds,artWidth:2408,minZoom:.65,defaultZoom:1,maxZoom:1.18,damping:7,zoomNear:360,zoomFar:1560},effects:[effect],music:null
   });
   global.ARENAS=[
     make('skypiea','Skypiea — Golden Bell','Η χρυσή καμπάνα της Shandora πάνω από τα σύννεφα.','bell'),

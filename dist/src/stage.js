@@ -8,7 +8,7 @@
       const w=c.world;if(!w||!['width','height','ground','minX','maxX'].every(k=>Number.isFinite(w[k]))||w.minX>=w.maxX||w.ground>=w.height)throw Error('Invalid arena geometry: '+c.id);
       if(!c.dimensions?.every(v=>Number.isFinite(v)&&v>0)||c.dimensions.length!==2||!Number.isFinite(c.groundPixel)||c.groundPixel<=0||c.groundPixel>=c.dimensions[1]||!c.spawns?.combat||!c.spawns?.movement||!c.camera||!c.effects)throw Error('Incomplete stage: '+c.id);
       for(const row of [c.spawns.combat,c.spawns.movement])if(row.length!==2||row.some(x=>x<w.minX||x>w.maxX)||row[0]>=row[1])throw Error('Invalid stage spawns: '+c.id);
-      const art=stageArt(c);if(art.x>0||art.y>0||art.x+art.w<w.width||art.y+art.h<(c.camera.bounds?w.ground:w.height))throw Error('Stage artwork does not cover logical world: '+c.id);
+      const art=stageArt(c);if(art.x>Math.min(0,w.minX)||art.y>0||art.x+art.w<Math.max(w.width,w.maxX)||art.y+art.h<(c.camera.bounds?w.ground:w.height))throw Error('Stage artwork does not cover logical world: '+c.id);
       const bounds=c.camera.bounds||art;
       if(bounds.x<art.x-1e-8||bounds.y<art.y-1e-8||bounds.x+bounds.w>art.x+art.w+1e-8||bounds.y+bounds.h>art.y+art.h+1e-8)throw Error('Camera envelope outside artwork: '+c.id);
       this.entries.set(c.id,c);return this;
@@ -42,7 +42,9 @@
       const separation=clamp((gap-camera.zoomNear)/(camera.zoomFar-camera.zoomNear),0,1);
       const separationZoom=cap+(floor-cap)*separation;
       const fit=clamp(Math.min(cap,W/(base*(right-left+48)),H/(base*(bottom-top+48))),floor,cap);
-      const targetZoom=reducedMotion?Math.min(cap,1):Math.min(separationZoom+(cap-separationZoom)*focus,fit);
+      // Keep a fixed full-stage view with reduced motion, even at opposite walls.
+      const fixedZoom=clamp(W/(base*(w.maxX-w.minX+144)),floor,Math.min(1,cap));
+      const targetZoom=reducedMotion?fixedZoom:Math.min(separationZoom+(cap-separationZoom)*focus,fit);
       const lerp=1-Math.exp(-Math.max(0,Math.min(250,ms))/1000*camera.damping);
       if(!this.initialized||reducedMotion)this.zoom=targetZoom;
       else if(!paused)this.zoom=clamp(this.zoom+(targetZoom-this.zoom)*lerp,floor,fit);
@@ -104,6 +106,8 @@
     glow(x,860+100*sin(i*8+t*.3),520,70+65*rnd(i),['','','#7beed1','','#ffce87','','#fff4cb'][id],.13)
    }
   }
+  // Cabin lamps stay in frame when the sea is outside the close camera.
+  if(id===0)for(const x of [1292,1630])glow(x,827,65,84,'#ffb545',.19+.055*sin(t*2+x))
   if(id===5)for(let x of [190,590,930,1870,2210,2610])glow(x,785,100,124,'#ff912b',.26+.07*sin(9*t+x)+.06*sin(17*t+x))
   if(id===3)glow(2440,770,380,280,'#ff5919',.22+.1*sin(t*3))
   if(id===6)glow(1880,348,240,225,'#ffe178',.12+.09*sin(t*1.7))

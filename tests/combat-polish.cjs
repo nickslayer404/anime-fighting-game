@@ -77,7 +77,7 @@ function panel(cells,columns=2){const c=canvas(480*columns,Math.ceil(cells.lengt
  const cameraReference=new Map(),cells=[];
  for(const id of registry.ids){
    const conf=registry.get(id),art=w.stageArt(conf),a=match(e,['mitsos','nick-slayer'],id),asset=await registry.load(id);
-   eq(conf.world,{width:1200,height:625,ground:520,minX:64,maxX:1136});eq(conf.spawns.combat,[420,780]);eq(conf.spawns.movement,[384,816]);
+   eq(conf.world,{width:1200,height:625,ground:520,minX:-204,maxX:1404});eq(conf.spawns.combat,[420,780]);eq(conf.spawns.movement,[384,816]);
    near(art.w/art.h,conf.dimensions[0]/conf.dimensions[1]);near(art.y+conf.groundPixel*art.h/conf.dimensions[1],520);
    metrics.arenas.push({id,world:conf.world,spawns:conf.spawns,camera:conf.camera,art,dimensions:conf.dimensions});
    const camera=new w.StageCamera(conf,960,500);

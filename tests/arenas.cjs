@@ -19,7 +19,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
  const ids=registry.ids,report=[],outdir=process.env.FRAME_CHECK_DIR;
  const composite=createCanvas(960,4*270),cc=composite.getContext('2d');cc.fillStyle='#141820';cc.fillRect(0,0,960,1080);
  const close=a=>{const [p,q]=a.physics.players;p.x=600-(p.halfWidth+q.halfWidth)/2;q.x=600+(p.halfWidth+q.halfWidth)/2;a.physics.face();};
- const projections=(renderer,a,p)=>{const r=renderer.camera.art,k=p.scale;assert(r.x*k+p.offsetX<=.001);assert(r.y*k+p.offsetY<=.001);assert((r.x+r.w)*k+p.offsetX>=renderer.camera.width-.001);assert((r.y+r.h)*k+p.offsetY>=renderer.camera.height-.001);assert(p.zoom>=.89-1e-8&&p.zoom<=1.18+1e-8);for(const f of a.physics.players){const x=f.x*k+p.offsetX,y=f.y*k+p.offsetY;assert(x>=-.001&&x<=renderer.camera.width+.001,'fighter root outside view');assert(y>=-.001&&y<=renderer.camera.height+.001,'fighter feet outside view');}};
+ const projections=(renderer,a,p)=>{const r=renderer.camera.art,k=p.scale;assert(r.x*k+p.offsetX<=.001);assert(r.y*k+p.offsetY<=.001);assert((r.x+r.w)*k+p.offsetX>=renderer.camera.width-.001);assert((r.y+r.h)*k+p.offsetY>=renderer.camera.height-.001);assert(p.zoom>=.65-1e-8&&p.zoom<=1.18+1e-8);for(const f of a.physics.players){const x=f.x*k+p.offsetX,y=f.y*k+p.offsetY;assert(x>=-.001&&x<=renderer.camera.width+.001,'fighter root outside view');assert(y>=-.001&&y<=renderer.camera.height+.001,'fighter feet outside view');}};
  let combinations=0;
  for(const [index,id] of ids.entries()){
   const begin=performance.now(),asset=await registry.load(id),c=asset.config,art=window.stageArt(c);
@@ -38,13 +38,16 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
    assert(a.fighters[1].hp<5000);
    a.restart();for(const f of a.fighters)f.ability.energy=100;tap(a,0,'ultimate');tap(a,1,'ultimate');steps(a,90);assert(a.fighters.every(f=>f.ability.transform));assert.notEqual(a.fighters[0].ability.transform,a.fighters[1].ability.transform);
    // Near corners and airborne, including wide special art, check coverage.
-   for(const x of [64,300,600,900,1136]){
-     a.physics.players[0].x=x;a.physics.players[1].x=x===1136?64:Math.min(1136,x+140);a.physics.players[0].y=260;
+   for(const x of [-204,64,300,600,900,1136,1404]){
+     a.physics.players[0].x=x;a.physics.players[1].x=x===1404?-204:Math.min(1404,x+140);a.physics.players[0].y=260;
      for(let j=0;j<10;j++){const pr=renderer.draw(ctx,a.physics,16,{enabled:true});projections(renderer,a,pr);}
    }
    a.restart();a.fighters[1].hp=1;close(a);tap(a,0,'heavy');for(let j=0;j<100&&a.phase==='fight';j++)steps(a);assert.equal(a.phase,'ko');a.restart();assert(a.fighters.every(f=>f.hp===5000&&f.ability.energy===0));assert.equal(a.physics.players[0].x,420);
    a.setTraining(true);a.setUnlimitedEnergy(true);close(a);tap(a,1,'light');steps(a,90);assert(a.fighters.every(f=>f.hp===5000&&f.ability.energy===100));
    const m=new window.PhysicsArena([p,q],{...c.world,spawnPositions:c.spawns.movement});assert.equal(m.players[0].x,384);assert.equal(m.players[1].x,816);
+   m.input(0,'left',true);m.input(1,'right',true);
+   for(let j=0;j<600;j++)m.advance(1000/120);
+   assert.equal(m.players[0].box.left,-204);assert.equal(m.players[1].box.right,1404);
    combinations++;
   }
   const a=new window.CombatArena(roster,{presentation:false,world:c.world,spawnPositions:c.spawns.combat});
@@ -52,7 +55,7 @@ function visible(data){let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>=32)n++
   const pixels=ctx.getImageData(0,0,960,500).data;assert(pixels.every((v,i)=>i%4!==3||v===255),'stage contains transparent edge '+id);
   if(outdir)fs.writeFileSync(path.join(outdir,id+'-stage.png'),stageCanvas.toBuffer('image/png'));
   cc.drawImage(stageCanvas,480*(index%2),270*Math.floor(index/2),480,250);cc.fillStyle='#fff';cc.font='bold 14px sans-serif';cc.fillText(c.name,480*(index%2)+8,270*Math.floor(index/2)+265);
-  const effectsTime=renderer.effects.time;renderer.draw(ctx,a.physics,100,{enabled:false});assert.equal(renderer.effects.time,effectsTime);const reduced=renderer.draw(ctx,a.physics,100,{enabled:true,reducedMotion:true});assert.equal(reduced.zoom,1);assert.equal(renderer.effects.time,effectsTime);
+  const effectsTime=renderer.effects.time;renderer.draw(ctx,a.physics,100,{enabled:false});assert.equal(renderer.effects.time,effectsTime);const reduced=renderer.draw(ctx,a.physics,100,{enabled:true,reducedMotion:true});assert(reduced.x<=c.world.minX&&reduced.x+reduced.width>=c.world.maxX);assert.equal(renderer.effects.time,effectsTime);
   for(const [w,h] of [[480,250],[1920,1000],[600,500],[1200,400]]){const r=new window.StageRenderer(asset,w,h);for(const reducedMotion of [false,true])projections(r,a,r.camera.update(a.physics,16,{reducedMotion}));}
   report.push({id,source:Array.from(c.dimensions),thumbnail:[thumb.width,thumb.height],ground:c.groundPixel,bytes:fs.statSync(path.join(ROOT,c.background)).size,thumbBytes:fs.statSync(path.join(ROOT,c.thumbnail)).size,elapsedMs:Math.round(performance.now()-begin)});
   console.log('PASS',id,'4 combinations, unchanged simulations, transforms/KO/rematch/training, camera coverage/ground, effects toggle; rendered checks',frameCount);
