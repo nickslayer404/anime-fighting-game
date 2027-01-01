@@ -1,0 +1,66 @@
+/* New World — only while a selection screen is open. */
+body:has(:is(#character-select,#arena-select):not([hidden])) {
+  --timber:repeating-linear-gradient(178deg,#ffc6600d 0 1px,transparent 2px 6px),linear-gradient(#753815,#30140c 58%,#56270d);
+  --brass:#ffc45a;
+  --ink:#321308;
+  background:linear-gradient(#00214942,#032f45a3),url('assets/branding/voyage.webp') center/cover fixed #08547b;
+  color:#fff6dd;
+  & .topbar {
+    background:var(--timber);
+    border-bottom:2px solid var(--brass);
+    box-shadow:0 3px 12px #160a0566;
+  }
+  & .brand-icon {background:transparent url('assets/branding/compass.webp') center/contain no-repeat;width:82px;height:56px;color:transparent;box-shadow:none}
+  & .brand small {color:#ffd995}
+  & :is(.brand strong,.selection-top h1,.arena-caption h2,.fighter-profile h2,.versus-center strong) {
+    font-family:Georgia,'Times New Roman',serif;
+    font-weight:900;
+    font-style:normal;
+    color:#ffdf82;
+    text-shadow:0 2px #8e3b0a,0 4px #260c03,0 5px 8px #1603028c;
+  }
+  & .selection-top h1 {font-size:clamp(25px,3.3vw,48px);letter-spacing:.01em}
+  & :is(.selection-top,.selection-bottom,.versus-actions,footer) {
+    background:linear-gradient(115deg,#082844f7,#103750ed);
+    border:1px solid var(--brass);
+    box-shadow:0 0 0 2px var(--ink),inset 0 0 0 4px #051e33;
+    padding:14px 18px;border-radius:10px;
+  }
+  & .selection-top {align-items:center;margin-bottom:14px}
+  & :is(.selection-top p,.controller-options label,.arena-caption p,.fighter-profile p,.selection-start span,.arena-keys,.selection-keys,.selection-access label,footer) {color:#f7ecd7}
+  & :is(.arena-layout,.selection-arena) {
+    background:repeating-linear-gradient(2deg,#ffce7807 0 2px,transparent 2px 8px),linear-gradient(115deg,#57290bf5,#27130bef 46%,#683813f5);
+    border:2px solid var(--brass);
+    box-shadow:0 0 0 3px var(--ink),inset 0 0 0 4px #341705,0 12px 25px #03152b66;
+  }
+  & :is(.select-panel,.arena-feature) {background:#0b293f;border-color:#bc8b47}
+  & .select-panel {border-top-color:var(--accent)}
+  & .select-panel.locked {border-color:#ffe284;box-shadow:0 0 14px #ffc14c80}
+  & .select-panel-head {background:linear-gradient(105deg,var(--accent-dim),#08263b);border-bottom:1px solid #ca954b}
+  & .fighter-display {background:linear-gradient(#00345850,#042d50ab),url('assets/branding/voyage.webp') 68% 60%/cover}
+  & .fighter-grid {background:linear-gradient(transparent 90%,#153144cc 91%),radial-gradient(ellipse,#ffeeb866,transparent 70%)}
+  & .fighter-grid:before {border:2px solid #ffe4a569;box-shadow:0 0 0 6px #fff3bd20}
+  & .fighter-grid:after {background:#ffcf77}
+  & :is(.fighter-profile,.arena-caption) {background:linear-gradient(#113955,#0b293f);border-top-color:var(--brass)}
+  & .fighter-abilities>div {background:#051f33}
+  & :is(.global-mute,.secondary,.match-modes button,.selection-lab-links button,.select-controls button,.selection-start button,.primary-vs,.arena-tile,.select-tile,select) {
+    background:var(--timber);
+    border:1px solid #e8ad50;
+    border-radius:8px;
+    color:#fff3d3;
+    box-shadow:inset 0 0 0 2px #341504,inset 0 4px #c67a38,0 2px 3px #11070280;
+    text-shadow:0 1px 2px #220b02;
+  }
+  & select option {background:#132d40;color:#fff4d8}
+  & :is(.arena-tile span,.select-tile strong,.select-tile span) {color:#fff3d3}
+  & :is(.match-modes button[aria-pressed=true],.selection-start button,.primary-vs,.confirm-pick,.arena-tile.picked):not(:disabled) {
+    background:linear-gradient(#d72e23,#900014 50%,#590213);
+    border-color:#ffe783;
+    box-shadow:inset 0 0 0 2px #720f01,inset 0 4px #ffae46,0 0 9px #ffb82e61;
+  }
+  & .blue-side .confirm-pick:not(:disabled) {background:linear-gradient(#106fb0,#06325f);box-shadow:inset 0 0 0 2px #042340}
+  & .select-tile.picked {background:var(--accent-dim);border:2px solid var(--accent)}
+  & button:not(:disabled):is(:hover,:focus-visible) {filter:brightness(1.18);outline:2px solid #ffe77b;outline-offset:1px}
+  & button:disabled:not(.picked) {filter:saturate(.35);opacity:.68}
+  & .versus-line {background:linear-gradient(transparent,#fbc86b,transparent)}
+}
