@@ -45,7 +45,7 @@ function assertCoverage(renderer,p,arena){const a=renderer.camera.art,k=p.scale;
    for(const form of [false,true]){
     a.restart();if(form){for(const f of a.fighters)f.ability.energy=100;tap(a,0,'ultimate');tap(a,1,'ultimate');until(a,()=>a.fighters.every(f=>f.ability.transform));transformed++;cv.draw(a,null,16,{environment:true,shakeStrength:0});}
     for(const i of [0,1]){tap(a,i,'jump');step(a,15);assert(!a.fighters[i].body.grounded);tap(a,i,'punch');step(a);assert.equal(a.fighters[i].attack?.key,'airLight');aerial++;step(a,100);}
-    for(const x of [64,1136]){a.physics.players[0].x=x;a.physics.players[1].x=x===64?1136:64;a.physics.players[0].y=260;projection=renderer.draw(ctx,a.physics,16,{enabled:true});assertCoverage(renderer,projection,a);}
+    for(const x of [c.world.minX,c.world.maxX]){a.physics.players[0].x=x;a.physics.players[1].x=x===c.world.minX?c.world.maxX:c.world.minX;a.physics.players[0].y=260;projection=renderer.draw(ctx,a.physics,16,{enabled:true});assertCoverage(renderer,projection,a);}
    }
   }
   if(masters[id]){
