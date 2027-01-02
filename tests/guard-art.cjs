@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert(frames.length>10&&frames.every(x=>x[0]==='block.webp'&&x[1]===1280));
   await page.keyboard.down('s');await page.waitForFunction(()=>seen.some(x=>x[0]==='Luffy-crouchBlock.webp'));
   await page.waitForTimeout(450);await page.evaluate(()=>seen.length=0);await page.waitForTimeout(1000);
-  const crouched=await page.evaluate(()=>seen);assert(crouched.length>10&&crouched.every(x=>x[0]==='Luffy-crouchBlock.webp'&&x[1]===768&&x[2]===320));
+  const crouched=await page.evaluate(()=>seen);assert(crouched.length>10&&crouched.every(x=>x[0]==='Luffy-crouchBlock.webp'&&x[1]===0&&x[2]===640));
   console.log('PASS held frames',frames.length,crouched.length);
   for(const k of ['s','h','l'])await page.keyboard.up(k);
   await page.waitForFunction(()=>previewDiagnostics().combat.players.every(p=>!p.guarding));
