@@ -52,7 +52,7 @@
   <script defer src="src/arena-selection.js?v=always-on-1"></script>
   <script defer src="assets/audio/sfx/round-call.js"></script>
   <script defer src="src/audio.js?v=round-call-1"></script>
-  <script defer src="src/main-menu.js?v=always-on-1"></script>
+  <script defer src="src/main-menu.js?v=versus-2"></script>
   <script defer src="src/combat-hud.js?v=response-1"></script>
   <script defer src="src/preview.js?v=response-2"></script>
   <script defer src="src/voyage.js"></script>
@@ -75,11 +75,16 @@
         <h1 class="menu-brand"><img src="assets/branding/compass.webp" alt="GRAND AWAKENING"></h1>
         <div id="menu-loading" role="status">Loading fighters…</div>
         <nav id="menu-options" class="kingdom-nav" aria-label="Main Menu">
-          <button id="menu-play" disabled type="button">PLAY <small>Player vs CPU</small></button>
-          <button id="menu-versus" disabled type="button">VERSUS <small>Local multiplayer</small></button>
-          <button id="menu-training" disabled type="button">TRAINING <small>Training mode</small></button>
+          <button id="menu-play" disabled type="button">PLAY SOLO</button>
+          <button id="menu-versus" disabled type="button">VERSUS</button>
+          <button id="menu-training" disabled type="button">TRAINING</button>
           <button id="menu-settings" disabled type="button">SETTINGS</button>
           <button id="menu-credits" disabled type="button">CREDITS</button>
+        </nav>
+        <nav id="menu-versus-panel" class="kingdom-nav" hidden aria-label="Versus">
+          <button id="menu-local" type="button">LOCAL</button>
+          <button id="menu-online" type="button">ONLINE</button>
+          <button id="menu-versus-back" type="button">BACK</button>
         </nav>
         <section id="menu-settings-panel" class="kingdom-panel" hidden aria-labelledby="menu-settings-title">
           <h2 id="menu-settings-title">SETTINGS</h2>

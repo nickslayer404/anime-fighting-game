@@ -17,7 +17,7 @@ const {pathToFileURL}=require('node:url');
     console.log('Load status',await page.locator('#load-status').textContent());throw e;
   });
   const click=selector=>page.locator(selector).click();
-  await click('#menu-versus');
+  await click('#menu-versus');await click('#menu-local');
   for(const [a,b] of [['luffy','enel'],['nick-slayer','mitsos'],['nick-slayer','enel']]){
    if(a!=='luffy')await click('#return-selection');
    await click('#select-roster-1 [data-pick="'+a+'"]');

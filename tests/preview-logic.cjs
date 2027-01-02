@@ -49,7 +49,7 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   cue('confirm',()=>click('menu-settings'));assert.equal(state().menuPanel,'settings');$('menu-motion').emit('change',{target:{checked:true}});assert(state().reducedMotion);$('menu-motion').emit('change',{target:{checked:false}});
   click('menu-lab');assert.equal(state().mode,'testing');key('keydown','Escape');assert.equal(state().mode,'menu');
   cue('confirm',()=>click('menu-credits'));assert.equal(state().menuPanel,'credits');cue('back',()=>key('keydown','Escape'));assert.equal(state().menuPanel,null);
-  click('menu-versus');assert.equal(state().selection.mode,'local');assert.equal(state().mode,'selection');assert.equal($('character-select').hidden,false);assert.equal($('game-workspace').hidden,true);
+  click('menu-versus');assert.equal(state().menuPanel,'versus');click('menu-local');assert.equal(state().selection.mode,'local');assert.equal(state().mode,'selection');assert.equal($('character-select').hidden,false);assert.equal($('game-workspace').hidden,true);
   click('select-lab');assert.equal(state().mode,'testing');click('mode-combat');assert.equal(state().mode,'selection');
   click('select-movement');assert.equal(state().mode,'movement');click('mode-combat');assert.equal(state().mode,'selection');
   const pick=(player,id)=>$('select-roster-'+player).children.find(e=>e.dataset.pick===id).emit('click');

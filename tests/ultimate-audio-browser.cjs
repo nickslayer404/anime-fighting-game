@@ -41,7 +41,7 @@ const {chromium}=require('playwright');
    if(training)await page.locator('#training-dummy').selectOption('manual');
    await page.locator('#canvas').focus();
   };
-  await page.locator('#menu-versus').click();
+  await page.locator('#menu-versus').click();await page.locator('#menu-local').click();
   await match('luffy','enel',true);
   await page.keyboard.press('t');await wait(()=>__voiceTest.accepted.some(x=>!x.okay));assert.equal((await a()).plays,0);
   await page.locator('#unlimited-energy').check();await page.locator('#canvas').focus();

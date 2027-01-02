@@ -32,7 +32,12 @@ const {chromium}=require('playwright');
   await page.locator('#menu-settings').click();await page.locator('#menu-motion').check();assert((await state()).reducedMotion);await page.locator('#menu-motion').uncheck();
   await page.locator('#menu-settings-panel summary').last().click();await page.locator('#menu-lab').click();assert.equal((await state()).mode,'testing');await page.keyboard.press('Escape');
   await page.locator('#menu-credits').click();assert(await page.locator('#menu-credits-panel').isVisible());await page.keyboard.press('Escape');
-  await page.locator('#menu-versus').click();assert.equal((await state()).selection.mode,'local');
+  await page.locator('#menu-versus').click();
+  assert(await page.locator('#menu-online').isVisible());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#menu-versus').isVisible());
+  await page.locator('#menu-versus').click();
+  await page.locator('#menu-local').click();assert.equal((await state()).selection.mode,'local');
   assert.equal((await state()).mode,'selection');assert(await page.locator('#character-select').isVisible());
   for(const size of [{width:1440,height:1000},{width:390,height:844}]){
     await page.setViewportSize(size);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'selection layout overflows viewport');

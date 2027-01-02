@@ -41,7 +41,7 @@ const {pathToFileURL}=require('node:url');
    ['thousand-sunny','nick-slayer','mitsos',1,'local',false,false]
   ];
   const openMatch=async(stage,a,b,mode)=>{
-   await page.locator('#menu-versus').click();
+   await page.locator('#menu-versus').click();await page.locator('#menu-local').click();
    await page.locator('#select-roster-1 [data-pick="'+a+'"]').click();await page.locator('#select-roster-2 [data-pick="'+b+'"]').click();
    await page.locator('#select-'+mode).click();await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
    await page.locator('#select-start').click();await page.locator('#arena-roster [data-arena="'+stage+'"]').click();await page.locator('#arena-confirm').click();

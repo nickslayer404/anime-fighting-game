@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url');
  try{
   await page.goto(process.env.GAME_URL||pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
   await page.waitForFunction(()=>window.previewDiagnostics);
-  await page.locator('#menu-versus').click();
+  await page.locator('#menu-versus').click();await page.locator('#menu-local').click();
   await page.locator('#select-roster-1 [data-pick="nick-slayer"]').click();
   await page.locator('#select-roster-2 [data-pick="mitsos"]').click();
   await page.locator('#select-training').click();await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
