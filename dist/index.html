@@ -47,7 +47,7 @@
   <script defer src="src/combat-view.js?v=grand-combat-v2"></script>
   <script defer src="src/roster.js"></script>
   <script defer src="src/fighter-controls.js?v=6"></script>
-  <script defer src="src/selection.js?v=pick-6"></script>
+  <script defer src="src/selection.js?v=wide7"></script>
   <script defer src="assets/arenas/registry.js?v=arena-wide-1608"></script>
   <script defer src="src/stage.js?v=response-1"></script>
   <script defer src="src/arena-selection.js?v=always-on-1"></script>
@@ -55,9 +55,9 @@
   <script defer src="src/audio.js?v=round-call-1"></script>
   <script defer src="src/main-menu.js?v=versus-2"></script>
   <script defer src="src/combat-hud.js?v=response-1"></script>
-  <script defer src="src/preview.js?v=pick-6"></script>
+  <script defer src="src/preview.js?v=wide7"></script>
   <script defer src="src/voyage.js"></script>
-  <link rel="stylesheet" href="fighter-controls.css?v=6">
+  <link rel="stylesheet" href="fighter-controls.css?v=wide7">
 </head>
 <body class="menu-landing">
   <button id="global-mute" class="global-mute" type="button" aria-label="Master Volume, 100%" aria-expanded="false" aria-controls="master-volume-panel" title="Master Volume, 100%"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
@@ -67,6 +67,7 @@
     <button id="quick-mute" type="button" class="quick-mute" aria-pressed="false">Mute</button>
   </section>
   <header class="topbar">
+    <button id="page-back" class="secondary" type="button">← BACK</button>
     <div class="brand"><div class="brand-icon" aria-hidden="true">✦</div><div><strong>GRAND AWAKENING</strong><small>ARCADE FIGHTING · V0.10.1</small></div></div>
     <div class="top-status"><button id="main-menu-home" class="secondary" type="button">Main Menu</button><button id="audio-settings" class="secondary" type="button" aria-haspopup="dialog">Audio</button><span class="live-dot"></span><span id="load-status" role="status">Φόρτωση χαρακτήρα…</span></div>
   </header>
@@ -119,7 +120,7 @@
           <div class="select-panel-head"><span class="select-player" id="select-controller-1">PLAYER 1</span><span class="select-status" id="select-status-1">SELECTING</span></div>
           <div class="fighter-display"><div class="fighter-grid" aria-hidden="true"></div><canvas id="select-preview-1" width="420" height="340" aria-label="Player 1 preview"></canvas></div>
           <div class="fighter-profile">
-            <h2 id="select-name-1">—</h2><p id="select-style-1"></p>
+            <h2 id="select-name-1">—</h2><div class="fighter-type" id="select-type-1"></div><p id="select-style-1"></p>
             <label class="cpu-level" hidden>Difficulty <select id="select-difficulty-1" aria-label="CPU 1 difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
             <div class="fighter-abilities"><div><span>SPECIAL</span><strong id="select-special-1"></strong></div><div><span>ULTIMATE</span><strong id="select-ultimate-1"></strong></div></div>
           </div>
@@ -131,7 +132,7 @@
           <div class="select-panel-head"><span class="select-player" id="select-controller-2">PLAYER 2</span><span class="select-status" id="select-status-2">SELECTING</span></div>
           <div class="fighter-display"><div class="fighter-grid" aria-hidden="true"></div><canvas id="select-preview-2" width="420" height="340" aria-label="Player 2 preview"></canvas></div>
           <div class="fighter-profile">
-            <h2 id="select-name-2">—</h2><p id="select-style-2"></p>
+            <h2 id="select-name-2">—</h2><div class="fighter-type" id="select-type-2"></div><p id="select-style-2"></p>
             <label class="cpu-level" hidden>Difficulty <select id="select-difficulty" aria-label="CPU 2 difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
             <details id="behavior" hidden>
               <summary><em>BEHAVIOR</em><span></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6 -6"/></svg></summary>
@@ -143,10 +144,10 @@
           <div class="select-controls" id="select-controls-2"><button type="button" class="confirm-pick" id="select-confirm-2">READY</button><button type="button" class="cancel-pick" id="select-cancel-2" disabled>CANCEL</button></div>
         </article>
       </div>
-      <div class="versus-actions" id="versus-actions" hidden><button type="button" class="secondary" id="vs-back">Ακύρωση</button><button type="button" id="vs-skip" class="primary-vs">FIGHT <kbd>ENTER</kbd></button></div>
+      <div class="versus-actions" id="versus-actions" hidden><button type="button" class="secondary" id="vs-back">← BACK</button><button type="button" id="vs-skip" class="primary-vs">FIGHT <kbd>ENTER</kbd></button></div>
     </section>
     <section id="arena-select" class="arena-select" aria-labelledby="arena-title" hidden>
-      <div class="selection-top"><div><h1 id="arena-title">SELECT YOUR ARENA</h1><p id="arena-matchup"></p></div><button id="arena-cancel" class="secondary" type="button">Πίσω στους χαρακτήρες <kbd>ESC</kbd></button></div>
+      <div class="selection-top"><div><h1 id="arena-title">SELECT YOUR ARENA</h1><p id="arena-matchup"></p></div><button id="arena-cancel" class="secondary" type="button">← BACK</button></div>
       <div class="arena-layout"><div class="arena-feature"><img id="arena-preview" alt="Arena preview"><div class="arena-caption"><h2 id="arena-name"></h2><p id="arena-description"></p></div><div class="arena-confirm-bar"><span id="arena-status" role="status"></span><button id="arena-confirm" class="primary-vs" type="button">CONFIRM ARENA</button></div></div><div class="arena-choices"><div id="arena-roster" role="group" aria-label="Αρένες"></div></div></div>
     </section>
     <div id="game-workspace" hidden>
@@ -275,7 +276,7 @@
     <footer>GRAND AWAKENING <span> / </span> <span>Πρωτότυπο 2D fighting engine</span></footer>
   </main>
   <dialog id="audio-dialog" aria-labelledby="audio-title">
-    <div class="dialog-header"><strong id="audio-title">Audio Settings</strong><button id="audio-close" class="secondary" type="button">Κλείσιμο ×</button></div>
+    <div class="dialog-header"><strong id="audio-title">Audio Settings</strong><button id="audio-close" class="secondary" type="button">← BACK</button></div>
     <div class="audio-controls">
       <label for="master-volume">Master Volume <output id="master-value">100%</output></label><input id="master-volume" type="range" min="0" max="100" step="1" value="100">
       <label for="music-volume">Music Volume <output id="music-value">40%</output></label><input id="music-volume" type="range" min="0" max="100" step="1" value="40">
@@ -286,7 +287,7 @@
     </div>
   </dialog>
   <dialog id="concept-dialog">
-    <div class="dialog-header"><strong id="reference-title">Εγκεκριμένο sprite sheet</strong><button id="close-dialog" class="secondary" aria-label="Κλείσιμο">Κλείσιμο ×</button></div>
+    <div class="dialog-header"><strong id="reference-title">Εγκεκριμένο sprite sheet</strong><button id="close-dialog" class="secondary" aria-label="Κλείσιμο">← BACK</button></div>
     <img id="reference-image" src="assets/characters/luffy/sprites.webp" alt="Η αρχική εικόνα του επιλεγμένου sprite sheet">
   </dialog>
 </body>

@@ -136,6 +136,7 @@
       for(const [i,p] of s.players.entries()){
         const n=i+1,c=this.registry.get(p.preview),data=c.selection||{};
         this.$('select-name-'+n).textContent=p.choice===RANDOM&&!p.confirmed?'Random Character':c.name;
+        if(this.controls)this.$('select-type-'+n).textContent=c.role||'';
         this.$('select-style-'+n).textContent=p.choice===RANDOM&&!p.confirmed?'Preview: '+c.name:(data.fightingStyle||c.role);
         this.$('select-special-'+n).textContent=c.abilities?.special?.name||'—';
         this.$('select-ultimate-'+n).textContent=c.abilities?.ultimate?.name||'—';

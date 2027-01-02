@@ -1,7 +1,7 @@
 #character-select [hidden]{display:none!important}
 #select-spectate{display:flex;align-items:center;gap:10px;margin:0 0 12px auto;background:#081e32ed;border:1px solid #ffc96e;box-shadow:0 2px 6px #05122199,inset 0 0 0 3px #041827;border-radius:8px;color:#ffe1a1;font:800 14px system-ui;letter-spacing:.6px;padding:10px 18px}
 body #character-select .selection-arena .fighter-profile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:121px}
-#character-select:not(.vs-active) :is(.fighter-profile p,.fighter-abilities){display:none}
+
 body #character-select .selection-arena .fighter-display{height:clamp(185px,32vh,300px)}
 body #character-select .selection-arena .select-status{border-radius:24px;padding:5px 12px;background:#011928;color:#ffd692;border:1px solid}
 body #character-select .selection-arena .locked .select-status{color:#83ffcf;background:#044239}
@@ -54,4 +54,81 @@ body #character-select .selection-arena .select-panel:has(details[open]){overflo
 }
 @media(max-width:540px){
   #character-select .select-roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+body:not(.menu-landing) .topbar{gap:16px;padding:0 clamp(10px,2vw,36px);padding-right:76px;height:62px}
+body:not(.menu-landing) .topbar .brand{margin-right:auto}
+body #page-back{flex:none;padding:10px 18px;font-weight:850;letter-spacing:1px;color:#ffe8b0}
+body:has(#arena-select:not([hidden]),#character-select.vs-active:not([hidden])) #page-back{display:none}
+body:has(#character-select:not([hidden])) main{width:100%;max-width:none;padding:clamp(10px,1.3vw,24px) clamp(10px,2vw,40px) 0}
+#character-select{max-width:1840px;margin:0 auto}
+body:has(#character-select:not([hidden])) footer{display:none}
+#character-select .selection-arena{padding:clamp(10px,1.15vw,22px);grid-template-columns:minmax(0,1fr) clamp(72px,8vw,150px) minmax(0,1fr)}
+body #character-select .selection-arena .fighter-display{height:clamp(210px,calc(100svh - 575px),520px)}
+body #character-select .selection-arena .fighter-display canvas{max-width:100%;object-fit:contain}
+body #character-select .selection-arena .fighter-profile{padding:14px clamp(12px,1.6vw,32px);gap:7px}
+#character-select .fighter-type{color:#ffdc91;font-weight:700;font-size:clamp(13px,1vw,17px)}
+#character-select .fighter-profile p{color:#d2e8f4;font-size:clamp(13px,1vw,17px);margin:0;min-height:0}
+#character-select .fighter-abilities{width:100%;gap:12px;margin:5px 0}
+#character-select .fighter-abilities>div{border-radius:5px;padding:10px 6px}
+#character-select .fighter-abilities strong{font-size:clamp(15px,1.15vw,20px)}
+#character-select .fighter-abilities span{font-size:12px;letter-spacing:1.5px}
+#character-select :is(#behavior,.cpu-level){order:2}
+#character-select .select-roster{gap:clamp(6px,.65vw,14px)}
+#character-select .select-tile{min-height:clamp(92px,10svh,128px)}
+#character-select .select-tile canvas{height:clamp(58px,7svh,94px)}
+@media(min-width:1050px){
+ #character-select:not(.vs-active) .selection-arena{min-height:calc(100svh - 114px)}
+ #character-select:has(#select-spectate:not([hidden])) .selection-arena{min-height:calc(100svh - 169px)}
+ #character-select .select-roster{padding-inline:clamp(12px,1.6vw,32px)}
+ body #character-select .selection-arena .select-controls{padding-inline:clamp(12px,1.6vw,32px)}
+}
+@media(min-width:1050px) and (max-height:900px){
+ body #character-select .selection-arena .fighter-profile{gap:4px;padding-block:9px}
+ body #character-select .selection-arena .fighter-profile h2{font-size:27px}
+ #character-select .fighter-abilities>div{padding-block:6px}
+ #character-select .select-roster{padding-bottom:8px}
+ #character-select .select-tile{min-height:78px}
+ #character-select .select-tile canvas{height:52px}
+ #character-select .select-panel-head{padding-block:8px}
+}
+@media(max-width:1049px){
+ .topbar :is(#load-status,.live-dot,.brand small){display:none}
+ #character-select .select-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #character-select .select-tile{min-height:72px}
+ #character-select .select-tile canvas{height:46px}
+ body #character-select .selection-arena .fighter-display{height:clamp(165px,29vw,320px)}
+}
+@media(max-width:760px){
+ body:not(.menu-landing) .topbar{gap:6px;padding-right:60px}
+ .topbar .brand{display:none}
+ body #page-back,.topbar .top-status .secondary{font-size:11px;padding:8px 7px;letter-spacing:0}
+ .topbar .top-status{gap:5px}
+ #character-select .fighter-abilities{grid-template-columns:1fr;gap:6px}
+ #character-select .fighter-abilities strong{font-size:13px}
+ #character-select .fighter-abilities span{font-size:10px}
+ #character-select .fighter-profile p,#character-select .fighter-type{font-size:12px}
+ body #character-select .selection-arena .fighter-profile{padding:10px 6px}
+}
+@media(max-width:540px){
+ #character-select .selection-arena{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}
+ #character-select .select-roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body #character-select .selection-arena .fighter-display canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:1050px){
+ body #character-select .selection-arena .fighter-display{height:auto;flex:1 0 182px}
+ body #character-select .selection-arena .fighter-profile{flex:0 0 auto}
+ body #character-select .selection-arena .select-panel:has(.cpu-level:not([hidden]),#behavior:not([hidden])) .fighter-profile{padding-bottom:12px}
+ #character-select .selection-arena:has(.cpu-level:not([hidden]),#behavior:not([hidden])) .red-side:not(:has(.cpu-level:not([hidden]))) .fighter-profile::after{content:'';height:45px}
+ #character-select .selection-arena:has(.cpu-level:not([hidden]),#behavior:not([hidden])) .red-side .fighter-profile{padding-bottom:12px}
+ #character-select:not(.vs-active) .selection-arena{min-height:calc(100svh - 64px - clamp(20px,2.6vw,48px))}
+ #character-select:has(#select-spectate:not([hidden])) .selection-arena{min-height:calc(100svh - 118px - clamp(20px,2.6vw,48px))}
+ body #character-select.vs-active .selection-arena .fighter-display{min-height:38svh}
+}
+@media(min-width:1050px) and (max-height:780px){
+ body:has(#character-select:not([hidden])) main{padding-block:7px}
+ body #character-select .selection-arena .fighter-display{flex-basis:160px}
+ #character-select .selection-arena{padding-block:8px}
+ #character-select .select-controls button{height:36px}
+ #select-spectate{padding-block:5px;margin-bottom:6px}
 }
