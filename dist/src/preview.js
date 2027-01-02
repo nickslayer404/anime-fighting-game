@@ -231,7 +231,9 @@
     }else motion.request(id,{force:fromButton,manual:fromButton});
     status();
   }
+  let battleMenu;
   function syncMode(){
+    battleMenu?.sync(!selectionActive&&mode==='combat'&&hasStartedMatch);
     const lab=mode==='testing',duel=mode==='movement',fight=mode==='combat',multi=duel||fight;
     for(const [id,name] of [['mode-combat','combat'],['mode-movement','movement'],['mode-training','training'],['mode-testing','testing']]){
       $(id).classList.toggle('selected',mode===name);$(id).setAttribute('aria-pressed',String(mode===name));
@@ -314,6 +316,7 @@
     if(previous!==mode)workspaceTrail.push(previous);
   }
   function showMainMenu(){
+    battleMenu?.sync(false);
     workspaceTrail.length=0;
     stopAudioRound();keys.clear();arena?.clearInputs();combat?.clearInputs();paused=false;selectionActive=true;arenaActive=false;pendingStage=null;lastTime=0;
     $('character-select').hidden=true;$('arena-select').hidden=true;$('game-workspace').hidden=true;menu?.show();
@@ -326,6 +329,7 @@
     setMode(next);lastStatus='';syncMode();status();canvas.focus({preventScroll:true});
   }
   function showSelection(){
+    battleMenu?.sync(false);
     if(!selection)return;
     menu?.hide();labFromMenu=false;
     stopAudioRound();
@@ -335,6 +339,7 @@
     $('select-confirm-1').focus({preventScroll:true});
   }
   function showArena(){
+    battleMenu?.sync(false);
     if(!arenaPicker)return;
     stopAudioRound();
     keys.clear();arena?.clearInputs();combat?.clearInputs();selectionActive=true;arenaActive=true;lastTime=0;
@@ -350,6 +355,7 @@
   function confirmArena(asset){audio.prepareRound();pendingStage=asset;arenaActive=false;$('arena-select').hidden=true;selection.beginVS(asset.config.id,asset.config.name);}
   function cancelArena(){arenaActive=false;pendingStage=null;selection.session.cancelArena();if(selection.controls){selection.session.cancel(0);selection.session.cancel(1);}$('character-select').hidden=false;selection.sync();$('select-confirm-1').focus({preventScroll:true});}
   function configureMatch(ids,gameMode='local',asset=null,difficulty='normal',dummy='manual'){
+    combatDebug=false;$('combat-debug').checked=false;
     const pair=ids.map(id=>registry.get(id));
     if(pair.length!==2||pair.some(c=>!c||!registry.isPlayable(c.id)))throw new Error('Invalid matchup');
     // Immutable authored assets are reused. Every round has two new runtime fighters.
@@ -636,6 +642,19 @@
       arenaRegistry=new window.ArenaRegistry(window.ARENAS);arenaPicker=new window.ArenaSelection($('arena-select'),arenaRegistry,{onConfirm:confirmArena,onCancel:cancelArena,preferences:()=>({reducedMotion}),onSound:uiSound});
       try{const saved=JSON.parse(window.localStorage?.getItem('grand-awakening.graphics')||'{}');for(const [name,value] of Object.entries(saved)){if(Object.hasOwn(preferences(),name)&&(typeof value==='boolean'||Number.isFinite(value)))setPreference(name,value);}}catch{}
       menu=new window.MainMenu({onMode:next=>{if(next==='training'&&selection.controls)trainingDummy='idle';matchMode=next;showSelection();},onLab:next=>{labFromMenu=true;showWorkspace(next);},onAudio:openAudio,preferences,onPreference:setPreference,onSound:uiSound});
+      if(window.BattleMenu)battleMenu=new window.BattleMenu({
+      sound:uiSound,toast,stage:()=>currentStage,prefs:preferences,set:setPreference,audio:openAudio,
+      chars:selecting=>selecting?selection.session.players.map(p=>registry.get(p.preview)):matchChars,
+      training:()=>matchMode==='training',
+      tools:enabled=>{if(!enabled){combatDebug=false;$('combat-debug').checked=false;lastStatus='';status();}},
+      restart:reset,characters:showSelection,arenas:changeArena,
+      online:false,side:()=>0,home:showMainMenu,
+      freeze:value=>{
+        keys.clear();combat.clearInputs();paused=value;lastTime=0;
+        audio.syncCall(combat,paused||document.hidden);lastStatus='';status();
+        if(value)setVolumePanel(false);
+      }
+    });
       showMainMenu();
       if(window.location?.hash==='#versus'){
         menu.openPanel('versus');

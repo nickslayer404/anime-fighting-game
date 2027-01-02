@@ -49,8 +49,9 @@ const {pathToFileURL}=require('node:url');
   };
   for(const [stage,a,b,winner,mode,motion,flash] of fixtures){
    await openMatch(stage,a,b,mode);
-   await page.locator('#reduced-motion').setChecked(motion);
-   await page.locator('#reduced-flash').setChecked(flash);
+   await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'SETTINGS',exact:true}).click();
+   await page.locator('#battle-overlay input').nth(1).setChecked(motion);
+   await page.locator('#battle-overlay input').nth(2).setChecked(flash);await page.keyboard.press('Escape');await page.keyboard.press('Escape');
    if(stage==='onigashima'||stage==='dressrosa'){
     await page.waitForFunction(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).dataset.form==='normal'));
     assert(await page.evaluate(()=>[1,2].every(n=>document.querySelector('#portrait-'+n).getContext('2d').getImageData(0,0,72,72).data.some((v,i)=>i%4===3&&v>0))));
@@ -124,7 +125,7 @@ const {pathToFileURL}=require('node:url');
     await page.keyboard.press('ArrowLeft');assert.equal(await page.evaluate(()=>document.activeElement.id),'round-restart');
     await page.keyboard.press('Enter');assert.equal((await state()).combat.matchState,'INTRO');assert(!(await page.locator('#match-result').isVisible()));
     assert((await state()).combat.players.every(p=>p.hp===5000));
-    await page.locator('#main-menu-home').click();
+    await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'MAIN MENU',exact:true}).click();
    }else if(stage==='baratie'){
     await page.locator('#ko-arena').click();assert.equal((await state()).mode,'arena');await page.locator('#main-menu-home').click();
    }else if(stage==='thriller_bark'){

@@ -34,6 +34,7 @@ const {pathToFileURL}=require('node:url');
   await page.locator('#arena-roster [data-arena="marineford"]').click();await page.locator('#arena-confirm').click();
   await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
   await page.waitForFunction(()=>window.previewDiagnostics().combat?.matchState==='FIGHTING',null,{timeout:15000});
+  await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'TRAINING TOOLS',exact:true}).click();
   await page.locator('#training-dummy').selectOption('manual');
   await page.locator('#canvas').focus();
   for(const transformed of [false,true]){

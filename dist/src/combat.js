@@ -492,5 +492,6 @@
     drainEvents(){const out=this.events;this.events=[];return out;}
     snapshot(){return {phase:this.phase,matchState:this.matchState,stateTime:this.stateTime,countdown:this.countdown,announcement:this.announcement,winner:this.winner,round:this.round,training:this.training,unlimitedEnergy:this.unlimitedEnergy,time:this.time,hitStop:this.hitStop,koTime:this.koTime,players:this.fighters.map(c=>c.snapshot(this.time)),...(this.projectiles?{projectiles:this.projectiles.snapshot()}:{})};}
   }
+  global.combatBaseDamage=(id,key)=>tuning[id]?.[key]?.[0]??0;
   global.MATCH_STATES=MATCH_STATES;global.DEFAULT_MAX_HEALTH=DEFAULT_MAX_HEALTH;global.CombatArena=CombatArena;global.Combatant=Combatant;global.CombatGeometry={rect,overlap};
 })(window);

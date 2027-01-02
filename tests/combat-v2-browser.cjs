@@ -19,7 +19,7 @@ const {pathToFileURL}=require('node:url');
   const click=selector=>page.locator(selector).click();
   await click('#menu-versus');await click('#menu-local');
   for(const [a,b] of [['luffy','enel'],['nick-slayer','mitsos'],['nick-slayer','enel']]){
-   if(a!=='luffy')await click('#return-selection');
+   if(a!=='luffy'){await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'CHARACTER SELECT',exact:true}).click();}
    if(a==='nick-slayer'&&b==='enel'){await click('#main-menu-home');await click('#menu-training');await click('#select-spectate');}
    await click('#select-roster-1 [data-pick="'+a+'"]');
    await click('#select-roster-2 [data-pick="'+b+'"]');

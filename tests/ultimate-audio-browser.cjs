@@ -40,6 +40,7 @@ const {chromium}=require('playwright');
    await page.locator('#arena-roster [data-arena="skypiea"]').click();await page.locator('#arena-confirm').click();
    await wait(()=>previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
    await wait(()=>previewDiagnostics().combat?.matchState==='FIGHTING'&&previewDiagnostics().audio.ultimate.ready===4);
+   if(training){await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'TRAINING TOOLS',exact:true}).click();}
    if(training)await page.locator('#training-dummy').selectOption('manual');
    await page.locator('#canvas').focus();
   };
@@ -77,7 +78,7 @@ const {chromium}=require('playwright');
   await wait(()=>previewDiagnostics().combat.matchState==='RESULTS');await page.locator('#round-restart').click();
   assert.equal((await a()).active.length,0);await wait(()=>previewDiagnostics().combat.matchState==='FIGHTING');
   await page.evaluate(()=>{__voiceTest.arena.fighters[0].ability.energy=100});await page.locator('#canvas').focus();await page.keyboard.press('t');
-  await wait(()=>previewDiagnostics().audio.ultimate.active.length===1);await page.locator('#return-selection').click();assert.equal((await a()).active.length,0);
+  await wait(()=>previewDiagnostics().audio.ultimate.active.length===1);await page.keyboard.press('Escape');await page.locator('#battle-overlay').getByRole('button',{name:'CHARACTER SELECT',exact:true}).click();assert.equal((await a()).active.length,0);
   const logs=await page.evaluate(()=>({accepted:__voiceTest.accepted,starts:__voiceTest.starts,finishes:__voiceTest.finishes}));
   for(const x of logs.accepted){assert.equal(x.starts,x.okay?1:0,JSON.stringify(x));assert(x.ms<100,JSON.stringify(x))}
   for(const x of logs.finishes){if(!x.interrupted)assert(Math.abs(x.elapsed-x.duration)<.25,JSON.stringify(x));assert.equal(x.duck,x.remaining?.6:1);if(!x.remaining)assert(Math.abs(x.restore-.25)<.03,JSON.stringify(x));}
