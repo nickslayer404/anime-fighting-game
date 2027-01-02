@@ -109,10 +109,10 @@ const {pathToFileURL}=require('node:url');
    if(stage==='onigashima'){assert.equal(await page.locator('#report-ultimates-1').textContent(),'1');assert.equal(await page.locator('#report-ultimates-2').textContent(),'1');await save('hud-v2-05-victory');}
    if(stage==='onigashima'){
     await page.locator('#global-mute').click();assert(await page.locator('#master-volume-panel').isVisible());
-    await page.locator('#quick-master-volume').fill('64');assert.equal((await state()).audio.master,.64);
+    await page.locator('#quick-music-volume').fill('64');assert.equal((await state()).audio.music,.64);
     await page.locator('#round-restart').click();assert.equal((await state()).combat.matchState,'RESULTS');assert(!(await page.locator('#master-volume-panel').isVisible()));
-    await page.locator('#global-mute').click();await page.locator('#quick-mute').click();assert((await state()).audio.muted);
-    await page.locator('#quick-mute').click();assert(!(await state()).audio.muted);await page.keyboard.press('Escape');assert.equal((await state()).combat.matchState,'RESULTS');
+    await page.locator('#global-mute').click();await page.locator('#quick-sfx-mute').click();assert((await state()).audio.sfx===0);
+    await page.locator('#quick-sfx-mute').click();assert(!(await state()).audio.sfx===0);await page.keyboard.press('Escape');assert.equal((await state()).combat.matchState,'RESULTS');
 
     for(const viewport of [{width:768,height:600},{width:390,height:844},{width:320,height:568}]){
      await page.setViewportSize(viewport);

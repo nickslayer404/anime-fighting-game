@@ -89,10 +89,9 @@ body.battle-open{overflow:hidden}
  .battle-live .round-badge{border-width:1px}
 }
 body.battle-live #game-workspace #stage-card{border:0;border-radius:0;background:#050914;box-shadow:none;padding:0}
-body.battle-live #global-mute{display:block!important;opacity:0;pointer-events:none;top:auto;bottom:2.6dvh;right:calc(50% - clamp(163px,14vw,250px));width:34px;height:34px;padding:4px;transition:opacity .15s}
+body.battle-live #global-mute{display:block!important;opacity:0;pointer-events:none;top:10px;bottom:auto;right:12px;width:34px;height:34px;padding:4px;transition:opacity .15s}
 body.battle-live.battle-awake:not(.battle-open) #global-mute,body.battle-live #global-mute:is(:focus-visible,[aria-expanded=true]),body.battle-live:has(#match-result:not([hidden])) #global-mute{opacity:1;pointer-events:auto}
-body.battle-live #master-volume-panel:not([hidden]){display:block!important;top:auto;bottom:10dvh;right:50%;transform:translateX(50%)}
-body.battle-live:has(#match-result:not([hidden])) #global-mute{top:12%;right:10px;bottom:auto}
+body.battle-live #master-volume-panel:not([hidden]){display:grid!important;top:52px;bottom:auto;right:12px}
 body.battle-live:has(#master-volume-panel:not([hidden])){cursor:auto}
 .battle-live .health-p1 .health-name strong:before,.battle-live .health-p2 .health-name strong:after{font-size:.64em;vertical-align:middle;letter-spacing:0;padding:1px 5px;border:1px solid #ff9774;background:#a12536;content:'P1';margin-right:7px}
 .battle-live .health-p2 .health-name strong:after{content:'P2';margin:0 0 0 7px;background:#145994;border-color:#76cfff}
@@ -102,11 +101,11 @@ body.battle-live:has(#master-volume-panel:not([hidden])){cursor:auto}
 .battle-live #stage-card #match-result:not([hidden]){position:relative;width:min(100vw,144dvh);max-height:44dvh;flex:none}
 .battle-live #stage-card:has(#match-result:not([hidden])) #canvas{position:absolute;inset:0}
 @media(max-width:850px){
- body.battle-live #global-mute{right:calc(50% - 135px);width:27px;height:27px;font-size:12px}
+ body.battle-live #global-mute{width:27px;height:27px;font-size:12px}
  .battle-live .health-p1 .health-name strong:before,.battle-live .health-p2 .health-name strong:after{display:none}
 }
 @media(max-width:1050px) and (orientation:landscape){
- .battle-live.battle-awake #battle-dock,.battle-live.battle-awake #global-mute{bottom:11dvh}
+ .battle-live.battle-awake #battle-dock{bottom:11dvh}
 }
 @media(max-height:500px){
  #battle-overlay nav{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -116,3 +115,10 @@ body.battle-live:has(#master-volume-panel:not([hidden])){cursor:auto}
  #battle-overlay h3{margin-top:5px}
  #battle-overlay p{margin:4px 0;padding-bottom:4px}
 }
+
+#master-volume-panel{width:min(288px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;gap:12px}
+.mix-row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;column-gap:10px;font:600 14px system-ui}
+.mix-row button{grid-row:1/3;height:40px;padding:0;border-radius:6px;border:1px solid #ae864d;background:#342838;font-size:18px;cursor:pointer}
+.mix-row button[aria-pressed=true]{background:#521c25;border-color:#dc7866}
+.mix-row output{color:#ffd27b;font-variant-numeric:tabular-nums}
+.mix-row input{grid-column:2/4;width:100%;margin:0;height:24px;accent-color:#e9b65a;cursor:pointer}

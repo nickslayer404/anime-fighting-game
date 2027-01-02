@@ -35,10 +35,10 @@ function key(type,key,repeat=false){for(const fn of events[type]??[])fn({key,tar
   const state=()=>window.previewDiagnostics();
   assert(window.previewDiagnostics,'Preview initialized');
   assert($('master-volume-panel').hidden);assert.equal($('global-mute').attributes['aria-expanded'],'false');
-  $('global-mute').emit('click');assert(!$('master-volume-panel').hidden);assert(!state().audio.muted);
-  $('quick-master-volume').value='42';$('quick-master-volume').emit('input');assert.equal(state().audio.master,.42);assert.equal($('master-value').textContent,'42%');assert.equal($('quick-master-value').textContent,'42%');
-  $('quick-mute').emit('click');assert(state().audio.muted);assert.equal(state().audio.master,.42);$('quick-mute').emit('click');assert(!state().audio.muted);
-  $('quick-master-volume').value='100';$('quick-master-volume').emit('input');$('global-mute').emit('click');assert($('master-volume-panel').hidden);
+  $('global-mute').emit('click');assert(!$('master-volume-panel').hidden);assert(state().audio.sfx>0);
+  $('quick-music-volume').value='42';$('quick-music-volume').emit('input');assert.equal(state().audio.music,.42);assert.equal($('music-value').textContent,'42%');assert.equal($('quick-music-value').textContent,'42%');
+  $('quick-sfx-mute').emit('click');assert(state().audio.sfx===0);assert.equal(state().audio.music,.42);$('quick-sfx-mute').emit('click');assert(state().audio.sfx>0);
+  $('quick-music-volume').value='100';$('quick-music-volume').emit('input');$('global-mute').emit('click');assert($('master-volume-panel').hidden);
   assert.equal(state().mode,'menu');assert.equal($('character-select').hidden,true);
   const request=kind=>state().audio.ui.requests[kind];
   const cue=(kind,fn)=>{const before=request(kind);fn();assert.equal(request(kind),before+1,kind+' semantic cue');};

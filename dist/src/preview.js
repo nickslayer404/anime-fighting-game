@@ -14,16 +14,36 @@
   const combatHUD=new window.CombatHUD(document,event=>audio.effect(event));
   const uiSound=kind=>audio.ui(kind);
   let lastAudioState=null;
+  const mix={music:'Music',sfx:'SFX & Announcer'};
+  const previous={music:.4,sfx:.65};
+  function remember(k,v){
+    if(!v)return;
+    previous[k]=v;
+    try{localStorage.setItem('ga.last.'+k,String(v));}catch{}
+  }
+  for(const k of Object.keys(mix)){
+    try{const saved=Number(localStorage.getItem('ga.last.'+k));if(saved>0&&saved<=1)previous[k]=saved;}catch{}
+    if(audio.settings.muted){remember(k,audio.settings[k]);audio.set(k,0);}
+  }
+  if(audio.settings.muted)audio.set('muted',false);
   function syncAudio(){
-    const a=audio.snapshot(),percent=Math.round(a.master*100),silent=a.muted||percent===0;
-    for(const id of ['master-volume','quick-master-volume'])$(id).value=String(percent);
-    for(const id of ['master-value','quick-master-value'])$(id).textContent=percent+'%';
-    $('global-mute-icon').textContent=silent?'🔇':percent<34?'🔈':percent<67?'🔉':'🔊';
-    const label='Master Volume, '+percent+'%'+(a.muted?' (muted)':'');
+    const a=audio.snapshot(),percent=Math.round(a.master*100),silent=!percent||(!a.music&&!a.sfx);
+    $('master-volume').value=String(percent);
+    $('master-value').textContent=percent+'%';
+    $('global-mute-icon').textContent=silent?'🔇':'🔊';
+    const label='Music '+Math.round(a.music*100)+'%, SFX & Announcer '+Math.round(a.sfx*100)+'%';
     $('global-mute').setAttribute('aria-label',label);$('global-mute').title=label;
     $('global-mute').classList.toggle('is-muted',silent);
-    $('quick-mute').textContent=a.muted?'Unmute':'Mute';$('quick-mute').setAttribute('aria-pressed',String(a.muted));
-    $('music-volume').value=String(Math.round(a.music*100));$('sfx-volume').value=String(Math.round(a.sfx*100));$('music-value').textContent=Math.round(a.music*100)+'%';$('sfx-value').textContent=Math.round(a.sfx*100)+'%';$('audio-mute').checked=a.muted;
+    for(const k of Object.keys(mix)){
+      const n=Math.round(a[k]*100),b=$('quick-'+k+'-mute');
+      for(const prefix of ['','quick-']){
+        $(prefix+k+'-volume').value=String(n);
+        $(prefix+k+'-value').textContent=n+'%';
+      }
+      b.textContent=n?'🔊':'🔇';
+      b.title=(n?'Mute ':'Unmute ')+mix[k];
+      b.setAttribute('aria-pressed',String(!n));
+    }
     $('audio-track').textContent=a.musicScene==='menu'||(a.menu.wanted&&!a.playing)?a.menu.track:a.track;
     const readyStatus=a.menu.wanted&&!a.playing?a.menu.status:a.status;const status=a.context==='locked'?'Κάνε κλικ ή πάτησε πλήκτρο για ενεργοποίηση ήχου.':readyStatus==='unavailable'?'Το soundtrack δεν είναι διαθέσιμο.':readyStatus==='loading'?'Φόρτωση μουσικής…':(a.fading||a.menu.fading)?'Fade out':(a.playing||a.menu.playing)?'Playback · Loop':'Έτοιμο';if($('audio-status').textContent!==status)$('audio-status').textContent=status;
   }
@@ -556,8 +576,16 @@
   function openAudio(){setVolumePanel(false);audio.unlock();uiSound('confirm');syncAudio();$('audio-dialog').showModal();}
   $('audio-settings').addEventListener('click',openAudio);
   $('global-mute').addEventListener('click',()=>{audio.unlock();setVolumePanel(!volumePanelOpen);});
-  $('quick-master-volume').addEventListener('input',e=>{audio.set('master',Number(e.target.value)/100);syncAudio();});
-  $('quick-mute').addEventListener('click',()=>{audio.set('muted',!audio.settings.muted);syncAudio();});
+  for(const k of Object.keys(mix)){
+    for(const prefix of ['','quick-'])$(prefix+k+'-volume').addEventListener('input',e=>{
+      const value=Number(e.target.value)/100;
+      if(!value)remember(k,audio.settings[k]);
+      audio.set(k,value);syncAudio();
+    });
+    $('quick-'+k+'-mute').addEventListener('click',()=>{
+      const v=audio.settings[k];remember(k,v);audio.set(k,v?0:previous[k]);syncAudio();
+    });
+  }
   $('master-volume').addEventListener('input',e=>{audio.set('master',Number(e.target.value)/100);syncAudio();});
   $('page-back')?.addEventListener('click',goBack);
   $('main-menu-home').addEventListener('click',()=>{uiSound('back');showMainMenu();});
@@ -565,9 +593,6 @@
   $('audio-close').addEventListener('click',closeAudio);
   $('audio-dialog').addEventListener('cancel',e=>{e.preventDefault();closeAudio();});
   for(const id of ['master-volume','music-volume','sfx-volume'])$(id).addEventListener('change',()=>uiSound('confirm'));
-  $('music-volume').addEventListener('input',e=>{audio.set('music',Number(e.target.value)/100);syncAudio();});
-  $('sfx-volume').addEventListener('input',e=>{audio.set('sfx',Number(e.target.value)/100);syncAudio();});
-  $('audio-mute').addEventListener('change',e=>{audio.set('muted',e.target.checked);syncAudio();});
   window.addEventListener('pagehide',e=>{if(!e.persisted)audio.stop();});
   $('left').addEventListener('click',e=>{face(-1);if(e.detail>0)canvas.focus({preventScroll:true});});
   $('right').addEventListener('click',e=>{face(1);if(e.detail>0)canvas.focus({preventScroll:true});});

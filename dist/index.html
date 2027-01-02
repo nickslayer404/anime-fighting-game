@@ -55,18 +55,25 @@
   <script defer src="src/audio.js?v=round-call-1"></script>
   <script defer src="src/main-menu.js?v=versus-2"></script>
   <script defer src="src/combat-hud.js?v=response-1"></script>
-  <script defer src="src/preview.js?v=battle9"></script>
+  <script defer src="src/preview.js?v=mix10"></script>
   <script defer src="src/voyage.js"></script>
   <link rel="stylesheet" href="fighter-controls.css?v=wide7">
-  <link rel="stylesheet" href="battle-menu.css?v=battle9">
+  <link rel="stylesheet" href="battle-menu.css?v=mix10">
   <script defer src="src/battle-menu.js?v=battle9"></script>
 </head>
 <body class="menu-landing">
   <button id="global-mute" class="global-mute" type="button" aria-label="Master Volume, 100%" aria-expanded="false" aria-controls="master-volume-panel" title="Master Volume, 100%"><span id="global-mute-icon" aria-hidden="true">🔊</span></button>
-  <section id="master-volume-panel" class="master-volume-panel" aria-labelledby="quick-master-label" hidden>
-    <div class="quick-volume-heading"><label id="quick-master-label" for="quick-master-volume">Master Volume</label><output id="quick-master-value" for="quick-master-volume">100%</output></div>
-    <input id="quick-master-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Master Volume">
-    <button id="quick-mute" type="button" class="quick-mute" aria-pressed="false">Mute</button>
+  <section id="master-volume-panel" class="master-volume-panel" aria-label="Audio" hidden>
+    <div class="mix-row">
+      <button type="button" id="quick-music-mute" aria-label="Mute Music" aria-pressed="false">🔊</button>
+      <label for="quick-music-volume">Music</label><output id="quick-music-value" for="quick-music-volume">40%</output>
+      <input id="quick-music-volume" type="range" min="0" max="100" value="40">
+    </div>
+    <div class="mix-row">
+      <button type="button" id="quick-sfx-mute" aria-label="Mute SFX & Announcer" aria-pressed="false">🔊</button>
+      <label for="quick-sfx-volume">SFX & Announcer</label><output id="quick-sfx-value" for="quick-sfx-volume">65%</output>
+      <input id="quick-sfx-volume" type="range" min="0" max="100" value="65">
+    </div>
   </section>
   <header class="topbar">
     <button id="page-back" class="secondary" type="button">← BACK</button>
@@ -283,7 +290,6 @@
       <label for="master-volume">Master Volume <output id="master-value">100%</output></label><input id="master-volume" type="range" min="0" max="100" step="1" value="100">
       <label for="music-volume">Music Volume <output id="music-value">40%</output></label><input id="music-volume" type="range" min="0" max="100" step="1" value="40">
       <label for="sfx-volume">Sound Effects Volume <output id="sfx-value">65%</output></label><input id="sfx-volume" type="range" min="0" max="100" step="1" value="65">
-      <label class="audio-mute"><input id="audio-mute" type="checkbox"> Mute all audio</label>
       <p class="audio-track">Session Main Theme · Random battle playlist A, C, D</p>
       <p class="audio-track" id="audio-track"></p><p id="audio-status" role="status"></p>
     </div>
