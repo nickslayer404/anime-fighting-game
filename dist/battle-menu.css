@@ -41,7 +41,7 @@ body.battle-live{margin:0;overflow:hidden;background:#050914!important}
 .battle-live:has(#match-result:not([hidden])) #netstatus{bottom:auto;top:2px}
 #battle-overlay,#battle-dock{font:800 clamp(13px,1.15vw,20px)/1.25 system-ui;color:#fff4d9}
 #battle-overlay[hidden]{display:none}
-#battle-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;padding:2dvh 2vw;background:#03041999;backdrop-filter:blur(5px);overflow:auto;overscroll-behavior:contain}
+#battle-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;padding:2dvh 2vw;background:#030419bf;overflow:auto;overscroll-behavior:contain}
 body.battle-open{overflow:hidden}
 #battle-overlay section{margin:auto;padding:clamp(14px,2.5vw,44px);background:radial-gradient(ellipse at top,#352032,#100f20 53%,#090b16);border:2px solid #e6b764;box-shadow:0 22px 65px #000b,inset 0 0 0 5px #0a0912,inset 0 0 0 6px #805938;border-radius:14px;text-align:center;width:min(100%,480px)}
 #battle-overlay :is(h2,h3){font:italic 1000 clamp(26px,3vw,54px)/1.08 system-ui;color:#ffe4a0;text-shadow:0 3px #803425;margin:0;letter-spacing:-.035em;text-transform:uppercase}

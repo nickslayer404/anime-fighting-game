@@ -429,6 +429,7 @@
     if(debug)drawBounds();
   }
   function tick(time){
+    if(battleMenu?.page){if($("audio-dialog").open)syncAudio();lastTime=time;requestAnimationFrame(tick);return;}
     if($('audio-dialog').open)syncAudio();
     const dt=lastTime?Math.min(mode==='movement'||mode==='combat'?250:100,time-lastTime):0;lastTime=time;if(selectionActive){if(!menu?.active&&!arenaActive)selection?.tick(dt);requestAnimationFrame(tick);return;}update(dt);render(dt);requestAnimationFrame(tick);
   }

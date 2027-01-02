@@ -203,6 +203,7 @@
       this.panel.append(audio,button('← BACK',()=>this.back()));audio.focus();
     }
     moves(){
+      cancelAnimationFrame(this.raf);
       const a=this.api,chars=a.chars(this.selection),i=this.who,c=chars[i],rows=commands(c,a.online?0:i);
       const header=el('header'),tabs=el('div'),grid=el('div',null,'book-grid'),list=el('div',null,'book-list'),article=el('article');
       chars.forEach((f,j)=>tabs.append(button('P'+(j+1)+'　'+(f.selection?.shortName||f.name),()=>{this.who=j;this.moves();},j===i?'chosen':'')));
