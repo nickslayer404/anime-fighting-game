@@ -38,6 +38,7 @@
       const n=Math.round(a[k]*100),b=$('quick-'+k+'-mute');
       for(const prefix of ['','quick-']){
         $(prefix+k+'-volume').value=String(n);
+        if(prefix)$(prefix+k+"-volume").style.setProperty?.("--level",n+"%");
         $(prefix+k+'-value').textContent=n+'%';
       }
       b.textContent=n?'🔊':'🔇';
