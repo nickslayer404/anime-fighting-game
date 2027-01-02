@@ -20,12 +20,13 @@ const {pathToFileURL}=require('node:url');
   await click('#menu-versus');await click('#menu-local');
   for(const [a,b] of [['luffy','enel'],['nick-slayer','mitsos'],['nick-slayer','enel']]){
    if(a!=='luffy')await click('#return-selection');
+   if(a==='nick-slayer'&&b==='enel'){await click('#main-menu-home');await click('#menu-training');await click('#select-spectate');}
    await click('#select-roster-1 [data-pick="'+a+'"]');
    await click('#select-roster-2 [data-pick="'+b+'"]');
    const spectate=a==='nick-slayer'&&b==='enel';
-   await click(spectate?'#select-spectate':'#select-local');
+
    await click('#select-confirm-1');await click('#select-confirm-2');
-   await click('#select-start');await click('#arena-roster [data-arena=onigashima]');
+   await click('#arena-roster [data-arena=onigashima]');
    await click('#arena-confirm');await click('#vs-skip');
    await page.waitForFunction(()=>window.previewDiagnostics().combat?.matchState==='FIGHTING');
    if(spectate){

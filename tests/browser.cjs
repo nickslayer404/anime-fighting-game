@@ -30,7 +30,7 @@ const {chromium}=require('playwright');
   await page.keyboard.press('Enter');assert.equal((await state()).selection.mode,'cpu');await page.keyboard.press('Escape');
   await page.locator('#menu-training').click();assert.equal((await state()).selection.mode,'training');await page.keyboard.press('Escape');
   await page.locator('#menu-settings').click();await page.locator('#menu-motion').check();assert((await state()).reducedMotion);await page.locator('#menu-motion').uncheck();
-  await page.locator('#menu-settings-panel summary').last().click();await page.locator('#menu-lab').click();assert.equal((await state()).mode,'testing');await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');await page.locator('#menu-credits').click();await page.locator('#menu-lab').click();assert.equal((await state()).mode,'testing');await page.keyboard.press('Escape');
   await page.locator('#menu-credits').click();assert(await page.locator('#menu-credits-panel').isVisible());await page.keyboard.press('Escape');
   await page.locator('#menu-versus').click();
   assert(await page.locator('#menu-online').isVisible());
@@ -49,9 +49,11 @@ const {chromium}=require('playwright');
   await page.keyboard.press('f');await page.keyboard.press('g');assert(!(await state()).selection.players[0].confirmed);
   const pick=async (i,id)=>page.locator('#select-roster-'+i+' [data-pick="'+id+'"]').click();
   async function match(a,b,training=false,stage='onigashima'){
-    await pick(1,a);await pick(2,b);await page.locator(training?'#select-training':'#select-local').click();
+    await page.locator('#main-menu-home').click();
+    if(training){await page.locator('#menu-training').click();await page.locator('#behavior summary').click();await page.locator('#behavior [data-value="manual"]').click();}else{await page.locator('#menu-versus').click();await page.locator('#menu-local').click();}
+    await pick(1,a);await pick(2,b);
     await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-    await page.locator('#select-start').click();assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());
+    assert.equal((await state()).mode,'arena');assert(await page.locator('#arena-preview').isVisible());
     const confirmButton=page.locator('.arena-feature #arena-confirm');
     assert.equal(await confirmButton.innerText(),'CONFIRM ARENA');
     const photo=await page.locator('#arena-preview').boundingBox(),confirmRect=await confirmButton.boundingBox();
@@ -146,18 +148,18 @@ const {chromium}=require('playwright');
   }
   // Actual browser controls for new modes and CPU indicators (optional on hosts with Chromium).
   await page.locator('#return-selection').click();
-  await pick(1,'luffy');await pick(2,'enel');await page.locator('#select-cpu').click();
+  await page.locator('#main-menu-home').click();await page.locator('#menu-play').click();await pick(1,'luffy');await pick(2,'enel');
   await page.locator('#select-difficulty').selectOption('hard');
   await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-  await page.locator('#select-start').click();await page.locator('#arena-roster [data-arena=marineford]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  await page.locator('#arena-roster [data-arena=marineford]').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
   assert.equal((await state()).matchDifficulty,'hard');assert.deepEqual((await state()).controllers.types,['human','cpu']);assert(await page.locator('#hud-controller-2').isVisible());
   await page.waitForFunction(()=>Object.keys(window.previewDiagnostics().controllers.players[1].stats).length>0);
-  await page.locator('#return-selection').click();await page.locator('#select-spectate').click();await page.locator('#select-difficulty').selectOption('expert');
-  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
-  assert.deepEqual((await state()).controllers.types,['cpu','cpu']);await page.waitForFunction(()=>window.previewDiagnostics().controllers.players.every(p=>Object.keys(p.stats).length));
-  await page.locator('#return-selection').click();await page.locator('#select-training').click();await page.locator('#select-dummy').selectOption('jump');
-  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#select-start').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
-  await page.waitForFunction(()=>!window.previewDiagnostics().combat.players[1].grounded);
+  await page.locator('#main-menu-home').click();await page.locator('#menu-training').click();await page.locator('#select-spectate').click();await page.locator('#select-difficulty-1').selectOption('easy');await page.locator('#select-difficulty').selectOption('expert');
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  assert.equal((await state()).controllers.firstLevel,'easy');assert.equal((await state()).controllers.difficulty,'expert');assert.deepEqual((await state()).controllers.types,['cpu','cpu']);await page.waitForFunction(()=>window.previewDiagnostics().controllers.players.every(p=>Object.keys(p.stats).length));
+  await page.locator('#main-menu-home').click();await page.locator('#menu-training').click();await page.locator('#behavior summary').click();await page.locator('#behavior [data-value="movement"]').click();
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();await page.locator('#arena-confirm').click();await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
+  assert.deepEqual((await state()).controllers.types,['human','movement']);
   await page.locator('#training-dummy').selectOption('block');await page.waitForFunction(()=>window.previewDiagnostics().combat.players[1].guarding);await page.locator('#training-dummy').selectOption('manual');
   assert.deepEqual((await state()).controllers.types,['human','human']);
   // The new champion is exercised in the same actual browser flow.
@@ -290,7 +292,7 @@ const {chromium}=require('playwright');
   }
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('#arena-cancel').click();
-  await page.locator('#select-cancel-1').click();await page.locator('#select-cancel-2').click();
+  assert((await state()).selection.players.every(p=>!p.confirmed));
   await match('mitsos','mitsos',true,'dressrosa');
   await page.locator('#training-dummy').selectOption('manual');
   assert.equal(await page.locator('#special-name-1').textContent(),'Wrench Toss');

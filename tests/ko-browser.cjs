@@ -41,10 +41,10 @@ const {pathToFileURL}=require('node:url');
    ['thousand-sunny','nick-slayer','mitsos',1,'local',false,false]
   ];
   const openMatch=async(stage,a,b,mode)=>{
-   await page.locator('#menu-versus').click();await page.locator('#menu-local').click();
+   if(mode==='local'){await page.locator('#menu-versus').click();await page.locator('#menu-local').click();}else if(mode==='cpu'){await page.locator('#menu-play').click();}else{await page.locator('#menu-training').click();await page.locator('#select-spectate').click();}
    await page.locator('#select-roster-1 [data-pick="'+a+'"]').click();await page.locator('#select-roster-2 [data-pick="'+b+'"]').click();
-   await page.locator('#select-'+mode).click();await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-   await page.locator('#select-start').click();await page.locator('#arena-roster [data-arena="'+stage+'"]').click();await page.locator('#arena-confirm').click();
+   await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
+   await page.locator('#arena-roster [data-arena="'+stage+'"]').click();await page.locator('#arena-confirm').click();
    await page.waitForFunction(()=>window.previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();await ready();
   };
   for(const [stage,a,b,winner,mode,motion,flash] of fixtures){

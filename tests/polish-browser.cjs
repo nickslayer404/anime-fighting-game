@@ -12,11 +12,11 @@ const {pathToFileURL}=require('node:url');
  try{
   await page.goto(process.env.GAME_URL||pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
   await page.waitForFunction(()=>window.previewDiagnostics);
-  await page.locator('#menu-versus').click();await page.locator('#menu-local').click();
+  await page.locator('#menu-training').click();await page.locator('#behavior summary').click();await page.locator('#behavior [data-value="manual"]').click();
   await page.locator('#select-roster-1 [data-pick="enel"]').click();
   await page.locator('#select-roster-2 [data-pick="nick-slayer"]').click();
-  await page.locator('#select-training').click();await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-  await page.locator('#select-start').click();
+  await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
+
   await page.waitForFunction(()=>[...document.querySelectorAll('#arena-roster button img')].length===8&&[...document.querySelectorAll('#arena-roster button img')].every(i=>i.complete&&i.naturalWidth));
   for(const [width,height] of [[1920,1080],[1440,1000],[1280,720],[1024,768]]){
    await page.setViewportSize({width,height});

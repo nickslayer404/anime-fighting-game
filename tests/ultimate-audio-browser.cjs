@@ -32,10 +32,12 @@ const {chromium}=require('playwright');
   const a=()=>page.evaluate(()=>previewDiagnostics().audio.ultimate);
   const wait=fn=>page.waitForFunction(fn,null,{timeout:20000});
   const match=async(p1,p2,training)=>{
-   await page.locator('#select-roster-1 [data-pick="'+p1+'"]').click();await page.locator('#select-roster-2 [data-pick="'+p2+'"]').click();
-   await page.locator(training?'#select-training':'#select-local').click();
+   await page.locator('#main-menu-home').click();
+    if(training){await page.locator('#menu-training').click();await page.locator('#behavior summary').click();await page.locator('#behavior [data-value="manual"]').click();}else{await page.locator('#menu-versus').click();await page.locator('#menu-local').click();}
+    await page.locator('#select-roster-1 [data-pick="'+p1+'"]').click();await page.locator('#select-roster-2 [data-pick="'+p2+'"]').click();
+
    await page.locator('#select-confirm-1').click();await page.locator('#select-confirm-2').click();
-   await page.locator('#select-start').click();await page.locator('#arena-roster [data-arena="skypiea"]').click();await page.locator('#arena-confirm').click();
+   await page.locator('#arena-roster [data-arena="skypiea"]').click();await page.locator('#arena-confirm').click();
    await wait(()=>previewDiagnostics().mode==='vs');await page.locator('#vs-skip').click();
    await wait(()=>previewDiagnostics().combat?.matchState==='FIGHTING'&&previewDiagnostics().audio.ultimate.ready===4);
    if(training)await page.locator('#training-dummy').selectOption('manual');

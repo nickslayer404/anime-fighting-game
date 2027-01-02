@@ -153,15 +153,15 @@
   }
   // Arena owns timing; this driver owns controller routing and delayed observations.
   class MatchInputDriver{
-    constructor(arena,{mode='local',difficulty='normal',dummy='manual',seed=0x5eed1234}={}){
-      this.arena=arena;this.mode=Object.hasOwn(MODES,mode)?mode:'local';this.difficulty=normalizeDifficulty(difficulty);this.dummy=normalizeDummy(dummy);this.seed=Number(seed)>>>0;
+    constructor(arena,{mode='local',difficulty='normal',firstLevel=difficulty,dummy='manual',seed=0x5eed1234}={}){
+      this.arena=arena;this.mode=Object.hasOwn(MODES,mode)?mode:'local';this.difficulty=normalizeDifficulty(difficulty);this.firstLevel=normalizeDifficulty(firstLevel);this.dummy=normalizeDummy(dummy);this.seed=Number(seed)>>>0;
       this.controllers=[];this.history=[];this.reset();
     }
     owns(i){return !!this.controllers[i];}
     reset(){
       this.history=[];this.controllers=controllerTypes(this.mode,this.dummy).map((type,i)=>{
         const emit=(index,action,down)=>this.arena.input(index,action,down,this);
-        return type==='human'?null:type==='cpu'?new CPUController(i,this.arena.fighters[i].body.character,this.difficulty,(this.seed^Math.imul(i+1,0x9e3779b9)^Math.imul(this.arena.round,0x85ebca6b))>>>0,emit):new TrainingDummy(i,type,emit);
+        return type==='human'?null:type==='cpu'?new CPUController(i,this.arena.fighters[i].body.character,i===0?this.firstLevel:this.difficulty,(this.seed^Math.imul(i+1,0x9e3779b9)^Math.imul(this.arena.round,0x85ebca6b))>>>0,emit):new TrainingDummy(i,type,emit);
       });
     }
     clear(){this.history=[];for(const c of this.controllers)c?.clear();}
@@ -186,7 +186,7 @@
         c.update(t,own[i],past,this.arena.world);
       }
     }
-    snapshot(){return {mode:this.mode,difficulty:this.difficulty,dummy:this.dummy,seed:this.seed,types:controllerTypes(this.mode,this.dummy),players:this.controllers.map(c=>c?{action:c.action,stats:{...c.stats},profile:c.profile?.style??c.type}:null)};}
+    snapshot(){return {mode:this.mode,difficulty:this.difficulty,firstLevel:this.firstLevel,dummy:this.dummy,seed:this.seed,types:controllerTypes(this.mode,this.dummy),players:this.controllers.map(c=>c?{action:c.action,stats:{...c.stats},profile:c.profile?.style??c.type}:null)};}
   }
   global.CPUController=CPUController;global.MatchInputDriver=MatchInputDriver;global.CPU_DIFFICULTIES=DIFFICULTIES;global.GAME_MODES=MODES;global.TRAINING_DUMMIES=DUMMIES;global.controllerTypes=controllerTypes;global.seededRandom=seededRandom;
 })(window);

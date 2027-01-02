@@ -91,18 +91,23 @@
         this.$('select-confirm-'+n).addEventListener('click',()=>{if(this.session.confirm(i)){this.sound('confirm');this.sync();}});
         this.$('select-cancel-'+n).addEventListener('click',()=>{if(this.session.cancel(i)){this.sound('back');this.sync();}});
       }
-      for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).addEventListener('click',()=>{if(this.session.mode!==id&&this.session.setMode(id)){this.sound('navigation');this.sync();}});
-      this.$('select-difficulty').addEventListener('change',e=>{if(this.session.difficulty!==e.target.value&&this.session.setDifficulty(e.target.value)){this.sound('confirm');this.sync();}});
-      this.$('select-dummy').addEventListener('change',e=>{if(this.session.dummy!==e.target.value&&this.session.setDummy(e.target.value)){this.sound('confirm');this.sync();}});
-      this.$('select-start').addEventListener('click',()=>this.start());
+      if(global.FighterControls)this.controls=new global.FighterControls(this);
+      else {
+        for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).addEventListener('click',()=>{if(this.session.mode!==id&&this.session.setMode(id)){this.sound('navigation');this.sync();}});
+        this.$('select-difficulty').addEventListener('change',e=>{if(this.session.difficulty!==e.target.value&&this.session.setDifficulty(e.target.value)){this.sound('confirm');this.sync();}});
+        this.$('select-dummy').addEventListener('change',e=>{if(this.session.dummy!==e.target.value&&this.session.setDummy(e.target.value)){this.sound('confirm');this.sync();}});
+        this.$('select-start').addEventListener('click',()=>this.start());
+      }
       this.$('vs-skip').addEventListener('click',()=>this.skip());
       this.$('vs-back').addEventListener('click',()=>{if(this.session.back()){this.sound('back');this.onArena();}});
-      this.$('select-lab').addEventListener('click',()=>{this.sound('confirm');onLab(this.session.players[0].preview);});
-      this.$('select-movement').addEventListener('click',()=>{this.sound('confirm');onMovement();});
-      for(const [id,key] of [['select-reduced-motion','reducedMotion'],['select-reduced-flash','reducedFlash']])this.$(id).addEventListener('change',e=>{onPreferences(key,e.target.checked);this.sound('confirm');this.sync();});
+      if(!this.controls) {
+        this.$('select-lab').addEventListener('click',()=>{this.sound('confirm');onLab(this.session.players[0].preview);});
+        this.$('select-movement').addEventListener('click',()=>{this.sound('confirm');onMovement();});
+        for(const [id,key] of [['select-reduced-motion','reducedMotion'],['select-reduced-flash','reducedFlash']])this.$(id).addEventListener('change',e=>{onPreferences(key,e.target.checked);this.sound('confirm');this.sync();});
+      }
       this.sync();
     }
-    open(ids,mode,difficulty,dummy){this.session.open(ids,mode,difficulty,dummy);this.root.hidden=false;this.sync();}
+    open(ids,mode,difficulty,dummy){this.session.open(ids,mode,difficulty,dummy);this.controls?.reset();this.root.hidden=false;this.sync();}
     choose(i,id){const old=this.session.players[i].choice;if(this.session.choose(i,id)){if(old!==id)this.sound('navigation');this.sync();}}
     start(notify=true){if(this.session.start()){if(notify)this.sound('confirm');this.onArena();}}
     skip(){if(this.session.phase==='vs'){this.sound('confirm');this.tick(0,true);}}
@@ -116,21 +121,26 @@
     sync(){
       const s=this.session,vs=s.phase==='vs',prefs=this.preferences();
       this.root.classList.toggle('vs-active',vs);this.root.classList.toggle('reduce-motion',prefs.reducedMotion);this.root.classList.toggle('reduce-flash',prefs.reducedFlash);
-      this.$('selection-title').textContent=vs?'VERSUS':'SELECT YOUR FIGHTERS';
-      this.$('selection-subtitle').textContent=vs?global.GAME_MODES[s.mode]+(global.controllerTypes(s.mode,s.dummy).includes('cpu')?' · '+s.difficulty.toUpperCase():''):'Διάλεξε χαρακτήρα για κάθε παίκτη.';
-      this.$('vs-stage-name').hidden=!vs;this.$('selection-tools').hidden=vs;this.$('selection-bottom').hidden=vs;this.$('versus-actions').hidden=!vs;
-      for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).setAttribute('aria-pressed',String(s.mode===id));
-      const types=global.controllerTypes(s.mode,s.dummy);this.$('select-difficulty-control').hidden=!types.includes('cpu');this.$('select-difficulty').value=s.difficulty;this.$('select-dummy-control').hidden=s.mode!=='training';this.$('select-dummy').value=s.dummy;
-      this.$('select-reduced-motion').checked=prefs.reducedMotion;this.$('select-reduced-flash').checked=prefs.reducedFlash;
-      this.$('select-start').disabled=!s.ready;this.$('select-ready').textContent=vs?'':s.ready?'Και οι δύο παίκτες είναι έτοιμοι.':s.players.filter(p=>p.confirmed).length+' / 2 παίκτες έτοιμοι';
+      const types=global.controllerTypes(s.mode,s.dummy);
+      this.$('vs-stage-name').hidden=!vs;this.$('versus-actions').hidden=!vs;
+      if(this.controls)this.controls.sync(vs);
+      else {
+        this.$('selection-title').textContent=vs?'VERSUS':'SELECT YOUR FIGHTERS';
+        this.$('selection-subtitle').textContent=vs?global.GAME_MODES[s.mode]+(global.controllerTypes(s.mode,s.dummy).includes('cpu')?' · '+s.difficulty.toUpperCase():''):'Διάλεξε χαρακτήρα για κάθε παίκτη.';
+        this.$('vs-stage-name').hidden=!vs;this.$('selection-tools').hidden=vs;this.$('selection-bottom').hidden=vs;this.$('versus-actions').hidden=!vs;
+        for(const id of Object.keys(global.GAME_MODES))this.$('select-'+id).setAttribute('aria-pressed',String(s.mode===id));
+        const types=global.controllerTypes(s.mode,s.dummy);this.$('select-difficulty-control').hidden=!types.includes('cpu');this.$('select-difficulty').value=s.difficulty;this.$('select-dummy-control').hidden=s.mode!=='training';this.$('select-dummy').value=s.dummy;
+        this.$('select-reduced-motion').checked=prefs.reducedMotion;this.$('select-reduced-flash').checked=prefs.reducedFlash;
+        this.$('select-start').disabled=!s.ready;this.$('select-ready').textContent=vs?'':s.ready?'Και οι δύο παίκτες είναι έτοιμοι.':s.players.filter(p=>p.confirmed).length+' / 2 παίκτες έτοιμοι';
+      }
       for(const [i,p] of s.players.entries()){
         const n=i+1,c=this.registry.get(p.preview),data=c.selection||{};
         this.$('select-name-'+n).textContent=p.choice===RANDOM&&!p.confirmed?'Random Character':c.name;
         this.$('select-style-'+n).textContent=p.choice===RANDOM&&!p.confirmed?'Preview: '+c.name:(data.fightingStyle||c.role);
         this.$('select-special-'+n).textContent=c.abilities?.special?.name||'—';
         this.$('select-ultimate-'+n).textContent=c.abilities?.ultimate?.name||'—';
-        this.$('select-controller-'+n).textContent=types[i]==='cpu'?'CPU '+n+' · '+s.difficulty.toUpperCase():types[i]==='human'?'PLAYER '+n:'DUMMY · '+types[i].toUpperCase();
-        this.$('select-status-'+n).textContent=vs?'READY':p.confirmed?'LOCKED IN':'SELECTING';
+        if(!this.controls)this.$('select-controller-'+n).textContent=types[i]==='cpu'?'CPU '+n+' · '+s.difficulty.toUpperCase():types[i]==='human'?'PLAYER '+n:'DUMMY · '+types[i].toUpperCase();
+        this.$('select-status-'+n).textContent=vs?'READY':p.confirmed?(this.controls?'✓ READY':'LOCKED IN'):'SELECTING';
         this.$('select-panel-'+n).classList.toggle('locked',p.confirmed);
         this.$('select-controls-'+n).hidden=vs;this.$('select-roster-'+n).hidden=vs;
         this.$('select-confirm-'+n).disabled=p.confirmed;this.$('select-cancel-'+n).disabled=!p.confirmed;
@@ -139,6 +149,7 @@
         this.previews[i].draw(0,true);
         this.$('select-preview-'+n).setAttribute('aria-label',c.name+' · Normal');
       }
+      if(this.controls&&s.ready)this.start(false);
     }
     key(e){
       if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select'))return false;

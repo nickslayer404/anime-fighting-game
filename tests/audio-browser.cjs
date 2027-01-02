@@ -45,7 +45,7 @@ const {chromium}=require('playwright');
   assert.equal((await a()).master,.71);assert.equal((await a()).music,.37);assert.equal((await a()).sfx,.2);await cue('back',()=>page.locator('#audio-close').click());await cue('back',()=>page.locator('#menu-settings-back').click());await cue('confirm',()=>page.locator('#menu-versus').click());await cue('confirm',()=>page.locator('#menu-local').click());await mute();await sameTheme();
   await cue('navigation',()=>page.keyboard.press('d'));await cue('navigation',()=>page.keyboard.press('a'));
   const currentRequests=(await a()).ui.requests.navigation;await page.locator('#select-roster-1 [data-pick=luffy]').click();assert.equal((await a()).ui.requests.navigation,currentRequests);
-  await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('back',()=>page.locator('#select-cancel-1').click());await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('confirm',()=>page.locator('#select-confirm-2').click());await cue('confirm',()=>page.locator('#select-start').click());await mute();await sameTheme();
+  await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('back',()=>page.locator('#select-cancel-1').click());await cue('confirm',()=>page.locator('#select-confirm-1').click());await cue('confirm',()=>page.locator('#select-confirm-2').click());await mute();await sameTheme();
   await cue('navigation',()=>page.keyboard.press('ArrowRight'));await cue('navigation',()=>page.keyboard.press('ArrowLeft'));await sameTheme();
   const arenaIds=['skypiea','onigashima','thousand-sunny','marineford','alabasta','dressrosa','baratie','thriller_bark'];
   let previous=null;
