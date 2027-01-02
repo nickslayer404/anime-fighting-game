@@ -48,7 +48,9 @@
     if (!img?.naturalWidth) return false;
     const special = key === 'special', cols = special ? 2 : 6, w = special ? 640 : 256;
     const i = Math.max(0, Math.min(special ? 9 : 5, index ?? Math.floor((progress || 0) * (special ? 10 : 6))));
-    const k = scale * .46;
+    // The airborne kick was drawn with a larger head and limbs than airLight.
+    // Normalize the body, keeping the flight pivot and attack clock untouched.
+    const k = scale * .46 * (key === 'airHeavy' ? .91 : 1);
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(facing < 0 ? -k : k, k);

@@ -245,7 +245,16 @@
     }
     playBlock(restart=false){
       const a=this.animator,form=this.combatForm('block');
-      a.play('block',{form,restart,preservePhase:!restart&&a.current==='block',loop:!this.config.holdGuard});
+      a.play('block',{form,restart,preservePhase:!restart&&a.current==='block',loop:false});
+    }
+    advanceBlock(dt,impact=false){
+      this.playBlock();
+      const a=this.animator;
+      // Enel's last two base cels lower his arms. Hold the crossed-arm pose.
+      const hold=this.id==='enel'&&!a.form?3:a.animation.frames.length-1;
+      a.setRate(1);
+      if(!impact&&a.index<hold)a.update(dt*1000);
+      if((impact&&a.index!==hold)||a.index>hold)a.seek(hold);
     }
     playReaction(){
       const r=this.reaction,a=this.animator,form=this.combatForm('hit'),progress=clamp(r.elapsed/r.duration,0,.999);
@@ -309,7 +318,7 @@
         if(a.move.phases){this.advanceSpecial(a,dt);this.syncAttackPresentation();}
         else{a.age+=dt;this.meleeFrame(a);}
       }
-      else if(this.guarding||this.blockStun>EPS){this.playBlock();this.animator.setRate(1);this.animator.update(dt*1000);}
+      else if(this.guarding||this.blockStun>EPS)this.advanceBlock(dt);
       // The return sequence never adds recovery or interrupts live inputs.
       if(this.ability?.returning){
         if(!this.reaction&&!this.ability.cast&&!this.attack&&!this.guarding&&this.blockStun<=EPS&&this.body.grounded&&this.body.state==='idle')this.ability.animateReturn(time);
@@ -360,7 +369,9 @@
         }
         this.blockStun=this.config.blockStun;this.guarding=true;this.body.vx=sign*attack.move.knockback*.38;
         if(!attack.move.phases)attacker.body.vx=-sign*attack.move.knockback*.22;
-        this.playBlock(true);return;
+        // Contact does not restart a held guard. Lock the braced pose on impact.
+        this.advanceBlock(0,true);
+        return;
       }
       if(this.attack?.key==='special'&&!this.attack.released&&!this.attack.hitTargets.size&&this.attack.phase!=='recovery'){
         this.pendingStrike=this.attack;this.pendingStrike.origin={x:this.body.x,y:this.body.y};

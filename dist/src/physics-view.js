@@ -13,6 +13,10 @@
     'nick-slayer':{powerStrike:84,uppercut:94,sweep:112,crouchBlock:110,guardBreak:104},
     mitsos:{powerStrike:96,uppercut:92,sweep:110,crouchBlock:108,guardBreak:94}
   };
+  // Match the V2 sheets to Luffy's ~244px base idle at the floor pivot.
+  // The Bazooka art is wider throughout, including wind-up and recovery.
+  const luffyScale={powerStrike:[.82,1.04],uppercut:[1.17,1.17],
+    sweep:[1.07,1.07],crouchBlock:[1.18,1.18]};
   class PhysicsView{
     constructor(ctx,width,height){this.ctx=ctx;this.width=width;this.height=height;}
     draw(arena,debug=false,projection=null){
@@ -29,8 +33,8 @@
           const {image,index,key,skin}=sprite;
           const offset=stanceOffset[skin]?.[key]??0;
           ctx.save();ctx.translate(sx(fighter.x),sy(fighter.y));ctx.scale(fighter.facing*k,k);
-          // The last two Bazooka cels have additional horizontal stretch.
-          if(skin==='luffy'&&key==='powerStrike'&&(index===4||index===5))ctx.scale(.77,1);
+          const sizing=skin==='luffy'&&luffyScale[key];
+          if(sizing)ctx.scale(sizing[0],sizing[1]);
           ctx.drawImage(image,index%2*768,Math.floor(index/2)*320,768,320,offset-384,-280,768,320);
           ctx.restore();continue;
         }
